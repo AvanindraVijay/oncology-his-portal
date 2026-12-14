@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICMR - Welcome</title>
+    <link rel="stylesheet" href="{% static 'css/home_extracted.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🏥</div>
+        <h1>ICMR Portal</h1>
+        <p>Welcome to the ICMR Management System. Please login or create an account to continue.</p>
+        
+        <div class="btn-container">
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary">Login</a>
+            <a href="{% url 'accounts:signup' %}" class="btn btn-secondary">Sign Up</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1">Chemotherapy Chart</h3>
+            <p class="text-muted mb-0">Select a patient to create a chemotherapy administration chart.</p>
+        </div>
+        <a href="{% url 'dashboard:doctor_dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Hospital Reg.</th>
+                        <th>Primary Site</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient.full_name|default:patient.first_name|default:"Patient" }}</td>
+                            <td>{{ patient.hospital_reg|default:"-" }}</td>
+                            <td>{{ patient.primary_site_description|default:"-" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'chemo_chart:create' patient.id %}" class="btn btn-sm btn-primary">
+                                    Open Chart
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No patients found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1507 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICMR NCDIR Design System v2.0</title>
+    
+    <!-- Google Fonts -->
+    <link href="{% static 'css/inter.css' %}" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="{% static 'css/bootstrap-5.3.8.min.css' %}" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link href="{% static 'css/font-awesome-6.4.2.min.css' %}" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'dashboard/styles/ui-kit.css' %}">
+</head>
+<body>
+
+<div class="container-fluid py-4">
+    
+    <!-- ================================================================
+         UI KIT HEADER
+         ================================================================ -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">ICMR Design System v2.0</h4>
+            <p class="text-muted small mb-0">Complete Standardized Medical Components for HIS</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-dark">Dark Mode Compatible</span>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 1: BRAND IDENTITY - COLORS & TYPOGRAPHY
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-palette me-2"></i>1. Brand Identity
+        </div>
+        <div class="card-body">
+            
+            <!-- Color Swatches -->
+            <h6 class="section-title">Color Palette</h6>
+            <div class="row g-3 text-center mb-4">
+                <div class="col-md-2 col-6">
+                    <div class="p-3 text-white rounded shadow-sm is-f859fdf6">
+                        <strong>Navy</strong><br><small>#003366</small>
+                    </div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="p-3 text-white rounded shadow-sm is-ad7abb52">
+                        <strong>Teal</strong><br><small>#17a2b8</small>
+                    </div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="p-3 bg-success text-white rounded shadow-sm">
+                        <strong>Success</strong><br><small>#198754</small>
+                    </div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="p-3 bg-danger text-white rounded shadow-sm">
+                        <strong>Critical</strong><br><small>#dc3545</small>
+                    </div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="p-3 bg-warning text-dark rounded shadow-sm">
+                        <strong>Warning</strong><br><small>#ffc107</small>
+                    </div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="p-3 bg-light text-dark border rounded shadow-sm">
+                        <strong>Background</strong><br><small>#f4f7f6</small>
+                    </div>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <!-- Typography -->
+            <h6 class="section-title">Typography Scale</h6>
+            <div class="row align-items-start">
+                <div class="col-md-6">
+                    <h1>H1. Dashboard Title</h1>
+                    <h2>H2. Section Header</h2>
+                    <h3>H3. Card Title</h3>
+                    <h4>H4. Sub-heading</h4>
+                    <h5>H5. Small Heading</h5>
+                    <h6>H6. Label</h6>
+                    <p class="text-muted">Body Text: The patient was admitted on 12th Dec. Biopsy results are pending confirmation from the pathology department.</p>
+                    <p class="small text-muted">Small Text: Used for timestamps, metadata, and secondary information.</p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3">Medical Alerts (Left Border Style)</h6>
+                    <div class="alert alert-medical alert-primary fade show" role="alert">
+                        <strong><i class="fa-solid fa-circle-info me-2"></i>Info:</strong> Standard system notification.
+                    </div>
+                    <div class="alert alert-medical alert-success fade show" role="alert">
+                        <strong><i class="fa-solid fa-circle-check me-2"></i>Success:</strong> Record saved successfully.
+                    </div>
+                    <div class="alert alert-medical alert-warning fade show" role="alert">
+                        <strong><i class="fa-solid fa-triangle-exclamation me-2"></i>Warning:</strong> Drug interaction detected.
+                    </div>
+                    <div class="alert alert-medical alert-danger fade show" role="alert">
+                        <strong><i class="fa-solid fa-skull-crossbones me-2"></i>Critical:</strong> Patient allergy (Penicillin).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 2: BUTTONS & INTERACTIVE ELEMENTS
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-hand-pointer me-2"></i>2. Interactive Elements
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                
+                <!-- Solid Buttons -->
+                <div class="col-12">
+                    <h6 class="section-title">Solid Buttons</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary">Primary Action</button>
+                        <button class="btn btn-secondary">Secondary</button>
+                        <button class="btn btn-success">Save Record</button>
+                        <button class="btn btn-danger">Delete</button>
+                        <button class="btn btn-warning">Suspend</button>
+                        <button class="btn btn-info text-white">Info</button>
+                        <button class="btn btn-dark">Dark</button>
+                        <button class="btn btn-light border">Light</button>
+                        <button class="btn btn-icmr-primary">ICMR Primary</button>
+                        <button class="btn btn-icmr-teal">ICMR Teal</button>
+                    </div>
+                </div>
+                
+                <!-- Outline Buttons -->
+                <div class="col-12">
+                    <h6 class="section-title">Outline Buttons</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-primary">Primary</button>
+                        <button class="btn btn-outline-secondary">Secondary</button>
+                        <button class="btn btn-outline-success">Success</button>
+                        <button class="btn btn-outline-danger">Danger</button>
+                        <button class="btn btn-outline-warning">Warning</button>
+                        <button class="btn btn-outline-info">Info</button>
+                    </div>
+                </div>
+                
+                <!-- Icon Buttons -->
+                <div class="col-12">
+                    <h6 class="section-title">Icon Buttons</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Patient</button>
+                        <button class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                        <button class="btn btn-outline-primary"><i class="fa-solid fa-print"></i></button>
+                        <button class="btn btn-outline-secondary"><i class="fa-solid fa-download"></i></button>
+                        <button class="btn btn-success rounded-pill"><i class="fa-solid fa-check me-1"></i> Approve</button>
+                        <button class="btn btn-outline-info rounded-circle is-9a6a534a">
+                            <i class="fa-solid fa-question"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Button States -->
+                <div class="col-12">
+                    <h6 class="section-title">Button States</h6>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <button class="btn btn-primary" disabled>Disabled</button>
+                        <button class="btn btn-primary" disabled>
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            Loading...
+                        </button>
+                        <button class="btn btn-lg btn-success">Large Button</button>
+                        <button class="btn btn-sm btn-danger">Small Button</button>
+                    </div>
+                </div>
+                
+                <!-- Badges & Status -->
+                <div class="col-12">
+                    <h6 class="section-title">Badges & Status Tags</h6>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge bg-primary">Active</span>
+                        <span class="badge bg-secondary">Inactive</span>
+                        <span class="badge rounded-pill bg-success">Success</span>
+                        <span class="badge rounded-pill bg-danger">Critical</span>
+                        <span class="badge bg-warning text-dark">Pending</span>
+                        <span class="badge bg-info text-dark">Info</span>
+                        <span class="badge-status badge-admitted">Admitted</span>
+                        <span class="badge-status badge-pending">Pending Review</span>
+                        <span class="badge-status badge-critical">Critical</span>
+                        <span class="badge-status badge-discharged">Discharged</span>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 3: FORM COMPONENTS
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-keyboard me-2"></i>3. Form Components
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                
+                <!-- Basic Inputs -->
+                <div class="col-md-6">
+                    <h6 class="section-title">Basic Inputs (Teal Focus)</h6>
+                    
+                    <!-- Floating Label Input -->
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="patientName" placeholder="Full Name">
+                        <label for="patientName">Patient Full Name</label>
+                    </div>
+                    
+                    <!-- Floating Label Select -->
+                    <div class="form-floating mb-3">
+                        <select class="form-select" id="department">
+                            <option selected>Select Department</option>
+                            <option value="1">Oncology</option>
+                            <option value="2">Cardiology</option>
+                            <option value="3">Neurology</option>
+                            <option value="4">Orthopedics</option>
+                        </select>
+                        <label for="department">Department Category</label>
+                    </div>
+                    
+                    <!-- Standard Input with Icon -->
+                    <div class="input-group mb-3">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-calendar"></i></span>
+                        <input type="date" class="form-control" placeholder="Select Date">
+                    </div>
+                    
+                    <!-- Input with Validation States -->
+                    <div class="mb-3">
+                        <label class="form-label">Email (Valid State)</label>
+                        <input type="email" class="form-control is-valid" value="doctor@hospital.org">
+                        <div class="valid-feedback">Looks good!</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">UHID (Invalid State)</label>
+                        <input type="text" class="form-control is-invalid" value="ABC">
+                        <div class="invalid-feedback">Please enter a valid UHID (e.g., NCDIR-2024-001)</div>
+                    </div>
+                    
+                    <!-- Toggle Switch -->
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="consentSwitch" checked>
+                        <label class="form-check-label" for="consentSwitch">Patient Consent Received</label>
+                    </div>
+                    
+                    <!-- Checkboxes -->
+                    <div class="mb-3">
+                        <label class="form-label d-block">Symptoms (Multiple Selection)</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="symptom1" checked>
+                            <label class="form-check-label" for="symptom1">Fever</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="symptom2">
+                            <label class="form-check-label" for="symptom2">Cough</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="symptom3">
+                            <label class="form-check-label" for="symptom3">Fatigue</label>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- Advanced Inputs -->
+                <div class="col-md-6">
+                    <h6 class="section-title">Advanced / Specialized</h6>
+                    
+                    <!-- File Upload Zone -->
+                    <div class="upload-zone mb-3">
+                        <i class="fa-solid fa-cloud-arrow-up fa-2x text-muted mb-2"></i>
+                        <p class="mb-0 small text-muted">Drag & Drop Biopsy Reports (PDF/JPG)</p>
+                        <p class="mb-0 small text-muted">Maximum file size: 10MB</p>
+                        <button class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="fa-solid fa-folder-open me-1"></i> Browse Files
+                        </button>
+                    </div>
+                    
+                    <!-- TNM Staging Toggle Group -->
+                    <label class="form-label d-block fw-bold text-muted small">TNM Staging (T - Tumor Size)</label>
+                    <div class="btn-group tnm-btn-group w-100 mb-3" role="group">
+                        <input type="radio" class="btn-check" name="tnmT" id="tnmT0" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="tnmT0">T0</label>
+                        
+                        <input type="radio" class="btn-check" name="tnmT" id="tnmT1" autocomplete="off" checked>
+                        <label class="btn btn-outline-secondary" for="tnmT1">T1</label>
+                        
+                        <input type="radio" class="btn-check" name="tnmT" id="tnmT2" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="tnmT2">T2</label>
+                        
+                        <input type="radio" class="btn-check" name="tnmT" id="tnmT3" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="tnmT3">T3</label>
+                        
+                        <input type="radio" class="btn-check" name="tnmT" id="tnmT4" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="tnmT4">T4</label>
+                    </div>
+                    
+                    <!-- Laterality Selection -->
+                    <label class="form-label d-block fw-bold text-muted small">Laterality</label>
+                    <div class="btn-group w-100 mb-3" role="group">
+                        <input type="radio" class="btn-check" name="laterality" id="latLeft" autocomplete="off" checked>
+                        <label class="btn btn-outline-secondary" for="latLeft">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Left
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="laterality" id="latMid" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="latMid">Midline</label>
+                        
+                        <input type="radio" class="btn-check" name="laterality" id="latRight" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="latRight">
+                            Right <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="laterality" id="latBilat" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="latBilat">Bilateral</label>
+                    </div>
+                    
+                    <!-- Textarea -->
+                    <div class="form-floating mb-3">
+                        <textarea class="form-control is-1a3a679d" placeholder="Clinical Notes" id="clinicalNotes"></textarea>
+                        <label for="clinicalNotes">Clinical Notes / Observations</label>
+                    </div>
+                    
+                    <!-- Range Slider -->
+                    <div class="mb-3">
+                        <label class="form-label">Pain Scale (0-10): <span id="painValue" class="fw-bold text-danger">5</span></label>
+                        <input type="range" class="form-range" min="0" max="10" value="5" id="painScale">
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 4: WORKFLOW COMPONENTS (WIZARDS & TABS)
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-diagram-project me-2"></i>4. Workflow Components
+        </div>
+        <div class="card-body">
+            
+            <!-- Modern Wizard (Ribbon Style) -->
+            <h6 class="section-title">Modern Wizard (Registration Flow)</h6>
+            <div class="wizard-modern mb-4">
+                <div class="wizard-item completed">Identity</div>
+                <div class="wizard-item active">Clinical Diagnosis</div>
+                <div class="wizard-item">Treatment Plan</div>
+                <div class="wizard-item">Review & Submit</div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- Classic Step Indicator -->
+            <h6 class="section-title">Classic Step Indicator</h6>
+            <div class="step-indicator mb-4">
+                <div class="step completed"><i class="fa-solid fa-check"></i></div>
+                <div class="step completed"><i class="fa-solid fa-check"></i></div>
+                <div class="step active">3</div>
+                <div class="step">4</div>
+                <div class="step">5</div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- Tabs - Standard -->
+            <h6 class="section-title">Content Tabs (Standard)</h6>
+            <ul class="nav nav-tabs mb-3" id="standardTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="demo-tab" data-bs-toggle="tab" data-bs-target="#demo-content" type="button">
+                        <i class="fa-solid fa-user me-1"></i> Demographics
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="clinical-tab" data-bs-toggle="tab" data-bs-target="#clinical-content" type="button">
+                        <i class="fa-solid fa-stethoscope me-1"></i> Clinical History
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="treatment-tab" data-bs-toggle="tab" data-bs-target="#treatment-content" type="button">
+                        <i class="fa-solid fa-prescription me-1"></i> Treatment
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link disabled" id="locked-tab" type="button">
+                        <i class="fa-solid fa-lock me-1"></i> Locked
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content p-3 border rounded-bottom bg-light" id="standardTabsContent">
+                <div class="tab-pane fade show active" id="demo-content" role="tabpanel">
+                    <p class="text-muted mb-0">Demographics tab content. Display patient personal information here.</p>
+                </div>
+                <div class="tab-pane fade" id="clinical-content" role="tabpanel">
+                    <p class="text-muted mb-0">Clinical History tab content. Show medical history, allergies, etc.</p>
+                </div>
+                <div class="tab-pane fade" id="treatment-content" role="tabpanel">
+                    <p class="text-muted mb-0">Treatment tab content. Display current treatments and medications.</p>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- Tabs - Medical Style -->
+            <h6 class="section-title">Tabs (Medical Underline Style)</h6>
+            <ul class="nav nav-tabs-medical mb-3">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#">Diagnosis</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Staging</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Pathology</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Imaging</a>
+                </li>
+            </ul>
+            <div class="p-3 border rounded bg-light text-muted small">
+                Custom medical-styled tabs content area...
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 5: DATA PRESENTATION (TABLES)
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-table me-2"></i>5. Data Presentation
+        </div>
+        <div class="card-body">
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="section-title mb-0">High Density Medical Table</h6>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-success">
+                        <i class="fa-solid fa-file-excel me-1"></i> Export
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-print me-1"></i> Print
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-filter me-1"></i> Filter
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-medical table-striped table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="is-479236c4">
+                                <input type="checkbox" class="form-check-input">
+                            </th>
+                            <th>UHID</th>
+                            <th>Patient Name</th>
+                            <th>Diagnosis</th>
+                            <th>Stage</th>
+                            <th class="is-b15addac">Progress</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                            <th class="is-e3d221c5">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input"></td>
+                            <td class="fw-bold text-primary">NCDIR-2024-001</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-initials avatar-sm bg-primary me-2">RK</div>
+                                    <div>
+                                        <div class="fw-semibold">Rajesh Kumar</div>
+                                        <small class="text-muted">Male, 54 yrs</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Lung Adenocarcinoma</td>
+                            <td><span class="badge bg-warning text-dark">Stage IIIA</span></td>
+                            <td>
+                                <div class="progress progress-medical">
+                                    <div class="progress-bar bg-success is-d5ecfba9" role="progressbar"></div>
+                                </div>
+                                <small class="text-muted">75% Complete</small>
+                            </td>
+                            <td><span class="badge-status badge-admitted">Admitted</span></td>
+                            <td><small class="text-muted">2 hours ago</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-link p-1 text-primary" title="View">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-secondary" title="Edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-danger" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input"></td>
+                            <td class="fw-bold text-primary">NCDIR-2024-002</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-initials avatar-sm bg-info me-2">SD</div>
+                                    <div>
+                                        <div class="fw-semibold">Sita Devi</div>
+                                        <small class="text-muted">Female, 48 yrs</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Breast Carcinoma</td>
+                            <td><span class="badge bg-danger">Stage IV</span></td>
+                            <td>
+                                <div class="progress progress-medical">
+                                    <div class="progress-bar bg-warning is-3ea13412" role="progressbar"></div>
+                                </div>
+                                <small class="text-muted">25% Complete</small>
+                            </td>
+                            <td><span class="badge-status badge-pending">Pending Review</span></td>
+                            <td><small class="text-muted">1 day ago</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-link p-1 text-primary" title="View">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-secondary" title="Edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-danger" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input"></td>
+                            <td class="fw-bold text-primary">NCDIR-2024-003</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-initials avatar-sm bg-success me-2">AM</div>
+                                    <div>
+                                        <div class="fw-semibold">Amit Mehta</div>
+                                        <small class="text-muted">Male, 62 yrs</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Colorectal Cancer</td>
+                            <td><span class="badge bg-success">Stage I</span></td>
+                            <td>
+                                <div class="progress progress-medical">
+                                    <div class="progress-bar bg-success is-be70d99e" role="progressbar"></div>
+                                </div>
+                                <small class="text-muted">100% Complete</small>
+                            </td>
+                            <td><span class="badge-status badge-discharged">Discharged</span></td>
+                            <td><small class="text-muted">1 week ago</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-link p-1 text-primary" title="View">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-secondary" title="Edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-danger" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="table-danger">
+                            <td><input type="checkbox" class="form-check-input"></td>
+                            <td class="fw-bold text-primary">NCDIR-2024-004</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-initials avatar-sm bg-danger me-2">PG</div>
+                                    <div>
+                                        <div class="fw-semibold">Priya Gupta</div>
+                                        <small class="text-muted">Female, 35 yrs</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Acute Leukemia</td>
+                            <td><span class="badge bg-dark">High Risk</span></td>
+                            <td>
+                                <div class="progress progress-medical">
+                                    <div class="progress-bar bg-danger is-828e8eb9" role="progressbar"></div>
+                                </div>
+                                <small class="text-muted">10% Complete</small>
+                            </td>
+                            <td><span class="badge-status badge-critical">Critical</span></td>
+                            <td><small class="text-muted">Just now</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-link p-1 text-primary" title="View">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-secondary" title="Edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button class="btn btn-link p-1 text-danger" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-muted small">
+                    Showing <strong>1-4</strong> of <strong>256</strong> records
+                </div>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#"><i class="fa-solid fa-chevron-left"></i></a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item"><span class="page-link">...</span></li>
+                        <li class="page-item"><a class="page-link" href="#">26</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#"><i class="fa-solid fa-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 6: CUSTOM ALERTS (SWEETALERT STYLE)
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-bell me-2"></i>6. Custom Alerts & Notifications
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                
+                <!-- Success Alert -->
+                <div class="col-md-6">
+                    <div class="custom-alert success d-flex align-items-center">
+                        <div class="alert-icon-box me-3">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-0">Record Saved Successfully!</h6>
+                            <p class="mb-0 small text-muted">Patient UHID: NCDIR-2024-249 has been generated.</p>
+                        </div>
+                        <button type="button" class="btn-close ms-auto"></button>
+                    </div>
+                </div>
+                
+                <!-- Danger Alert -->
+                <div class="col-md-6">
+                    <div class="custom-alert danger d-flex align-items-center">
+                        <div class="alert-icon-box me-3">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-0">High Toxicity Warning</h6>
+                            <p class="mb-0 small text-muted">Creatinine levels > 2.5 mg/dL detected.</p>
+                        </div>
+                        <button type="button" class="btn-close ms-auto"></button>
+                    </div>
+                </div>
+                
+                <!-- Info Alert -->
+                <div class="col-md-6">
+                    <div class="custom-alert info d-flex align-items-center">
+                        <div class="alert-icon-box me-3">
+                            <i class="fa-solid fa-circle-info"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-0">Sync in Progress</h6>
+                            <p class="mb-0 small text-muted">Uploading data to central NCDIR registry...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Warning Alert -->
+                <div class="col-md-6">
+                    <div class="custom-alert warning d-flex align-items-center">
+                        <div class="alert-icon-box me-3">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-0">Session Expiring Soon</h6>
+                            <p class="mb-0 small text-muted">Your session will expire in 5 minutes.</p>
+                        </div>
+                        <button class="btn btn-sm btn-warning ms-3">Extend</button>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 7: MODALS & LOADERS
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-window-restore me-2"></i>7. Modals & Loaders
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                
+                <!-- Modal Triggers -->
+                <div class="col-md-6">
+                    <h6 class="section-title">Animated Modals</h6>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalScale">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center me-2"></i> Fade & Scale (Default)
+                        </button>
+                        <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#modalSlide">
+                            <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Slide from Right
+                        </button>
+                        <button class="btn btn-outline-warning text-dark" data-bs-toggle="modal" data-bs-target="#modalFlip">
+                            <i class="fa-solid fa-rotate me-2"></i> 3D Flip
+                        </button>
+                        <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalConfirm">
+                            <i class="fa-solid fa-circle-check me-2"></i> Confirmation Modal
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Loaders -->
+                <div class="col-md-6">
+                    <h6 class="section-title">Medical Loaders</h6>
+                    <div class="d-flex justify-content-around align-items-center py-4 bg-light rounded">
+                        
+                        <!-- Bootstrap Spinner -->
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0">Bootstrap</p>
+                        </div>
+                        
+                        <!-- Custom Spinner -->
+                        <div class="text-center">
+                            <span class="loader-spinner"></span>
+                            <p class="small text-muted mt-2 mb-0">Custom</p>
+                        </div>
+                        
+                        <!-- Heartbeat Loader -->
+                        <div class="text-center">
+                            <div class="loader-heart"><div></div></div>
+                            <p class="small text-muted mt-2 mb-0">Heartbeat</p>
+                        </div>
+                        
+                        <!-- Pulse Loader -->
+                        <div class="text-center">
+                            <div class="loader-pulse">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0">DNA Pulse</p>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6 class="text-muted small">Button Loading States</h6>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" disabled>
+                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                Saving...
+                            </button>
+                            <button class="btn btn-success" disabled>
+                                <span class="spinner-grow spinner-grow-sm me-2" role="status"></span>
+                                Processing...
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tooltips -->
+                <div class="col-12">
+                    <h6 class="section-title">Tooltips & Popovers</h6>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <button type="button" class="btn btn-secondary" 
+                                data-bs-toggle="tooltip" data-bs-placement="top" title="Tooltip on top">
+                            Top Tooltip
+                        </button>
+                        <button type="button" class="btn btn-secondary" 
+                                data-bs-toggle="tooltip" data-bs-placement="bottom" title="Tooltip on bottom">
+                            Bottom Tooltip
+                        </button>
+                        <button type="button" class="btn btn-info text-white" 
+                                data-bs-toggle="popover" data-bs-title="Help Information" 
+                                data-bs-content="This is additional help text for the user.">
+                            <i class="fa-solid fa-question-circle me-1"></i> Popover
+                        </button>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 8: CARDS & CONTAINERS
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-square me-2"></i>8. Cards & Containers
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                
+                <!-- Basic Card -->
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <i class="fa-solid fa-chart-line me-2"></i>Basic Card
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card Title</h5>
+                            <p class="card-text text-muted small">Standard Bootstrap card with header and body.</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <button class="btn btn-sm btn-primary">Action</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stat Card -->
+                <div class="col-md-4">
+                    <div class="card card-banger h-100 border-start border-4 border-success">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    # Integrated ICMR Design System - Complete UI Kit (Continued)
+
+## Complete Integrated JSP/HTML (`ui-kit.jsp`) - CONTINUED
+
+```jsp
+                                    <h6 class="text-muted text-uppercase small mb-1">Total Patients</h6>
+                                    <h2 class="fw-bold mb-0">2,847</h2>
+                                    <small class="text-success"><i class="fa-solid fa-arrow-up me-1"></i>12% from last month</small>
+                                </div>
+                                <div class="bg-success bg-opacity-10 p-3 rounded">
+                                    <i class="fa-solid fa-users fa-2x text-success"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Warning Stat Card -->
+                <div class="col-md-4">
+                    <div class="card card-banger h-100 border-start border-4 border-warning">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="text-muted text-uppercase small mb-1">Pending Reviews</h6>
+                                    <h2 class="fw-bold mb-0">156</h2>
+                                    <small class="text-warning"><i class="fa-solid fa-clock me-1"></i>Requires attention</small>
+                                </div>
+                                <div class="bg-warning bg-opacity-10 p-3 rounded">
+                                    <i class="fa-solid fa-clipboard-list fa-2x text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Image Card -->
+                <div class="col-md-4">
+                    <div class="card card-banger h-100">
+                        <div class="bg-primary text-white text-center py-5">
+                            <i class="fa-solid fa-file-medical fa-3x"></i>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Report Template</h5>
+                            <p class="card-text text-muted small">Card with image/icon header area.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- List Group Card -->
+                <div class="col-md-4">
+                    <div class="card card-banger h-100">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fa-solid fa-list me-2"></i>Recent Activity
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Patient admitted
+                                <span class="badge bg-primary rounded-pill">2m ago</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Lab results updated
+                                <span class="badge bg-secondary rounded-pill">1h ago</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Discharge completed
+                                <span class="badge bg-success rounded-pill">3h ago</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Horizontal Card -->
+                <div class="col-md-4">
+                    <div class="card card-banger h-100">
+                        <div class="row g-0">
+                            <div class="col-4 bg-info d-flex align-items-center justify-content-center">
+                                <i class="fa-solid fa-hospital-user fa-2x text-white"></i>
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h6 class="card-title">Horizontal Layout</h6>
+                                    <p class="card-text small text-muted">Icon on left, content on right.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 9: MEDICAL FORM SECTIONS
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-notes-medical me-2"></i>9. Medical Form Sections
+        </div>
+        <div class="card-body">
+            
+            <!-- Sample Medical Form -->
+            <div class="medical-form-section">
+                <h6 class="medical-form-section-title">
+                    <i class="fa-solid fa-user-injured me-2"></i>Patient Demographics
+                </h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="firstName" placeholder="First Name">
+                            <label for="firstName">First Name <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="middleName" placeholder="Middle Name">
+                            <label for="middleName">Middle Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="lastName" placeholder="Last Name">
+                            <label for="lastName">Last Name <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input type="date" class="form-control" id="dob">
+                            <label for="dob">Date of Birth <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <select class="form-select" id="gender">
+                                <option value="">Select...</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                                <option value="O">Other</option>
+                            </select>
+                            <label for="gender">Gender <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input type="tel" class="form-control" id="phone" placeholder="Phone">
+                            <label for="phone">Phone Number</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="aadhaar" placeholder="Aadhaar">
+                            <label for="aadhaar">Aadhaar Number</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="medical-form-section">
+                <h6 class="medical-form-section-title">
+                    <i class="fa-solid fa-disease me-2"></i>Tumor Characteristics
+                </h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Primary Site (ICD-O-3)</label>
+                        <select class="form-select">
+                            <option value="">Select Primary Site...</option>
+                            <option value="C34.1">C34.1 - Upper lobe, lung</option>
+                            <option value="C34.2">C34.2 - Middle lobe, lung</option>
+                            <option value="C34.3">C34.3 - Lower lobe, lung</option>
+                            <option value="C50.4">C50.4 - Upper-outer quadrant of breast</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Histology (ICD-O-3)</label>
+                        <select class="form-select">
+                            <option value="">Select Histology...</option>
+                            <option value="8140/3">8140/3 - Adenocarcinoma, NOS</option>
+                            <option value="8070/3">8070/3 - Squamous cell carcinoma, NOS</option>
+                            <option value="8500/3">8500/3 - Infiltrating duct carcinoma, NOS</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">TNM Clinical Staging</label>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">T - Tumor</label>
+                                <div class="btn-group tnm-btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="cT" id="cTX" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cTX">TX</label>
+                                    <input type="radio" class="btn-check" name="cT" id="cT0" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cT0">T0</label>
+                                    <input type="radio" class="btn-check" name="cT" id="cT1" autocomplete="off" checked>
+                                    <label class="btn btn-outline-secondary btn-sm" for="cT1">T1</label>
+                                    <input type="radio" class="btn-check" name="cT" id="cT2" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cT2">T2</label>
+                                    <input type="radio" class="btn-check" name="cT" id="cT3" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cT3">T3</label>
+                                    <input type="radio" class="btn-check" name="cT" id="cT4" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cT4">T4</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">N - Nodes</label>
+                                <div class="btn-group tnm-btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="cN" id="cNX" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cNX">NX</label>
+                                    <input type="radio" class="btn-check" name="cN" id="cN0" autocomplete="off" checked>
+                                    <label class="btn btn-outline-secondary btn-sm" for="cN0">N0</label>
+                                    <input type="radio" class="btn-check" name="cN" id="cN1" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cN1">N1</label>
+                                    <input type="radio" class="btn-check" name="cN" id="cN2" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cN2">N2</label>
+                                    <input type="radio" class="btn-check" name="cN" id="cN3" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cN3">N3</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">M - Metastasis</label>
+                                <div class="btn-group tnm-btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="cM" id="cMX" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cMX">MX</label>
+                                    <input type="radio" class="btn-check" name="cM" id="cM0" autocomplete="off" checked>
+                                    <label class="btn btn-outline-secondary btn-sm" for="cM0">M0</label>
+                                    <input type="radio" class="btn-check" name="cM" id="cM1" autocomplete="off">
+                                    <label class="btn btn-outline-secondary btn-sm" for="cM1">M1</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <button class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Previous
+                </button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light border">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Save Draft
+                    </button>
+                    <button class="btn btn-primary">
+                        Save & Continue <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 10: ACCORDIONS & COLLAPSIBLES
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-layer-group me-2"></i>10. Accordions & Collapsibles
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                
+                <!-- Standard Accordion -->
+                <div class="col-md-6">
+                    <h6 class="section-title">Standard Accordion</h6>
+                    <div class="accordion" id="accordionExample">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                    <i class="fa-solid fa-user me-2 text-primary"></i> Patient Information
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <small class="text-muted">Basic patient demographic information including name, age, contact details, and identification numbers.</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                    <i class="fa-solid fa-stethoscope me-2 text-primary"></i> Clinical History
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <small class="text-muted">Past medical history, surgical history, family history, and current medications.</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                    <i class="fa-solid fa-prescription me-2 text-primary"></i> Treatment Details
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <small class="text-muted">Current treatment plan, chemotherapy cycles, radiation therapy, and surgical interventions.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Flush Accordion -->
+                <div class="col-md-6">
+                    <h6 class="section-title">Flush Accordion (No Borders)</h6>
+                    <div class="accordion accordion-flush" id="accordionFlush">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne">
+                                    <span class="badge bg-success me-2">1</span> Registration Complete
+                                </button>
+                            </h2>
+                            <div id="flush-collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionFlush">
+                                <div class="accordion-body text-muted small">Patient registration has been completed successfully.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo">
+                                    <span class="badge bg-warning text-dark me-2">2</span> Diagnosis Pending
+                                </button>
+                            </h2>
+                            <div id="flush-collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionFlush">
+                                <div class="accordion-body text-muted small">Awaiting pathology and imaging reports.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree">
+                                    <span class="badge bg-secondary me-2">3</span> Treatment Planning
+                                </button>
+                            </h2>
+                            <div id="flush-collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionFlush">
+                                <div class="accordion-body text-muted small">Not yet started. Requires diagnosis confirmation.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 11: OFFCANVAS & DRAWERS
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-sidebar me-2"></i>11. Offcanvas & Drawers
+        </div>
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight">
+                    <i class="fa-solid fa-arrow-right me-2"></i>Open Right Drawer
+                </button>
+                <button class="btn btn-secondary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBottom">
+                    <i class="fa-solid fa-arrow-up me-2"></i>Open Bottom Sheet
+                </button>
+                <button class="btn btn-info text-white" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasTop">
+                    <i class="fa-solid fa-arrow-down me-2"></i>Open Top Panel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 12: UTILITY CLASSES DEMO
+         ================================================================ -->
+    <div class="card card-banger mb-4">
+        <div class="card-header bg-transparent fw-bold text-primary text-uppercase small">
+            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>12. Utility Classes
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                
+                <!-- Text Colors -->
+                <div class="col-md-4">
+                    <h6 class="section-title">Text Colors</h6>
+                    <p class="text-icmr-blue fw-bold">text-icmr-blue</p>
+                    <p class="text-icmr-teal fw-bold">text-icmr-teal</p>
+                    <p class="text-primary">text-primary</p>
+                    <p class="text-success">text-success</p>
+                    <p class="text-danger">text-danger</p>
+                    <p class="text-muted">text-muted</p>
+                </div>
+                
+                <!-- Background Colors -->
+                <div class="col-md-4">
+                    <h6 class="section-title">Background Colors</h6>
+                    <div class="p-2 mb-2 bg-icmr-blue text-white rounded">bg-icmr-blue</div>
+                    <div class="p-2 mb-2 bg-icmr-teal text-white rounded">bg-icmr-teal</div>
+                    <div class="p-2 mb-2 bg-primary text-white rounded">bg-primary</div>
+                    <div class="p-2 mb-2 bg-light border rounded">bg-light</div>
+                </div>
+                
+                <!-- Borders -->
+                <div class="col-md-4">
+                    <h6 class="section-title">Borders</h6>
+                    <div class="p-3 mb-2 border border-icmr-teal border-2 rounded">border-icmr-teal</div>
+                    <div class="p-3 mb-2 border-start border-4 border-primary bg-light rounded">Left Border Accent</div>
+                    <div class="p-3 border-start border-4 border-danger bg-light rounded">Critical Border</div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================================================================
+     MODAL TEMPLATES (Hidden by default)
+     ================================================================ -->
+
+<!-- Scale Modal -->
+<div class="modal fade fade-scale" id="modalScale" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h6 class="modal-title"><i class="fa-solid fa-expand me-2"></i>Scale Animation Modal</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>This modal uses a smooth scale animation (0.8x → 1x) for a modern feel.</p>
+                <p class="text-muted small mb-0">Ideal for general information dialogs and form submissions.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide Right Modal -->
+<div class="modal fade slide-right" id="modalSlide" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-body text-center p-5">
+                <div class="mb-4">
+                    <i class="fa-solid fa-circle-check text-success fa-4x"></i>
+                </div>
+                <h4 class="fw-bold">Operation Successful!</h4>
+                <p class="text-muted">Data has been successfully pushed to the central NCDIR registry.</p>
+                <hr>
+                <p class="small text-muted mb-0">Reference ID: <strong>SYNC-2024-00847</strong></p>
+            </div>
+            <div class="modal-footer justify-content-center border-0">
+                <button type="button" class="btn btn-success px-5" data-bs-dismiss="modal">
+                    <i class="fa-solid fa-thumbs-up me-2"></i>Great!
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3D Flip Modal -->
+<div class="modal fade rotate-flip" id="modalFlip" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-warning">
+                <h6 class="modal-title"><i class="fa-solid fa-triangle-exclamation me-2"></i>Warning</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fw-bold">Are you sure you want to proceed?</p>
+                <p class="text-muted small">This action uses a 3D flip animation and is typically used for warnings or critical confirmations.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Go Back</button>
+                <button type="button" class="btn btn-warning">Proceed Anyway</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade fade-scale" id="modalConfirm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3">
+                    <div class="bg-danger bg-opacity-10 d-inline-flex p-4 rounded-circle">
+                        <i class="fa-solid fa-trash fa-2x text-danger"></i>
+                    </div>
+                </div>
+                <h5 class="fw-bold">Delete Record?</h5>
+                <p class="text-muted small">This action cannot be undone. The patient record will be permanently removed.</p>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger">
+                    <i class="fa-solid fa-trash me-1"></i>Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Standard Confirmation Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5">Confirm Action</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to finalize this patient record? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     OFFCANVAS TEMPLATES
+     ================================================================ -->
+
+<!-- Right Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight">
+    <div class="offcanvas-header bg-primary text-white">
+        <h5 class="offcanvas-title"><i class="fa-solid fa-filter me-2"></i>Filter Options</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Date Range</label>
+            <input type="date" class="form-control mb-2">
+            <input type="date" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Status</label>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="statusActive" checked>
+                <label class="form-check-label" for="statusActive">Active</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="statusPending">
+                <label class="form-check-label" for="statusPending">Pending</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="statusClosed">
+                <label class="form-check-label" for="statusClosed">Closed</label>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Department</label>
+            <select class="form-select">
+                <option>All Departments</option>
+                <option>Oncology</option>
+                <option>Cardiology</option>
+                <option>Neurology</option>
+            </select>
+        </div>
+        <hr>
+        <div class="d-grid gap-2">
+            <button class="btn btn-primary">Apply Filters</button>
+            <button class="btn btn-outline-secondary">Reset</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Offcanvas -->
+<div class="offcanvas offcanvas-bottom is-54b8b4e1" tabindex="-1" id="offcanvasBottom">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title"><i class="fa-solid fa-share-nodes me-2"></i>Quick Actions</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="row g-3 text-center">
+            <div class="col-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fa-solid fa-print fa-2x text-primary mb-2"></i>
+                    <p class="small mb-0">Print</p>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fa-solid fa-file-export fa-2x text-success mb-2"></i>
+                    <p class="small mb-0">Export</p>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fa-solid fa-share fa-2x text-info mb-2"></i>
+                    <p class="small mb-0">Share</p>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fa-solid fa-envelope fa-2x text-warning mb-2"></i>
+                    <p class="small mb-0">Email</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Offcanvas -->
+<div class="offcanvas offcanvas-top is-09213361" tabindex="-1" id="offcanvasTop">
+    <div class="offcanvas-header bg-info text-white">
+        <h5 class="offcanvas-title"><i class="fa-solid fa-bullhorn me-2"></i>System Announcement</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5>Scheduled Maintenance Notice</h5>
+                    <p class="text-muted mb-0">The system will undergo maintenance on Sunday, 15th Dec 2024 from 02:00 AM to 06:00 AM IST. Please save your work before this time.</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-info text-white" data-bs-dismiss="offcanvas">
+                        <i class="fa-solid fa-check me-1"></i>Acknowledge
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     SCRIPTS
+     ================================================================ -->
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+<script src="{% static 'dashboard/scripts/ui-kit.js' %}"></script>
+
+</body>
+</html>
+{% endblock content %

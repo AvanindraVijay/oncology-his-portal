@@ -1,0 +1,290 @@
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #0b1e38 0%, #0f294a 55%, #09182e 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1050;
+    box-shadow: 4px 0 24px rgba(2, 6, 23, 0.16);
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1035;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+.sidebar-brand {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    background: rgba(0, 0, 0, 0.18);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-logo {
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+}
+
+.brand-logo img {
+    height: 34px;
+    width: auto;
+    object-fit: contain;
+}
+
+.brand-text-wrapper {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.brand-text {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    color: #ffffff;
+}
+
+.brand-tagline {
+    font-size: 0.64rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 145px;
+}
+
+.nav-menu {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.nav-menu::-webkit-scrollbar {
+    width: 5px;
+}
+
+.nav-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.nav-label {
+    padding: 8px 20px 4px;
+    margin-bottom: 4px;
+}
+
+.label-text {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: rgba(148, 163, 184, 0.72);
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+}
+
+.nav-link-mnc {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    margin: 3px 12px;
+    border-radius: 10px;
+    color: rgba(226, 232, 240, 0.78);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border-left: none;
+    white-space: nowrap;
+}
+
+.nav-icon {
+    width: 28px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    color: rgba(148, 163, 184, 0.9);
+    transition: color 0.2s ease;
+}
+
+.link-text {
+    font-size: 0.86rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-link-mnc:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    transform: translateX(2px);
+}
+
+.nav-link-mnc:hover .nav-icon {
+    color: #38bdf8;
+}
+
+.nav-link-mnc.active {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.25) 0%, rgba(14, 165, 233, 0.2) 100%);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 #2dd4bf;
+    font-weight: 600;
+}
+
+.nav-link-mnc.active .nav-icon i {
+    color: #2dd4bf;
+}
+
+.recent-patient-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(45, 212, 191, 0.16);
+    color: #5eead4;
+    font-weight: 700;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* RECENT PATIENTS STYLES */
+.recent-patient-link {
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.recent-patient-link:hover {
+    background: rgba(45, 212, 191, 0.12) !important;
+    border-color: rgba(45, 212, 191, 0.28);
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+.recent-patient-link .small-name {
+    transition: color 0.2s ease;
+}
+
+.recent-patient-link:hover .small-name {
+    color: #5eead4 !important;
+}
+
+#globalPatientSearchInput:focus {
+    background: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+
+.sidebar-footer {
+    padding: 10px 0;
+    background: rgba(0, 0, 0, 0.15);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-logout-link {
+    color: #fca5a5 !important;
+}
+
+.sidebar-logout-link .nav-icon {
+    color: #f87171 !important;
+}
+
+.sidebar-logout-link:hover {
+    background: rgba(239, 68, 68, 0.16) !important;
+    color: #ffffff !important;
+}
+
+.main-content {
+    margin-left: 260px;
+    transition: all 0.3s ease;
+}
+
+body.sidebar-collapsed .sidebar {
+    width: 70px;
+}
+
+body.sidebar-collapsed .brand-text-wrapper,
+body.sidebar-collapsed .link-text,
+body.sidebar-collapsed .label-text,
+body.sidebar-collapsed .recent-label,
+body.sidebar-collapsed .recent-patients-list,
+body.sidebar-collapsed .smart-search-container {
+    display: none !important;
+}
+
+body.sidebar-collapsed .sidebar-brand,
+body.sidebar-collapsed .nav-link-mnc {
+    justify-content: center;
+    padding: 0;
+    margin: 4px 10px;
+}
+
+body.sidebar-collapsed .nav-icon {
+    margin-right: 0;
+}
+
+body.sidebar-collapsed .main-content {
+    margin-left: 70px;
+}
+
+@media (max-width: 819.98px) {
+    .sidebar {
+        width: 280px;
+        height: auto;
+        max-height: calc(100vh - 56px);
+        top: 56px;
+        transform: translateX(-100%);
+        border-radius: 0 20px 0 0;
+        box-shadow: 4px 10px 30px rgba(0, 0, 0, 0.3);
+        z-index: 1040;
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content,
+    body.sidebar-collapsed .main-content {
+        margin-left: 0;
+    }
+
+    body.sidebar-collapsed .sidebar {
+        width: 280px;
+    }
+
+    body.sidebar-collapsed .brand-text-wrapper,
+    body.sidebar-collapsed .link-text,
+    body.sidebar-collapsed .label-text {
+        display: inline;
+    }
+
+    body.sidebar-collapsed .sidebar-brand,
+    body.sidebar-collapsed .nav-link-mnc {
+        justify-content: flex-start;
+        padding: 0 20px;
+    }
+
+    body.sidebar-collapsed .nav-icon {
+        margin-right: 10px;
+    }
+}

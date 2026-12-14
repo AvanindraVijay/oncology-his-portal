@@ -1,0 +1,18 @@
+<div class="dashboard-card border-start border-4 border-{{ color }}">
+    <div class="card-title text-{{ color }}">
+        {{ title }} (Department)
+        <i class="fa-solid {{ icon }} opacity-75"></i>
+    </div>
+    <div class="mb-2">
+        <small class="x-small fw-bold text-muted text-uppercase">History</small>
+        <div class="small fw-semibold">{{ history|default:"No departmental history" }}</div>
+    </div>
+    <div class="mb-2">
+        <small class="x-small fw-bold text-muted text-uppercase">Summary</small>
+        <div class="small fw-semibold">{{ summary|default:"Summary pending" }}</div>
+    </div>
+    <div>
+        <small class="x-small fw-bold text-muted text-uppercase">Remarks</small>
+        <div class="small fw-semibold">{{ remarks|default:"--" }}</div>
+    </div>
+</div>

@@ -1,0 +1,113 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'surgery/styles/surgery_list.css' %}">
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- ══ HEADER ══ -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge bg-white text-icmr-blue border border-icmr-blue mb-2 shadow-sm">BISAG-SURGERY-2026</span>
+            <h3 class="fw-bold text-icmr-blue mb-0">Surgical Records List</h3>
+            <p class="text-muted small mb-0 fw-semibold">Patient's historical surgical registry records</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'surgery:create' patient.id %}" class="btn btn-primary text-white rounded-pill px-4 fw-bold shadow-sm is-d5f19892">
+                <i class="fa-solid fa-plus me-1"></i> Add Surgery Record
+            </a>
+            <a href="
+                {% if request.user.role_code == 'receptionist' %}{% url 'dashboard:receptionist_dashboard' %}
+                {% elif request.user.role_code == 'resident' %}{% url 'dashboard:patient_dashboard' patient.id  %}
+                {% else %}{% url 'dashboard:patient_dashboard' patient.id %}
+                {% endif %}" class="btn-premium-back text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ PATIENT STRIP ══ -->
+    <div class="patient-strip">
+        <div>
+            <div class="ps-name">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+            <div class="ps-meta">
+                <i class="fa-solid fa-id-card me-1"></i>{{ patient.hbcr_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-venus-mars me-1"></i>{{ patient.Gender.code|title }}, {{ patient.age }} yrs
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-calendar me-1"></i>Reg: {{ patient.date_reg|user_date:request.user|default:"--" }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="ps-tag"><i class="fa-solid fa-lungs me-1"></i>{{ patient.primary_site_description|default:"Cancer" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-layer-group me-1"></i>Stage {{ patient.composite_stage|default:"N/A" }}</span>
+        </div>
+    </div>
+
+
+
+    <!-- ══ SURGICAL RECORDS TABLE ══ -->
+    <div class="card card-banger">
+        {% if surgery_records %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-bordered table-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date of Surgery</th>
+                            <th>Diagnosis</th>
+                            <th>Surgery</th>
+                            <th>Surgeon</th>
+                            <th>Anesthesia</th>
+                            <th>Post Op Ward</th>
+                            <th>Submitted By</th>
+                            <th class="text-center is-b15addac">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in surgery_records %}
+                            <tr>
+                                <td class="fw-bold text-icmr-blue">
+                                    {{ record.surgery_date|user_date:request.user|default:"--" }}
+                                </td>
+                                <td>{{ record.diagnosis }}</td>
+                                <td>{{ record.surgery_name }}</td>
+                                <td>{{ record.surgeon_name }}</td>
+                                <td>{{ record.anesthesia_type }}</td>
+                                <td>{{ record.post_op_ward|default:"--" }}</td>
+                                <td class="small text-muted">
+                                    {{ record.submitted_by.first_name|default:"System" }} {{ record.submitted_by.last_name|default:"" }}<br>
+                                    <span class="is-af89d6d6">{{ record.submitted_at|user_date:request.user }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="{% url 'surgery:edit' patient.id record.id %}" class="btn btn-action btn-outline-primary" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a href="{% url 'surgery:delete' patient.id record.id %}" class="btn btn-action btn-outline-danger" title="Delete">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-bed-pulse"></i>
+                <h5 class="fw-bold text-icmr-blue">No Surgical Records Found</h5>
+                <p class="text-muted small">No surgery registry records have been added for this patient yet.</p>
+                <a href="{% url 'surgery:create' patient.id %}" class="btn btn-sm btn-primary text-white rounded-pill px-4 mt-2 is-d5f19892">
+                    <i class="fa-solid fa-plus me-1"></i> Add First Record
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

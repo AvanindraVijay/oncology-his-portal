@@ -1,0 +1,2134 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}?v=1.2">
+
+{% block content %}
+
+<!-- Flatpickr for Date Inputs -->
+<link rel="stylesheet" href="{% static 'css/flatpickr.min.css' %}">
+<script src="{% static 'js/flatpickr.min.js' %}"></script>
+
+<!-- ICDO Autocomplete -->
+<link rel="stylesheet" href="{% static 'css/icdo-autocomplete.css' %}">
+<script>
+    window.ICDO_API_URL = "{% url 'core_from:icdo_options_api' %}";
+</script>
+<script src="{% static 'js/icdo-autocomplete.js' %}?v=1.3"></script>
+
+<link rel="stylesheet" href="{% static 'core_from/styles/user_home.css' %}">
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge bg-white text-icmr-blue border border-icmr-blue mb-2 shadow-sm">HBCR-REGISTRY-2026</span>
+            <h3 class="fw-bold text-icmr-blue mb-0">Cancer Registry Form</h3>
+            <p class="text-muted small mb-0 fw-semibold">National Cancer Registry Programme (NCRP)</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-end">
+                <small class="text-muted d-block text-uppercase fw-bold is-dcab718f">Form Status</small>
+                <span class="badge bg-warning text-dark border border-warning shadow-sm">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> DRAFT
+                </span>
+            </div>
+            <a href="
+                {% if request.user.role_code == 'receptionist' %}{% url 'dashboard:receptionist_dashboard' %}
+                {% elif request.user.role_code == 'resident' %}{% url 'dashboard:doctor_dashboard' %}
+                {% else %}{% url 'dashboard:doctor_dashboard' %}
+                {% endif %}" class="btn-premium-back text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="wizard-modern mb-4">
+        <div class="wizard-item active" id="wiz-1">1. Identity &amp; RI</div>
+        <div class="wizard-item" id="wiz-2">2. Demographics</div>
+        <div class="wizard-item" id="wiz-3">3. Diagnostic</div>
+        <div class="wizard-item" id="wiz-4">4. Treatment</div>
+        <div class="wizard-item" id="wiz-5">5. Admin</div>
+    </div>
+
+    <form id="ncrpForm" method="POST" action="{% url 'core_from:core_form' %}" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <!-- SECTION 1 -->
+        <div class="form-section active" id="section-1">
+            <div class="card card-banger p-4">
+                <div class="form-header-strip"><i class="fa-solid fa-hospital"></i> I. Reporting Institution (RI)
+                    Details</div>
+                <div class="row g-4">
+                    <div class="col-md-9">
+                        <label class="form-label-styled">1. Name of Registering Hospital <span
+                                class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="ri_name" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label-styled">Hospital Center Code</label>
+                        <input type="text" class="form-control" name="centre_code">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-styled">2. Patient Registry Number <span class="text-danger">*</span>
+                            <i class="fa-solid fa-circle-info info-trigger" data-bs-toggle="tooltip"
+                                title="First 2 digits for year of registration number"></i>
+                        </label>
+                        <input type="text" class="form-control" name="hbcr_no" placeholder="YY-XXXX" value={{ hbcr_no }}
+                            readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-styled">3(a). Name of department <span
+                                class="text-danger">*</span></label>
+                        <input type="text" name="department_name" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label-styled">3(b). Medical Unit ID</label>
+                        <input type="text" name="unit_number" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-styled">4. Hospital Registration Number <span
+                                class="text-danger">*</span>
+                            <i class="fa-solid fa-circle-info info-trigger" data-bs-toggle="tooltip"
+                                title="MRD No/CR No./Unique Hospital Identification Number"></i>
+                        </label>
+                        <input type="text" name="hospital_reg" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-styled">5. Date of Reporting at RI <span
+                                class="text-danger">*</span></label>
+                        <div class="date-input-wrapper">
+                            <!-- FIX 4: Added data-required="true" instead of required to avoid native browser icon overlap -->
+                            <input type="text" id="date_reg" name="date_reg" class="form-control date-picker"
+                                data-required="true" autocomplete="off" readonly>
+                            <i class="fa-regular fa-calendar date-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Field 6 -->
+                    <div class="col-md-12">
+                        <label class="form-label-styled">
+                            6. Case Registered through <span class="text-danger">*</span>
+                            <i class="fa-solid fa-circle-info info-trigger" data-bs-toggle="tooltip"
+                                title="Patient's first reporting at RI"></i>
+                        </label>
+                        <div class="selection-grid" id="field6_grid">
+                            {% for option in case_reg_options %}
+                            <label>
+                                <input type="radio" name="case_reg_through" value="{{ option.code }}"
+                                    class="selection-card-input" onchange="toggleOther(this, 'case_reg_others')">
+                                <div class="selection-card">{{ forloop.counter }}. {{ option.label }}</div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <input type="text" id="case_reg_others" name="case_reg_through_others"
+                            class="form-control other-specify-input is-93b8ea5b"
+                            placeholder="Specify others...">
+                    </div>
+
+                    <!-- Field 7 -->
+                    <div class="col-md-12">
+                        <label class="form-label-styled">7. Type of Referral <span class="text-danger">*</span></label>
+                        <div class="row g-2 mb-2" id="field7_row">
+                            {% for ref in referral_options %}
+                            <div class="col-md-3">
+                                <label class="w-100">
+                                    <input type="radio" name="type_of_referral" value="{{ ref.code }}"
+                                        class="selection-card-input" onchange="toggleReferral()">
+                                    <div class="selection-card">{{ forloop.counter }}. {{ ref.label }}</div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="referral_details"
+                            class="p-3 bg-white rounded border border-secondary border-opacity-25 is-93b8ea5b">
+                            <h6 class="small fw-bold text-icmr-blue mb-2">Referral Facility Details</h6>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="small fw-bold">Name of Facility (Hospital/LAB/N.H)</label>
+                                    <input type="text" name="referral_facility_name"
+                                        class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="small fw-bold">City</label>
+                                    <input type="text" name="referral_city" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="small fw-bold">District</label>
+                                    <input type="text" name="referral_district" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="small fw-bold">Pincode</label>
+                                    <input type="text" name="referral_pincode" class="form-control form-control-sm"
+                                        maxlength="6" pattern="\d{6}"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-styled">8. Date of first diagnosis <span class="text-danger">*</span>
+                            <i class="fa-solid fa-circle-info info-trigger" data-bs-toggle="tooltip"
+                                title="Date of first attendance to any hospital which led to diagnosis of cancer"></i>
+                        </label>
+                        <div class="date-input-wrapper">
+                            <!-- FIX 4: data-required instead of required for date fields -->
+                            <input type="text" name="date_of_first_diagnosis" class="form-control date-picker"
+                                data-required="true" autocomplete="off">
+                            <i class="fa-regular fa-calendar date-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="form-section" id="section-2">
+            <div class="card card-banger p-4">
+                <div class="form-header-strip"><i class="fa-solid fa-user-tag"></i> II. Patient Demographics</div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label-styled">9. Full Name of Patient <span
+                                class="text-danger">*</span></label>
+                        <div class="row g-2">
+                            <div class="col-md-4"><input type="text" class="form-control" name="fname"
+                                    placeholder="First Name" required></div>
+                            <div class="col-md-4"><input type="text" class="form-control" name="mname"
+                                    placeholder="Second Name"></div>
+                            <div class="col-md-4"><input type="text" class="form-control" name="lname"
+                                    placeholder="Last Name"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label-styled">10. Date of Birth <span class="text-danger">*</span></label>
+                        <div class="date-input-wrapper">
+                            <!-- FIX 4: data-required to avoid calendar icon overlap -->
+                            <input type="text" name="dob" id="dob" class="form-control date-picker" data-required="true"
+                                autocomplete="off">
+                            <i class="fa-regular fa-calendar date-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-styled">11. Age (in completed years) <span
+                                class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="age" name="age" readonly>
+                    </div>
+
+                    <!-- Field 12: Sex -->
+                    <div class="col-md-4">
+                        <label class="form-label-styled">12. Sex <span class="text-danger">*</span></label>
+                        <div class="row g-2 mb-2" id="field12_row">
+                            {% for option in gender_options %}
+                            <div class="col-md-4">
+                                <label class="w-100">
+                                    <input type="radio" name="sex" value="{{ option.code }}"
+                                        class="selection-card-input">
+                                    <div class="selection-card">{{ forloop.counter }}. {{ option.label }}</div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Field 13: UID — FIX 2 APPLIED -->
+                    <!-- 
+                        FIX 2 CHANGES:
+                        - Removed old .checkbox-group class that caused red border to bleed onto text
+                        - Each checkbox option now has its own .uid-checkbox-wrapper card
+                        - Validation highlights only the outer wrapper box, not the label/text
+                        - Per-field errors appear below their specific input, not the whole group
+                        - Group-level error ("select at least one") shown via #uid_group_error div
+                        - Error clears immediately when user checks a valid option and fills the number
+                    -->
+                    <div class="col-md-12">
+                        <label class="form-label-styled">13. Unique Identification / Beneficiary Number <span
+                                class="text-danger">*</span></label>
+                        <div class="row g-3" id="uid_checkboxes_row">
+                            {% for uid in uid_options %}
+                            <div class="col-md-3">
+                                <div class="uid-checkbox-wrapper" id="uid_wrap_{{ uid.code }}">
+                                    <label class="custom-check-container">
+                                        {{ forloop.counter }}. {{ uid.label }}
+                                        <input type="checkbox" name="id_type" value="{{ uid.code }}"
+                                            onchange="toggleIdInput(this, '{{ uid.code }}_div')">
+                                        <span class="checkmark"></span>
+                                    </label>
+                                    {% if uid.code != "unknown" %}
+                                    <div id="{{ uid.code }}_div" class="mt-2 is-93b8ea5b">
+                                        {% if uid.code == "others" %}
+                                        <div class="row g-2">
+                                            <div class="col-6"><input type="text" name="other_id_name"
+                                                    class="form-control form-control-sm" placeholder="Identifier Type">
+                                            </div>
+                                            <div class="col-6"><input type="text" name="other_id_no"
+                                                    class="form-control form-control-sm"
+                                                    placeholder="Identifier Number"></div>
+                                        </div>
+                                        {% else %}
+                                        <input type="text" name="{{ uid.code }}_no" class="form-control form-control-sm"
+                                            placeholder="Enter {{ uid.label }} No">
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <!-- FIX 2: Group-level error shown below the whole row, not inside any wrapper -->
+                        <div id="uid_group_error" class="uid-group-error">Please select at least one identification
+                            type.</div>
+                    </div>
+
+                    <!-- Field 14 -->
+                    <div class="col-md-12">
+                        <label class="form-label-styled">14. Name of Relative/Next of Kin(Including Parent)/Accompanying
+                            Person</label>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <select class="form-select" name="name_of_relative_type">
+                                    <option value="">Select</option>
+                                    {% for rel in relative_types %}
+                                    <option value="{{ rel.code }}">{{ rel.label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="text" id="name_of_relative_others" class="form-control other-specify-input"
+                                    placeholder="Specify relationship...">
+                            </div>
+                            <div class="col-md-8">
+                                <input type="text" name="name_of_relative" class="form-control"
+                                    placeholder="Name of Person">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Field 15 — FIX 2: NOT MANDATORY, all required attrs removed -->
+                    <!--
+                        FIX: Field 15 (Address) is not mandatory.
+                        - Removed all `required` attributes from address sub-fields
+                        - Removed permanent address required attrs (15.3)
+                        - Validation logic skips this section entirely
+                        - Red star (*) indicators also removed from sub-field labels
+                        - mobile_no_1 remains required as it was separately marked with *
+                    -->
+                    <div class="col-md-12">
+                        <div class="mt-3">
+                            <label class="form-label-styled">15. Address of residence of the patient</label>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted d-block mb-2">15.1 Place of usual
+                                    residence</label>
+                                <div class="selection-grid optional-field is-136bba81">
+                                    {% for option in residence_options %}
+                                    <label>
+                                        <input type="radio" name="residence_type" value="{{ option.code }}" class="selection-card-input">
+                                        <div class="selection-card">
+                                            {% if option.code == "urban" %}<i class="fa-solid fa-city me-2"></i>
+                                            {% elif option.code == "rural" %}<i class="fa-solid fa-tree me-2"></i>{% endif %}
+                                            {{ option.label }}
+                                        </div>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4"><label class="form-label-styled small">House No. or Building
+                                        No.</label><input type="text" class="form-control" name="house_no"></div>
+                                <div class="col-md-8"><label class="form-label-styled small">Road/Street
+                                        Name</label><input type="text" class="form-control" name="road_street_name">
+                                </div>
+                                <div class="col-md-6"><label
+                                        class="form-label-styled small">Area/Locality/Panchayat</label><input
+                                        type="text" class="form-control" name="area_locality_panchayat"></div>
+                                <div class="col-md-6"><label
+                                        class="form-label-styled small">Ward/Corporation</label><input type="text"
+                                        class="form-control" name="ward_corporation"></div>
+                                <div class="col-md-6"><label class="form-label-styled small">Name of
+                                        Village/City/Town</label><input type="text" class="form-control"
+                                        name="village_city_town"></div>
+                                <div class="col-md-6"><label class="form-label-styled small">Name of Sub-Unit of
+                                        District</label><input type="text" class="form-control"
+                                        name="sub_unit_district"></div>
+                                <div class="col-md-4"><label class="form-label-styled small">Name of
+                                        district</label><input type="text" class="form-control" name="district"></div>
+                                <div class="col-md-4"><label class="form-label-styled small">Pin code</label><input
+                                        type="text" class="form-control" name="pin_code"></div>
+                                <div class="col-md-4">
+                                    <label class="form-label-styled">State / UT</label>
+                                    <select class="form-select" name="state_ut">
+                                        <option value="">Select</option>
+                                        {% for state in states %}<option value="{{ state.code }}">{{ state.label }}
+                                        </option>{% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <!-- mobile_no_1 — not required, but warns if first digit invalid -->
+                                    <label class="form-label-styled small">Patient Mobile No. 1 <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="mobile_no_1" pattern="\d{10}"
+                                        maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10); validateMobile(this);"
+                                        placeholder="10 digit mobile number">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label-styled small">Patient Mobile No. 2</label>
+                                    <input type="text" class="form-control" name="mobile_no_2" pattern="\d{10}"
+                                        maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10); validateMobile(this);"
+                                        placeholder="10 digit mobile number">
+                                </div>
+                                <div class="col-md-4"><label class="form-label-styled small">Email ID</label><input
+                                        type="email" class="form-control" name="email"></div>
+                            </div>
+                            <div class="mt-4">
+                                <label class="form-label-styled">15.2 Duration of Stay in the above address (in
+                                    years)</label>
+                                <input type="number" class="form-control w-25" name="duration_of_stay_years">
+                            </div>
+                            <div class="row g-3 mt-3">
+                                <!-- 15.3 Permanent Address: NOT mandatory - no required attrs, no * -->
+                                <div class="col-md-6">
+                                    <label class="form-label-styled">15.3 Permanent Address <span
+                                            class="text-danger">*</span></label>
+                                    <div class="p-3 border rounded bg-white">
+                                        <input type="text" class="form-control mb-2 form-control-sm"
+                                            name="permanent_village_town_city" placeholder="Village Town/City" required>
+                                        <input type="text" class="form-control mb-2 form-control-sm"
+                                            name="permanent_district" placeholder="District" required>
+                                        <div class="row g-2">
+                                            <div class="col-6"><input type="text" class="form-control form-control-sm"
+                                                    name="permanent_pin_code" placeholder="Pin code" maxlength="6"
+                                                    pattern="\d{6}"
+                                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                                            </div>
+                                            <div class="col-6">
+                                                <select class="form-select" name="permanent_state_ut" required>
+                                                    <option value="">Select</option>
+                                                    {% for state in states %}<option value="{{ state.code }}">
+                                                        {{ state.label }}</option>{% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-styled">15.4 Any other Address</label>
+                                    <div class="p-3 border rounded bg-white">
+                                        <input type="text" class="form-control mb-2 form-control-sm"
+                                            name="other_village_town_city" placeholder="Village Town/City">
+                                        <input type="text" class="form-control mb-2 form-control-sm"
+                                            name="other_district" placeholder="District">
+                                        <div class="row g-2">
+                                            <div class="col-6"><input type="text" class="form-control form-control-sm"
+                                                    name="other_pin_code" placeholder="Pin code" maxlength="6"
+                                                    pattern="\d{6}"
+                                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                                            <div class="col-6">
+                                                <select class="form-select" name="other_state_ut">
+                                                    <option value="">Select</option>
+                                                    {% for state in states %}<option value="{{ state.code }}">
+                                                        {{ state.label }}</option>{% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-styled">16. Marital Status</label>
+                        <select class="form-select" name="marital_status"
+                            onchange="toggleSelectOther(this,'mar_others')">
+                            <option value="">Select</option>
+                            {% for option in marital_options %}<option value="{{ option.code }}">{{ option.label }}
+                            </option>{% endfor %}
+                        </select>
+                        <input type="text" id="mar_others" name="marital_status_others"
+                            class="form-control other-specify-input" placeholder="Specify status...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-styled">17. Education</label>
+                        <select class="form-select" name="education" onchange="toggleSelectOther(this, 'edu_others')">
+                            <option value="">Select</option>
+                            {% for option in education_options %}<option value="{{ option.code }}">{{ option.label }}
+                            </option>{% endfor %}
+                        </select>
+                        <input type="text" id="edu_others" name="education_others" class="form-control other-specify-input" placeholder="Specify education...">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="form-section" id="section-3">
+            <div class="card card-banger p-4">
+                <div class="form-header-strip"><i class="fa-solid fa-microscope"></i> III. Diagnostic Details</div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label-styled">18. Habits and Co-morbidities</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <h6 class="small fw-bold text-icmr-blue mb-3">A. Habits</h6>
+                                    <table class="table table-sm table-borderless align-middle">
+                                        <thead>
+                                            <tr class="border-bottom">
+                                                <th class="small text-muted">Habit</th>
+                                                <th class="text-center small text-muted">Yes</th>
+                                                <th class="text-center small text-muted">Duration (M)</th>
+                                                <th class="text-center small text-muted">Never</th>
+                                                <th class="text-center small text-muted">Unknown</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="small fw-bold">1. Tobacco Use</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="small">a) Smoking</td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="smoking"
+                                                            value="yes"><span class="checkmark"></span></label></td>
+                                                <td><input type="text" class="form-control form-control-sm text-center"
+                                                        name="smoking_duration_months"></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="smoking"
+                                                            value="never"><span class="checkmark"></span></label></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="smoking"
+                                                            value="unknown"><span class="checkmark"></span></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="small">b) Smokeless</td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="smokeless"
+                                                            value="yes"><span class="checkmark"></span></label></td>
+                                                <td><input type="text" class="form-control form-control-sm text-center"
+                                                        name="smokeless_duration_months"></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="smokeless"
+                                                            value="never"><span class="checkmark"></span></label></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="smokeless"
+                                                            value="unknown"><span class="checkmark"></span></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="small">c) Betel Nut with tobacco</td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                            name="betel_nut_with_tobacco" value="yes"><span
+                                                            class="checkmark"></span></label></td>
+                                                <td><input type="text" class="form-control form-control-sm text-center"
+                                                        name="betel_nut_with_tobacco_duration_months"></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                            name="betel_nut_with_tobacco" value="never"><span
+                                                            class="checkmark"></span></label></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                            name="betel_nut_with_tobacco" value="unknown"><span
+                                                            class="checkmark"></span></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="small fw-bold">2. Betel Nut without Tobacco</td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                            name="betel_nut_without_tobacco" value="yes"><span
+                                                            class="checkmark"></span></label></td>
+                                                <td><input type="text" class="form-control form-control-sm text-center"
+                                                        name="betel_nut_without_tobacco_duration_months"></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                            name="betel_nut_without_tobacco" value="never"><span
+                                                            class="checkmark"></span></label></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                            name="betel_nut_without_tobacco" value="unknown"><span
+                                                            class="checkmark"></span></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="small fw-bold">3. Alcohol Use</td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="alcohol_use"
+                                                            value="yes"><span class="checkmark"></span></label></td>
+                                                <td><input type="text" class="form-control form-control-sm text-center"
+                                                        name="alcohol_use_duration_months"></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="alcohol_use"
+                                                            value="never"><span class="checkmark"></span></label></td>
+                                                <td class="text-center"><label class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="alcohol_use"
+                                                            value="unknown"><span class="checkmark"></span></label></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <h6 class="small fw-bold text-icmr-blue mb-3">B. Co-morbidities</h6>
+                                    <div class="is-74a82b47">
+                                        <table class="table table-sm table-borderless align-middle">
+                                            <thead>
+                                                <tr class="border-bottom">
+                                                    <th class="small text-muted">Condition</th>
+                                                    <th class="text-center small text-muted">Yes</th>
+                                                    <th class="text-center small text-muted">Duration(M)</th>
+                                                    <th class="text-center small text-muted">No</th>
+                                                    <th class="text-center small text-muted">Unknown</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for condition in comorbidity_list %}
+                                                <tr>
+                                                    <td class="small">{{ forloop.counter }}. {{ condition.label }}</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="{{ condition.name }}" value="yes"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="{{ condition.name }}_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="{{ condition.name }}" value="no"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="{{ condition.name }}" value="unknown"><span
+                                                                class="checkmark"></span></label></td>
+                                                </tr>
+                                                {% endfor %}
+                                                <!-- Fallback static rows if no comorbidity_list context -->
+                                                <tr>
+                                                    <td class="small">1. Tuberculosis</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="tuberculosis"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="tuberculosis_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="tuberculosis"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="tuberculosis"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">2. Hypertension</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hypertension"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="hypertension_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hypertension"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hypertension"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">3. Diabetes</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="diabetes"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="diabetes_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="diabetes"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="diabetes"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">4. Ischemic Heart Disease</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="ischemic_heart_disease" value="yes"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="ischemic_heart_disease_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="ischemic_heart_disease" value="no"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="ischemic_heart_disease" value="unknown"><span
+                                                                class="checkmark"></span></label></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">5. Bronchial Asthma/COPD</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="bronchial_asthma_copd" value="yes"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="bronchial_asthma_copd_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="bronchial_asthma_copd" value="no"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="bronchial_asthma_copd" value="unknown"><span
+                                                                class="checkmark"></span></label></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">6. Stroke</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="stroke"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="stroke_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="stroke"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="stroke"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">7. Depression</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="depression"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="depression_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="depression"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="depression"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">8. Chronic Hepatitis B</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_hepatitis_b" value="yes"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="chronic_hepatitis_b_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_hepatitis_b" value="no"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_hepatitis_b" value="unknown"><span
+                                                                class="checkmark"></span></label></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">9. Chronic Hepatitis C</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_hepatitis_c" value="yes"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="chronic_hepatitis_c_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_hepatitis_c" value="no"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_hepatitis_c" value="unknown"><span
+                                                                class="checkmark"></span></label></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">10. NAFLD</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="nafld"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="nafld_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="nafld"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="nafld"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">11. Chronic Kidney Diseases</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_kidney_diseases" value="yes"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="chronic_kidney_diseases_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_kidney_diseases" value="no"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="chronic_kidney_diseases" value="unknown"><span
+                                                                class="checkmark"></span></label></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">12. HIV/AIDS</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hiv_aids"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="hiv_aids_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hiv_aids"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hiv_aids"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">13. Hypothyroidism</td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hypothyroidism"
+                                                                value="yes"><span class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="hypothyroidism_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hypothyroidism"
+                                                                value="no"><span class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio" name="hypothyroidism"
+                                                                value="unknown"><span class="checkmark"></span></label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="small">14. Others(specify)
+                                                        <input type="text" id="comorbidities_others_specify"
+                                                            name="comorbidities_others_specify"
+                                                            class="form-control form-control-sm mt-1 is-93b8ea5b" placeholder="Specify...">
+                                                    </td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="comorbidities_others" value="yes"
+                                                                onchange="toggleComorbiditiesOthers(this)"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td><input type="text"
+                                                            class="form-control form-control-sm text-center"
+                                                            name="comorbidities_others_duration_months"></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="comorbidities_others" value="no"
+                                                                onchange="toggleComorbiditiesOthers(this)"><span
+                                                                class="checkmark"></span></label></td>
+                                                    <td class="text-center"><label
+                                                            class="custom-check-container mx-auto is-a29b2232"><input type="radio"
+                                                                name="comorbidities_others" value="unknown"
+                                                                onchange="toggleComorbiditiesOthers(this)"><span
+                                                                class="checkmark"></span></label></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="mt-3 pt-3 border-top">
+                                        <small class="fw-bold d-block mb-2">C. Anthropometric measurements <span
+                                                class="text-danger">*</span></small>
+                                        <div class="row g-2">
+                                            <div class="col-6"><input type="number" class="form-control form-control-sm"
+                                                    name="height_cm" placeholder="Height (cm)" required></div>
+                                            <div class="col-6"><input type="number" class="form-control form-control-sm"
+                                                    name="weight_kg" placeholder="Weight (kg)" required></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Field 19 -->
+                    <div class="col-12">
+                        <label class="form-label-styled">19. History of Familial Cancers</label>
+                        <div class="row g-2 align-items-center">
+                            {% for option in comorbidity_options %}
+                            <div class="col-auto">
+                                <label class="custom-check-container">{{ forloop.counter }}. {{ option.label }}
+                                    <input type="radio" name="has_familial_cancer" value="{{ option.code }}"
+                                        onchange="handleFamilyClick(this)">
+                                    <span class="checkmark"></span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="family_details" class="p-3 bg-light border rounded mt-2 is-cb458930">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <select class="form-select form-select-sm" name="cancer_type" required>
+                                        <option value="">-- Select Cancer Type --</option>
+                                        {% for option in cancer_type_options %}<option value="{{ option.code }}">{{
+                                            option.label }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select form-select-sm" name="relative_degree"
+                                        onchange="toggleSelectOther(this, 'relative_degree_others')" required>
+                                        <option value="">-- Select Relative Degree --</option>
+                                        {% for option in relative_degree_options %}<option value="{{ option.code }}">{{
+                                            option.label }}</option>{% endfor %}
+                                    </select>
+                                    <input type="text" id="relative_degree_others" name="relative_degree_others"
+                                        class="form-control other-specify-input" placeholder="Specify...">
+                                </div>
+                                <div class="col-md-3"><input type="text" class="form-control form-control-sm"
+                                        name="primary_tumor_site" placeholder="Primary site" required></div>
+                                <div class="col-md-3"><input type="text" class="form-control form-control-sm"
+                                        name="age_at_diagnosis" placeholder="Age at diag" required></div>
+                                <div class="col-md-3">
+                                    <div class="date-input-wrapper">
+                                        <input type="text" class="form-control form-control-sm date-picker"
+                                            name="date_of_diagnosis" placeholder="Date of Diagnosis" autocomplete="off"
+                                            required>
+                                        <i class="fa-regular fa-calendar date-icon is-f257e119"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Field 20 -->
+                    <div class="col-12">
+                        <label class="form-label-styled">20. Method of Diagnosis (select all applicable) <span
+                                class="text-danger">*</span></label>
+                        <div class="selection-grid mb-3" id="diagnosis_method_grid">
+                            {% for method in diagnosis_options %}
+                            <label>
+                                <input type="checkbox" name="method_of_diagnosis" value="{{ method.code }}"
+                                    class="selection-card-input" onchange="handleDiagnosisChange(this)">
+                                <div class="selection-card">{{ forloop.counter }}. {{ method.label }}</div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div id="micro_opts" class="sub-diag-panel is-cb458930">
+                            <div class="sub-diag-header"><i class="fa-solid fa-vial me-2"></i>Microscopic Methods —
+                                select all that apply</div>
+                            <div class="sub-diag-grid">
+                                {% for option in microscopic_method_options %}
+                                <div class="sub-diag-item">
+                                    <label class="sub-diag-check">
+                                        <input type="checkbox" name="microscopic_method_type" value="{{ option.code }}"
+                                            onchange="toggleSubMethod(this, 'micro_detail_{{ option.code }}')">
+                                        <span class="sub-diag-label">{{ option.label }}</span>
+                                    </label>
+                                    <div id="micro_detail_{{ option.code }}" class="sub-diag-detail is-cb458930">
+                                        <label class="small fw-bold d-block mb-1">Date:</label>
+                                        <input type="text" name="micro_date_{{ option.code }}"
+                                            class="form-control form-control-sm mb-2 date-picker"
+                                            placeholder="dd/mm/yyyy" autocomplete="off">
+                                        <label class="small fw-bold d-block mb-1">Details:</label>
+                                        <input type="text" name="micro_specify_{{ option.code }}"
+                                            class="form-control form-control-sm mb-2"
+                                            placeholder="Specify details for {{ option.label }}">
+                                        <label class="small fw-bold d-block mb-1">Upload Report:</label>
+                                        <input type="file" class="form-control form-control-sm"
+                                            name="micro_file_{{ option.code }}">
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div id="xray_opts" class="sub-diag-panel is-cb458930">
+                            <div class="sub-diag-header"><i class="fa-solid fa-x-ray me-2"></i>X-Ray / Imaging Methods —
+                                select all that apply</div>
+                            <div class="sub-diag-grid">
+                                {% for option in xray_method_options %}
+                                <div class="sub-diag-item">
+                                    <label class="sub-diag-check">
+                                        <input type="checkbox" name="xray_method_type" value="{{ option.code }}"
+                                            onchange="toggleSubMethod(this, 'xray_detail_{{ option.code }}')">
+                                        <span class="sub-diag-label">{{ option.label }}</span>
+                                    </label>
+                                    <div id="xray_detail_{{ option.code }}" class="sub-diag-detail is-cb458930">
+                                        <label class="small fw-bold d-block mb-1">Date:</label>
+                                        <input type="text" name="xray_date_{{ option.code }}"
+                                            class="form-control form-control-sm mb-2 date-picker"
+                                            placeholder="dd/mm/yyyy" autocomplete="off">
+                                        <label class="small fw-bold d-block mb-1">Details:</label>
+                                        <input type="text" name="xray_specify_{{ option.code }}"
+                                            class="form-control form-control-sm mb-2"
+                                            placeholder="Specify details for {{ option.label }}">
+                                        <label class="small fw-bold d-block mb-1">Upload Report:</label>
+                                        <input type="file" class="form-control form-control-sm"
+                                            name="xray_file_{{ option.code }}">
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div id="diag_others_section" class="sub-diag-panel is-cb458930">
+                            <div class="sub-diag-header"><i class="fa-solid fa-flask me-2"></i>Other Diagnostic Methods
+                                — select all that apply</div>
+                            <div class="sub-diag-grid">
+                                {% for option in diag_others_method_options %}
+                                <div class="sub-diag-item">
+                                    <label class="sub-diag-check">
+                                        <input type="checkbox" name="diag_others_method_type" value="{{ option.code }}"
+                                            onchange="toggleSubMethod(this, 'others_detail_{{ option.code }}')">
+                                        <span class="sub-diag-label">{{ option.label }}</span>
+                                    </label>
+                                    <div id="others_detail_{{ option.code }}" class="sub-diag-detail is-cb458930">
+                                        <label class="small fw-bold d-block mb-1">Date:</label>
+                                        <input type="text" name="others_date_{{ option.code }}"
+                                            class="form-control form-control-sm mb-2 date-picker"
+                                            placeholder="dd/mm/yyyy" autocomplete="off">
+                                        <label class="small fw-bold d-block mb-1">Details:</label>
+                                        <input type="text" name="others_specify_{{ option.code }}"
+                                            class="form-control form-control-sm mb-2"
+                                            placeholder="Specify details for {{ option.label }}">
+                                        <label class="small fw-bold d-block mb-1">Upload Report:</label>
+                                        <input type="file" class="form-control form-control-sm"
+                                            name="others_file_{{ option.code }}">
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div id="later_micro_confirmation" class="mt-3 is-cb458930">
+                            <label class="small fw-bold">Was microscopic confirmation done at a later date?</label>
+                            <div class="d-flex gap-3">
+                                <label class="custom-check-container">1. Yes <input type="radio"
+                                        name="microscopic_confirmation_later" value="yes"><span
+                                        class="checkmark"></span></label>
+                                <label class="custom-check-container">2. No <input type="radio"
+                                        name="microscopic_confirmation_later" value="no"><span
+                                        class="checkmark"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-styled">21. Longest duration of symptom for cancer (in months) <span
+                                class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="longest_duration_of_symptoms" min="0" required>
+                    </div>
+
+                    <!-- Field 22 -->
+                    <div class="col-12">
+                        <label class="form-label-styled">22. Complete Pathological Diagnosis</label>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="small fw-bold text-muted">22.1 Anatomical Site of
+                                    Specimen/Biopsy/SMEAR</label><input type="text" class="form-control"
+                                    name="anatomical_site_of_specimen"></div>
+                            <div class="col-md-3"><label class="small fw-bold text-muted">22.2 Pathology Slide
+                                    No.</label><input type="text" class="form-control" name="pathology_slide_no"></div>
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted">Date of Reporting</label>
+                                <div class="date-input-wrapper">
+                                    <input type="text" name="date_of_reporting" class="form-control date-picker"
+                                        autocomplete="off">
+                                    <i class="fa-regular fa-calendar date-icon"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6"><label class="small fw-bold text-muted">22.3 Primary Site of Tumour -
+                                    Topography</label><input type="text" class="form-control"
+                                    name="primary_site_description"></div>
+                            <div class="col-md-6"><label class="small fw-bold text-muted">22.4 Morphology</label><input
+                                    type="text" class="form-control" name="morphology_description"></div>
+                        </div>
+                    </div>
+
+                    <!-- Field 23: ICD-O-3 Coding with Auto-Fill -->
+                    <div class="col-12">
+                        <label class="form-label-styled">23. Coding According to ICD-O-3 <span
+                                class="text-danger">*</span></label>
+                        <div class="row g-2">
+                            <!-- 23.1 PRIMARY SITE (TOPOGRAPHY) - AUTOCOMPLETE -->
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted d-block mb-1">23.1 ICD-O-3 Primary Site —
+                                    Topography Code</label>
+                                <div class="icdo-autocomplete-wrapper">
+                                    <input type="text" class="form-control icdo-input" id="icdo_primary_site_input"
+                                        placeholder="Type code or site..." autocomplete="off" required>
+                                    <div class="icdo-dropdown" id="icdo_primary_site_dropdown"></div>
+                                    <input type="hidden" name="icdo3_primary_site" id="icdo3_primary_site">
+                                </div>
+                            </div>
+
+                            <!-- 23.2 PRIMARY HISTOLOGY (MORPHOLOGY) - AUTOCOMPLETE -->
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted d-block mb-1">23.2 ICD-O-3 Primary Histology —
+                                    Morphology Code</label>
+                                <div class="icdo-autocomplete-wrapper">
+                                    <input type="text" class="form-control icdo-input" id="icdo_primary_histology_input"
+                                        placeholder="Type code or morphology..." autocomplete="off" required>
+                                    <div class="icdo-dropdown" id="icdo_primary_histology_dropdown"></div>
+                                    <input type="hidden" name="icdo3_primary_histology" id="icdo3_primary_histology">
+                                </div>
+                            </div>
+
+                            <!-- 23.3 SECONDARY SITE (TOPOGRAPHY) - AUTOCOMPLETE -->
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted d-block mb-1">23.3 ICD-O-3 Secondary Site —
+                                    Topography Code</label>
+                                <div class="icdo-autocomplete-wrapper">
+                                    <input type="text" class="form-control icdo-input" id="icdo_secondary_site_input"
+                                        placeholder="Type code or site..." autocomplete="off">
+                                    <div class="icdo-dropdown" id="icdo_secondary_site_dropdown"></div>
+                                    <input type="hidden" name="icdo3_secondary_site" id="icdo3_secondary_site">
+                                </div>
+                            </div>
+
+                            <!-- 23.4 METASTASIS MORPHOLOGY - AUTOCOMPLETE -->
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted d-block mb-1">23.4 Morphology of Metastasis —
+                                    Code</label>
+                                <div class="icdo-autocomplete-wrapper">
+                                    <input type="text" class="form-control icdo-input"
+                                        id="icdo_metastasis_morphology_input" placeholder="Type code or morphology..."
+                                        autocomplete="off">
+                                    <div class="icdo-dropdown" id="icdo_metastasis_morphology_dropdown"></div>
+                                    <input type="hidden" name="icdo3_metastasis_morphology"
+                                        id="icdo3_metastasis_morphology">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Auto-filled Description Fields -->
+                        <div class="row g-2 mt-2">
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted">Topography Description</label>
+                                <input type="text" class="form-control bg-light" id="topography_description"
+                                    name="topography_description" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted">Morphology Description</label>
+                                <input type="text" class="form-control bg-light" id="tumor_morphology_description"
+                                    name="tumor_morphology_description" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted">Secondary Site Description</label>
+                                <input type="text" class="form-control bg-light" id="secondary_site_description"
+                                    name="secondary_site_description" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="small fw-bold text-muted">Metastasis Morphology Description</label>
+                                <input type="text" class="form-control bg-light"
+                                    id="morphology_of_metastasis_description"
+                                    name="morphology_of_metastasis_description" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fields 24 & 25 -->
+                    <div class="col-md-12">
+                        <div class="col-md-6"><label class="form-label-styled">24. Site of Tumour (ICD-10) <span
+                                    class="text-muted small">(Auto-filled from Topography or
+                                    Morphology)</span></label><input type="text" class="form-control bg-light"
+                                id="icd10_tumor_site_code" name="icd10_tumor_site_code" readonly></div>
+                        <label class="form-label-styled">25. Laterality</label>
+                        <div class="selection-grid mb-3 is-eb5beb80">
+                            {% for option in laterality_options %}
+                            <label>
+                                <input type="radio" name="laterality" value="{{ option.code }}"
+                                    class="selection-card-input" {% if option.code == 'paired_site' %}data-paired="true"
+                                    {% endif %} onchange="toggleLaterality(this)">
+                                <div class="selection-card">{{ option.label }}</div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div id="laterality_paired_div" class="is-c14c45bc">
+                            <label class="small fw-bold text-muted mb-1">Select Paired Site Detail</label>
+                            <div class="selection-grid is-3d7b39fb">
+                                {% for option in laterality_paired_options %}
+                                <label>
+                                    <input type="radio" name="if_laterality_is_paired_site" value="{{ option.code }}"
+                                        class="selection-card-input">
+                                    <div class="selection-card">{{ option.label }}</div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label-styled">26. Sequence</label>
+                        <select class="form-select" name="sequence">
+                            <option value="">Select</option>
+                            {% for option in sequence_options %}<option value="{{ option.code }}">{{ option.label }}
+                            </option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="form-section" id="section-4">
+            <div class="card card-banger p-4">
+                <div class="form-header-strip"><i class="fa-solid fa-syringe me-2"></i> IV. Clinical Stage and Cancer
+                    Directed Treatment</div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label-styled">27. Clinical Extent of Disease Before Cancer Directed
+                            Treatment<span class="text-danger">*</span></label>
+                        <select class="form-select" name="clinical_extent_of_disease_before_cancer_directed_treatment"
+                            onchange="toggleSelectOther(this, 'ceod_before_cancer_treatment_others')" required>
+                            <option value="">Select</option>
+                            {% for option in ceod_options %}
+                                <option value="{{ option.code }}">{{ option.label }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" id="ceod_before_cancer_treatment_others"
+                            name="clinical_extent_of_disease_before_cancer_directed_treatment_others"
+                            class="form-control other-specify-input" placeholder="Specify...">
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 bg-white border rounded">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="small fw-bold">28.1 Staging System <span
+                                            class="text-danger">*</span></label>
+                                    <select class="form-select" name="staging_system"
+                                        onchange="toggleSelectOther(this, 'staging_system_others')">
+                                        <option value="">Select</option>
+                                        {% for option in staging_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                    </select>
+                                    <input type="text" id="staging_system_others" name="staging_system_others"
+                                        class="form-control other-specify-input" placeholder="Specify...">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="small fw-bold">28.2 TNM (888 if N/A)<span
+                                            class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="tnm_t" placeholder="T" required>
+                                        <input type="text" class="form-control" name="tnm_n" placeholder="N" required>
+                                        <input type="text" class="form-control" name="tnm_m" placeholder="M" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small fw-bold">28.3 Composite Stage <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="composite_stage"
+                                        placeholder="8888 if N/A">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-styled">29. Treatment Given prior to registration at RI/Outside
+                            RI</label>
+                        <div class="d-flex gap-4 mb-2">
+                            <label class="custom-check-container">1. Yes <input type="radio"
+                                    name="treatment_given_prior_to_registration_at_ri" value="yes"
+                                    onchange="toggleTx(true, 'prior_tx_details')"><span
+                                    class="checkmark"></span></label>
+                            <label class="custom-check-container">2. No <input type="radio"
+                                    name="treatment_given_prior_to_registration_at_ri" value="no"
+                                    onchange="toggleTx(false, 'prior_tx_details')"><span
+                                    class="checkmark"></span></label>
+                            <label class="custom-check-container">3. Unknown <input type="radio"
+                                    name="treatment_given_prior_to_registration_at_ri" value="unknown"
+                                    onchange="toggleTx(false, 'prior_tx_details')"><span
+                                    class="checkmark"></span></label>
+                        </div>
+                        <div id="prior_tx_details" class="p-3 border rounded mt-2 is-93b8ea5b">
+                            <div class="row g-3">
+                                <div class="col-md-3"><label class="small fw-bold">29.1 Type of Treatment Given</label>
+                                    <select class="form-select form-select-sm" name="prior_treatment_type">
+                                        <option value="">Select</option>
+                                        {% for option in treatment_type_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <table class="table table-bordered table-sm small mt-3 is-bafa8f03">
+                                <colgroup>
+                                    <col class="is-8253f033">
+                                    <col class="is-f2dc7de8">
+                                    <col class="is-c7ee8088">
+                                    <col class="is-c7ee8088">
+                                    <col class="is-c7ee8088">
+                                    <col class="is-0f9efaed">
+                                    <col class="is-0f9efaed">
+                                    <col class="is-0f9efaed">
+                                </colgroup>
+                                <thead class="table-light">
+                                    <tr>
+                                        <th></th>
+                                        <th class="text-muted">Type of Treatment Given</th>
+                                        <th class="small text-muted">Intention</th>
+                                        <th class="small text-muted">Role</th>
+                                        <th class="small text-muted">CDT details</th>
+                                        <th class="small text-muted">Date of Treatment</th>
+                                        <th class="small text-muted">Start Date</th>
+                                        <th class="small text-muted">End Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="tx-row-disabled">
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="prior_surgery_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Surgery</td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="surgery_prior_intention"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}<option value="{{ option.code }}"> {{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="surgery_prior_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="surgery_prior_cdt_details"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in cdt_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_surgery_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_surgery_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_surgery_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="tx-row-disabled">
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="prior_radio_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Radiotherapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm"
+                                                name="radiotherapy_prior_intention" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}<option value="{{ option.code }}"> {{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="radiotherapy_prior_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_radio_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_radio_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_radio_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="tx-row-disabled">
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="prior_chemo_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Chemotherapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm"
+                                                name="chemotherapy_prior_intention" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="chemotherapy_prior_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_chemo_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_chemo_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_chemo_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="tx-row-disabled">
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="prior_hormone_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Hormone Therapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm"
+                                                name="hormonetherapy_prior_intention" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}<option value="{{ option.code }}"> {{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="hormonetherapy_prior_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_hormone_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_hormone_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_hormone_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="tx-row-disabled">
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="prior_targeted_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Targeted Therapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm"
+                                                name="targetedtherapy_prior_intention" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}<option value="{{ option.code }}"> {{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="targetedtherapy_prior_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_targeted_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_targeted_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_targeted_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="tx-row-disabled">
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="prior_other_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="fw-bold text-nowrap">Others:</span>
+                                                <input type="text" class="form-control form-control-sm"
+                                                    name="prior_other_treatment_name" placeholder="Specify..." disabled>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="others_prior_intention"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}<option value="{{ option.code }}"> {{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="others_prior_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_other_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_other_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="prior_other_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="d-flex justify-content-end gap-2 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-danger is-93b8ea5b" id="prior_remove_btn"
+                                    onclick="removeLastOtherRow('prior')">
+                                    <i class="fa-solid fa-minus me-1"></i> Remove Last Row
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary"
+                                    onclick="addOtherTreatmentRow('prior')">
+                                    <i class="fa-solid fa-plus me-1"></i> Add 'Other' Treatment
+                                </button>
+                            </div>
+
+                            <div class="mt-2">
+                                <label class="small fw-bold">29.2 Types of Targeted Therapy</label>
+                                <select class="form-select form-select-sm" name="prior_types_of_targeted_therapy"
+                                    onchange="toggleSelectOther(this, 'prior_target_others')">
+                                    <option value="">Select</option>
+                                    {% for option in targeted_therapy_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                </select>
+                                <input type="text" id="prior_target_others" name="prior_target_therapy_others"
+                                    class="form-control other-specify-input" placeholder="Specify...">
+                            </div>
+                            <div class="mt-2">
+                                <label class="small fw-bold">29.3 Performance Status (ECOG)</label>
+                                <div class="d-flex gap-4 mb-2">
+                                    <label class="custom-check-container">1. Known <input type="radio" name="ecog_known"
+                                            value="known" onchange="toggleTx(true, 'ecog_details')"><span
+                                            class="checkmark"></span></label>
+                                    <label class="custom-check-container">2. Unknown <input type="radio"
+                                            name="ecog_known" value="unknown"
+                                            onchange="toggleTx(false, 'ecog_details')"><span
+                                            class="checkmark"></span></label>
+                                </div>
+                                <div id="ecog_details" class="mt-2 is-93b8ea5b">
+                                    <select class="form-select form-select-sm" name="ecog_status"
+                                        onchange="toggleDeathDate(this)">
+                                        <option value="">Select</option>
+                                        {% for option in ecog_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                    </select>
+                                    <div id="death_date_container"
+                                        class="date-input-wrapper mt-2 is-93b8ea5b">
+                                        <label class="small fw-bold">Date of Death</label>
+                                        <input type="text" class="form-control form-control-sm date-picker"
+                                            name="date_of_death" id="date_of_death_input" autocomplete="off"
+                                            placeholder="DD/MM/YYYY">
+                                        <i class="fa-regular fa-calendar date-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-styled">30. Treatment at RI</label>
+                        <div class="p-3 border rounded mt-2">
+                            <div class="row g-3">
+                                <div class="col-md-3"><label class="small fw-bold">30.1 Type of Treatment Given</label>
+                                    <select class="form-select form-select-sm" name="ri_treatment_type">
+                                        <option value="" selected disabled>Select</option>
+                                        {% for option in treatment_type_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <table class="table table-bordered table-sm small mt-3 is-bafa8f03">
+                                <colgroup>
+                                    <col class="is-8253f033">
+                                    <col class="is-f2dc7de8">
+                                    <col class="is-c7ee8088">
+                                    <col class="is-c7ee8088">
+                                    <col class="is-c7ee8088">
+                                    <col class="is-0f9efaed">
+                                    <col class="is-0f9efaed">
+                                    <col class="is-0f9efaed">
+                                </colgroup>
+                                <thead class="table-light">
+                                    <tr>
+                                        <th></th>
+                                        <th class="text-muted">Type of Treatment Given</th>
+                                        <th class="small text-muted">Intention</th>
+                                        <th class="small text-muted">Role</th>
+                                        <th class="small text-muted">CDT details</th>
+                                        <th class="small text-muted">Date of Treatment</th>
+                                        <th class="small text-muted">Start Date</th>
+                                        <th class="small text-muted">End Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="ri_surgery_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Surgery</td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="surgery_ri_intention"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="surgery_ri_role" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="surgery_ri_cdt_details"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in cdt_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_surgery_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_surgery_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_surgery_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="ri_radio_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Radiotherapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="radiotherapy_ri_intention"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="radiotherapy_ri_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_radio_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_radio_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker" name="ri_radio_end"
+                                                    disabled><i class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="ri_chemo_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Chemotherapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="chemotherapy_ri_intention"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="chemotherapy_ri_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_chemo_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_chemo_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker" name="ri_chemo_end"
+                                                    disabled><i class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="ri_hormone_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Hormone Therapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm"
+                                                name="hormonetherapy_ri_intention" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="hormonetherapy_ri_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_hormone_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_hormone_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_hormone_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="ri_targeted_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td class="fw-bold align-middle">Targeted Therapy</td>
+                                        <td>
+                                            <select class="form-select form-select-sm"
+                                                name="targetedtherapy_ri_intention" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="targetedtherapy_ri_role"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_targeted_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_targeted_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_targeted_end" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" class="tx-select-cb" name="ri_other_selected"
+                                                onchange="toggleTxRow(this)">
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="fw-bold text-nowrap">Others:</span>
+                                                <input type="text" class="form-control form-control-sm"
+                                                    name="ri_other_treatment_name" placeholder="Specify..." disabled>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="others_ri_intention"
+                                                disabled>
+                                                <option value="">Select</option>
+                                                {% for option in intention_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm" name="others_ri_role" disabled>
+                                                <option value="">Select</option>
+                                                {% for option in role_options %}
+                                                    <option value="{{ option.code }}">{{ option.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            Not Applicable
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_other_date" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker"
+                                                    name="ri_other_start" disabled><i
+                                                    class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                        <td>
+                                            <div class="date-input-wrapper"><input type="text"
+                                                    class="form-control form-control-sm date-picker" name="ri_other_end"
+                                                    disabled><i class="fa-regular fa-calendar date-icon"></i></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="d-flex justify-content-end gap-2 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-danger is-93b8ea5b" id="ri_remove_btn"
+                                    onclick="removeLastOtherRow('ri')">
+                                    <i class="fa-solid fa-minus me-1"></i> Remove Last Row
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary"
+                                    onclick="addOtherTreatmentRow('ri')">
+                                    <i class="fa-solid fa-plus me-1"></i> Add 'Other' Treatment
+                                </button>
+                            </div>
+
+                            <div class="mt-3">
+                                <label class="small fw-bold">30.2 Types of Targeted Therapy</label>
+                                <select class="form-select form-select-sm" name="ri_types_of_targeted_therapy"
+                                    onchange="toggleSelectOther(this, 'ri_target_others')">
+                                    <option value="">Select</option>
+                                    {% for option in targeted_therapy_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                </select>
+                                <input type="text" id="ri_target_others" name="ri_target_therapy_others"
+                                    class="form-control other-specify-input mt-2 is-93b8ea5b"
+                                    placeholder="Specify...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5 -->
+        <div class="form-section" id="section-5">
+            <div class="card card-banger p-4">
+                <div class="form-header-strip"><i class="fa-solid fa-file-signature me-2"></i> V. Administrative Details
+                </div>
+                <div class="row g-3">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label-styled">OncoCare Registration Number</label>
+                            <input type="text" class="form-control" name="mtdc_registration_number"
+                                value="{{ core_form.mtdc_registration_number|default_if_none:'' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label-styled">OncoCare Patient ID</label>
+                            <input type="text" class="form-control" name="mtdc_patient_id"
+                                value="{{ core_form.mtdc_patient_id|default_if_none:'' }}">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label-styled">Remarks</label>
+                            <textarea class="form-control" name="remarks" rows="4"
+                                placeholder="Enter remarks">{{ core_form.remarks|default_if_none:'' }}</textarea>
+                        </div>
+                    </div>
+                    {% if request.user.role.code == "receptionist" %}
+                    <!-- Appoint Doctor — visible to receptionist only -->
+                    <div class="col-12">
+                        <div class="form-header-strip is-b307e8a6">
+                            <i class="fa-solid fa-user-doctor"></i> Appoint Doctor
+                        </div>
+                        <div class="row g-3 align-items-start">
+
+                            <!-- Dropdown -->
+                            <div class="col-md-5">
+                                <label class="form-label-styled">
+                                    Select Doctor / Resident <span class="text-danger">*</span>
+                                </label>
+                                <div class="is-d85c4e64">
+                                    <i class="fa-solid fa-user-doctor"
+                                        style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+                                              color: var(--icmr-teal); pointer-events: none; font-size: 0.85rem; z-index: 1;"></i>
+                                    <select class="form-select is-3f2d3529" id="appoint_doctor_select" name="appointed_doctor"
+                                        onchange="showAppointDoctorCard()">
+                                        <option value="">-- Search or select a physician --</option>
+                                        {% for user in doctors_and_residents %}
+                                            <option value="{{ user.id }}" data-name="{{ user.first_name }} {{ user.last_name }}"
+                                                data-role="{{ user.role|title }}" data-dept="{{ user.department|title }}"
+                                                data-image="{% if user.avatar_url %}{{ user.avatar_url }}{% endif %}"
+                                                {% if core_form.appointed_doctor and core_form.appointed_doctor.id == user.id%}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                            {{ user.first_name }} {{ user.last_name }} — {{ user.role|title }}, {{ user.department|title }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="ncrp-field-error is-224b51a7" id="appoint_doctor_error">
+                                    Please appoint a doctor.
+                                </div>
+                            </div>
+
+                            <!-- Profile card -->
+                            <div class="col-md-7">
+
+                                <!-- Empty state -->
+                                <div id="appoint_doc_empty_state" style="margin-top: 28px; padding: 20px 16px;
+                                            border: 1.5px dashed var(--border-color); border-radius: 10px;
+                                            display: flex; align-items: center; gap: 14px; color: #94a3b8;">
+                                    <i class="fa-solid fa-circle-user is-a0986d75"></i>
+                                    <div>
+                                        <div class="is-7507713d">No doctor
+                                            appointed</div>
+                                        <div class="is-c0dafbb6">
+                                            Select from the dropdown to preview their profile
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Filled profile card -->
+                                <div id="appoint_doctor_profile_card" style="display: none; margin-top: 28px; border-radius: 12px; overflow: hidden;
+                                            border: 1px solid var(--border-color);
+                                            box-shadow: 0 6px 24px rgba(0,51,102,0.09);
+                                            animation: fadeIn 0.3s ease;">
+
+                                    <!-- Blue header -->
+                                    <div style="background: linear-gradient(100deg, #003366 0%, #00509e 100%);
+                                                padding: 16px 20px; display: flex; align-items: center; gap: 16px;">
+                                        <div id="appoint_doc_avatar"
+                                            style="width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+                                                    display: flex; align-items: center; justify-content: center;
+                                                    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
+                                                    color: #fff; font-weight: 700; font-size: 1.1rem; letter-spacing: 1px; overflow: hidden;">
+                                        </div>
+                                        <div class="is-ec2eba2b">
+                                            <div id="appoint_doc_name"
+                                                style="font-weight: 700; color: #fff; font-size: 1rem;
+                                                        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+                                            <div class="is-6f54b798">
+                                                <span id="appoint_doc_role" style="font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px;
+                                                             text-transform: uppercase; background: rgba(23,162,184,0.3);
+                                                             color: #b2f0fb; border: 1px solid rgba(23,162,184,0.45);
+                                                             border-radius: 20px; padding: 2px 10px;"></span>
+                                                <span id="appoint_doc_dept" class="is-30445b02"></span>
+                                            </div>
+                                        </div>
+                                        <div class="is-8c19b9b3">
+                                            <i class="fa-solid fa-circle-check is-82b434db"></i>
+                                            <div
+                                                style="font-size: 0.62rem; color: rgba(255,255,255,0.55);
+                                                        margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px;">
+                                                Appointed</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Details strip -->
+                                    <div class="is-95da82aa">
+                                        <div class="is-423cd90a">
+                                            <div style="font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.5px;
+                                                        color: #94a3b8; font-weight: 700; margin-bottom: 3px;">
+                                                Department</div>
+                                            <div id="appoint_doc_dept_detail" class="is-3b3e3bf2">
+                                            </div>
+                                        </div>
+                                        <div class="is-730ff06d">
+                                            <div style="font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.5px;
+                                                        color: #94a3b8; font-weight: 700; margin-bottom: 3px;">
+                                                Designation</div>
+                                            <div id="appoint_doc_role_detail" class="is-3b3e3bf2">
+                                            </div>
+                                        </div>
+                                        <div class="is-85231f02">
+                                            <button type="button" onclick="clearAppointDoctorCard()" style="background: none; border: 1px solid #e2e8f0; border-radius: 6px;
+                                                           padding: 4px 10px; font-size: 0.75rem; color: #94a3b8;
+                                                           cursor: pointer; transition: all 0.2s;"
+                                                onmouseover="this.style.borderColor='#dc3545';this.style.color='#dc3545';"
+                                                onmouseout="this.style.borderColor='#e2e8f0';this.style.color='#94a3b8';">
+                                                <i class="fa-solid fa-xmark me-1"></i> Clear
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="col-md-6">
+                        <label class="form-label-styled">31. Name of Person Completing Form (In capitals) <span
+                                class="text-danger">*</span></label>
+                        <input type="text" id="person_name" value="{{ request.user.first_name }} {{ request.user.last_name }}"
+                            class="form-control text-uppercase" name="name_of_person_completing_form" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-styled">32. Date of Completion of this Form <span
+                                class="text-danger">*</span></label>
+                        <div class="date-input-wrapper">
+                            <!-- FIX 4: data-required to avoid native icon overlap -->
+                            <input type="text" id="completion_date" name="date_of_completion_of_this_form"
+                                class="form-control date-picker" data-required="true" autocomplete="off">
+                            <i class="fa-regular fa-calendar date-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- STICKY FOOTER -->
+    <div class="sticky-medical-footer">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 is-93b8ea5b" id="prevBtn" onclick="nextPrev(-1)">
+            <i class="fa-solid fa-arrow-left me-2"></i> Previous
+        </button>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted small fw-bold" id="stepIndicator">Step 1 of 5</span>
+            <div class="progress is-42410e3e">
+                <div class="progress-bar bg-info is-434118da" id="progressBar"></div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary text-white rounded-pill px-5 shadow-lg fw-bold is-9cbe11cb" id="nextBtn" onclick="nextPrev(1)">
+            Next <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+        <button type="submit" form="ncrpForm" class="btn btn-success text-white rounded-pill px-5 shadow-lg fw-bold is-93b8ea5b"
+            id="submitBtn">
+            Final Submit <i class="fa-solid fa-paper-plane ms-2"></i>
+        </button>
+    </div>
+</div>
+
+<script src="{% static 'core_from/scripts/user_home.js' %}?v=1.1"></script>
+
+{% endblock %}

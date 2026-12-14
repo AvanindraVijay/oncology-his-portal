@@ -1,0 +1,257 @@
+
+    :root {
+        --icmr-blue: #003366;
+        --icmr-teal: #17a2b8;
+        --icmr-teal-light: rgba(23, 162, 184, 0.1);
+        --text-label: #003366; 
+        --bg-light: #f8fafc;
+        --border-color: #e2e8f0;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        padding-bottom: 140px !important;
+    }
+
+    .form-header-strip {
+        background: linear-gradient(90deg, rgba(23, 162, 184, 0.1) 0%, transparent 100%);
+        border-left: 4px solid var(--icmr-teal);
+        padding: 10px 15px; margin: 20px 0 15px 0; color: var(--icmr-blue);
+        font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        font-size: 0.85rem; border-radius: 0 4px 4px 0; display: flex; align-items: center;
+    }
+    .form-header-strip i { margin-right: 10px; color: var(--icmr-teal); }
+
+    .form-label-styled {
+        color: var(--text-label); font-weight: 700; font-size: 0.9rem;
+        margin-bottom: 0.5rem; display: flex; align-items: center;
+    }
+    .info-trigger {
+        color: var(--icmr-teal); cursor: pointer; margin-left: 8px; font-size: 0.9rem;
+    }
+    .form-control, .form-select {
+        border: 1px solid var(--border-color); border-radius: 8px;
+        padding: 10px 12px; font-size: 0.95rem; color: #334155; background-color: #fff;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--icmr-teal); box-shadow: 0 0 0 4px var(--icmr-teal-light); outline: none;
+    }
+
+    /* FIX 1 & 4: Suppress browser-native :required styling and tooltip icon on ALL inputs,
+       especially date fields where it overlaps the calendar icon */
+    input:required,
+    select:required,
+    textarea:required {
+        box-shadow: none !important;
+    }
+    /* Hide the browser's native required field indicator (Firefox, some Chromium builds) */
+    input:required:not(:focus):not(.is-invalid),
+    select:required:not(:focus):not(.is-invalid),
+    textarea:required:not(:focus):not(.is-invalid) {
+        box-shadow: none !important;
+        outline: none !important;
+    }
+    /* Specifically suppress the native validation bubble/icon on date-picker fields */
+    .date-picker:required {
+        /* Remove any browser added padding/icon for required */
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .selection-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;
+    }
+    .selection-card-input { display: none; }
+    .selection-card {
+        border: 1px solid var(--border-color); background: #fff; padding: 10px;
+        border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s ease;
+        font-size: 0.85rem; font-weight: 600; color: #64748b;
+        display: flex; align-items: center; justify-content: center; height: 100%;
+    }
+    .selection-card:hover { border-color: var(--icmr-teal); background: var(--icmr-teal-light); }
+    .selection-card-input:checked + .selection-card {
+        background-color: var(--icmr-blue); color: #fff; border-color: var(--icmr-blue);
+        box-shadow: 0 4px 10px rgba(0, 51, 102, 0.2);
+    }
+
+    .custom-check-container {
+        display: block; position: relative; padding-left: 30px; margin-bottom: 0;
+        cursor: pointer; font-size: 0.9rem; color: var(--text-label); font-weight: 600; user-select: none;
+    }
+    .custom-check-container input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+    .checkmark {
+        position: absolute; top: 0; left: 0; height: 20px; width: 20px;
+        background-color: #fff; border: 2px solid #cbd5e1; border-radius: 4px; transition: all 0.2s;
+    }
+    .custom-check-container:hover input ~ .checkmark { border-color: var(--icmr-teal); }
+    .custom-check-container input:checked ~ .checkmark { background-color: var(--icmr-teal); border-color: var(--icmr-teal); }
+    .checkmark:after { content: ""; position: absolute; display: none; }
+    .custom-check-container input:checked ~ .checkmark:after { display: block; }
+    .custom-check-container .checkmark:after { left: 6px; top: 2px; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+    .date-input-wrapper { position: relative; }
+    .date-input-wrapper input { background-color: #fff; cursor: text; }
+    /* .date-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--icmr-teal); pointer-events: none; } */
+
+    .sticky-medical-footer {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        width: 95%; max-width: 1200px;
+        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px);
+        padding: 12px 24px; border-radius: 16px;
+        border: 1px solid rgba(0, 51, 102, 0.1); border-bottom: 4px solid var(--icmr-blue);
+        display: flex; justify-content: space-between; align-items: center;
+        z-index: 1050; box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .form-section { display: none; animation: fadeIn 0.4s ease-out; }
+    .form-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .other-specify-input { display: none; margin-top: 8px; border-left: 3px solid var(--icmr-teal); }
+    
+    .table-medical th { background-color: #f1f5f9; color: var(--icmr-blue); font-size: 0.8rem; text-transform: uppercase; }
+    .table-medical td { vertical-align: middle; }
+
+    /* FIX 3: Consistent red-border invalid styling */
+    .is-invalid {
+        border: 2px solid #dc3545 !important;
+        background-color: #fff8f8 !important;
+    }
+
+    .is-invalid-group {
+        border: 2px solid #dc3545 !important;
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    /* FIX 3: Standardised field-level error message */
+    .ncrp-field-error {
+        font-size: 0.78rem;
+        color: #dc3545;
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .ncrp-field-error::before {
+        content: "⚠";
+        font-size: 0.75rem;
+    }
+
+    /* Soft warning: non-blocking nudge, amber */
+    .ncrp-field-warning {
+        font-size: 0.78rem;
+        color: #92400e;
+        background: #fffbeb;
+        border-left: 3px solid #f59e0b;
+        padding: 3px 7px;
+        margin-top: 4px;
+        border-radius: 0 4px 4px 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .ncrp-field-warning::before {
+        content: "ℹ";
+        font-size: 0.75rem;
+        color: #b45309;
+    }
+    .is-warning {
+        border-color: #f59e0b !important;
+        background-color: #fffbeb !important;
+    }
+
+    /* Treatment Row Disabled Style */
+    .tx-row-disabled td {
+        opacity: 0.6;
+    }
+    .tx-row-disabled td:first-child {
+        opacity: 1;
+    }
+
+    /* FIX 2: uid-wrapper — prevent red border bleeding onto the label text */
+    .uid-checkbox-wrapper {
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #fff;
+        transition: border-color 0.2s;
+    }
+    .uid-checkbox-wrapper.uid-invalid {
+        border: 2px solid #dc3545 !important;
+        background-color: #fff8f8 !important;
+    }
+    .uid-checkbox-wrapper.uid-valid {
+        border-color: var(--icmr-teal);
+    }
+    /* The group-level error for UID sits under the whole group box */
+    .uid-group-error {
+        font-size: 0.78rem;
+        color: #dc3545;
+        margin-top: 6px;
+        display: none;
+        align-items: center;
+        gap: 4px;
+    }
+    .uid-group-error::before { content: "⚠"; font-size: 0.75rem; }
+    .uid-group-error.visible { display: flex; }
+
+    .sub-diag-panel {
+        border: 1px solid var(--border-color);
+        border-left: 4px solid var(--icmr-teal);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        background: #fff;
+        animation: fadeIn 0.3s ease;
+    }
+    .sub-diag-header {
+        font-size: 0.82rem; font-weight: 700; color: var(--icmr-teal);
+        text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 14px;
+        padding-bottom: 8px; border-bottom: 1px dashed var(--border-color);
+    }
+    .sub-diag-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;
+    }
+    .sub-diag-item {
+        border: 1px solid var(--border-color); border-radius: 8px;
+        padding: 10px 12px; background: var(--bg-light); transition: border-color 0.2s;
+    }
+    .sub-diag-item:has(input:checked) { border-color: var(--icmr-teal); background: var(--icmr-teal-light); }
+    .sub-diag-check { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 0; }
+    .sub-diag-check input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--icmr-teal); cursor: pointer; flex-shrink: 0; }
+    .sub-diag-label { font-size: 0.88rem; font-weight: 600; color: var(--text-label); }
+    .sub-diag-detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); animation: fadeIn 0.2s ease; }
+
+    #date_reg {
+        pointer-events: none;
+        background-color: #f1f5f9;
+    }
+
+    #completion_date {
+        pointer-events: none;
+        background-color: #f1f5f9;
+    }
+
+    /* FIX 6 FINAL */
+
+    .date-input-wrapper {
+        position: relative;
+    }
+
+    .date-icon {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        transform: none;
+        color: var(--icmr-teal);
+        pointer-events: none;
+        transition: right 0.2s ease;
+    }
+
+    /* IMPORTANT: use ~ instead of + */
+    .date-input-wrapper input.is-invalid ~ .date-icon {
+        right: 35px;
+    }
+
+

@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OncoCare HIS | Staff Registration</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+
+    <link href="{% static 'css/inter.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/font-awesome-6.4.0.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animate.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/styles/signup.css' %}">
+</head>
+
+<body>
+
+    <!-- LEFT: Visual Immersion -->
+    <div class="brand-panel animate__animated animate__fadeInLeft">
+        <div class="brand-content">
+            <div class="brand-logo">
+                <img src="{% static 'images/logo.png' %}" alt="OncoCare HIS Logo" class="logo-image">
+            </div>
+
+            <h1 class="brand-heading">
+                Advancing Cancer <br> Informatics
+            </h1>
+
+            <p class="brand-text">
+                Join the Unified Oncology Registry platform. Access secure tools for clinical data reporting,
+                analytics, and longitudinal patient care in one workspace.
+            </p>
+        </div>
+
+        <div class="brand-footer">
+            &copy; {% now "Y" %} OncoCare HIS. All Rights Reserved.
+        </div>
+    </div>
+
+    <!-- RIGHT: Functional Form -->
+    <div class="form-panel">
+        <div class="form-wrapper">
+
+            <a href="{% url 'dashboard:landing' %}" class="auth-back-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </a>
+
+            <div class="form-header">
+                <h2>Create Account</h2>
+                <p>Enter your professional details to request access.</p>
+            </div>
+
+            <!-- Django Messages -->
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert-box {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                <i class="fa-solid fa-circle-info me-2 is-58a1e289"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- The Form -->
+            <form method="post" class="django-form" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- First Name Field -->
+                <p>
+                    {{ form.first_name.label_tag }}
+                    {{ form.first_name }}
+                    <div id="first_name-feedback" class="validation-feedback"></div>
+                    {{ form.first_name.errors }}
+                    {% if form.first_name.help_text %}
+                        <span class="helptext">{{ form.first_name.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Last Name Field -->
+                <p>
+                    {{ form.last_name.label_tag }}
+                    {{ form.last_name }}
+                    <div id="last_name-feedback" class="validation-feedback"></div>
+                    {{ form.last_name.errors }}
+                    {% if form.last_name.help_text %}
+                        <span class="helptext">{{ form.last_name.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Mobile Number Field -->
+                <p>
+                    {{ form.mobile_number.label_tag }}
+                    {{ form.mobile_number }}
+                    <div id="mobile_number-feedback" class="validation-feedback"></div>
+                    {{ form.mobile_number.errors }}
+                    {% if form.mobile_number.help_text %}
+                        <span class="helptext">{{ form.mobile_number.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Email Field -->
+                <p>
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                    <div id="email-feedback" class="validation-feedback"></div>
+                    {{ form.email.errors }}
+                    {% if form.email.help_text %}
+                        <span class="helptext">{{ form.email.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Password Field -->
+                <p>
+                    {{ form.password.label_tag }}
+                    <div class="is-d85c4e64">
+                        {{ form.password }}
+                        <span id="toggle-password" class="is-700f1f77">
+                            <i class="fa-solid fa-eye"></i>
+                        </span>
+                    </div>
+                    <div id="password-feedback" class="validation-feedback"></div>
+                    {{ form.password.errors }}
+                    {% if form.password.help_text %}
+                        <span class="helptext">{{ form.password.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Confirm Password Field -->
+                <p>
+                    {{ form.confirm_password.label_tag }}
+                    <div class="is-d85c4e64">
+                        {{ form.confirm_password }}
+                        <span id="toggle-confirm-password" class="is-700f1f77">
+                            <i class="fa-solid fa-eye"></i>
+                        </span>
+                    </div>
+                    <div id="confirm-password-feedback" class="validation-feedback"></div>
+                    {{ form.confirm_password.errors }}
+                    {% if form.confirm_password.help_text %}
+                        <span class="helptext">{{ form.confirm_password.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Role Field -->
+                <p>
+                    {{ form.role.label_tag }}
+                    {{ form.role }}
+                    {{ form.role.errors }}
+                    {% if form.role.help_text %}
+                        <span class="helptext">{{ form.role.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Department Field -->
+                <p>
+                    {{ form.department.label_tag }}
+                    {{ form.department }}
+                    {{ form.department.errors }}
+                    {% if form.department.help_text %}
+                        <span class="helptext">{{ form.department.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <!-- Profile Image Field (Custom Interactive Widget) -->
+                <p class="profile-image-field-wrapper">
+                    {{ form.profile_image.label_tag }}
+                    
+                    <div class="avatar-upload-wrapper">
+                        <div class="avatar-preview">
+                            <img id="avatar-img" src="" alt="Avatar Preview" class="is-224b51a7">
+                            <div id="avatar-placeholder" class="avatar-placeholder">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                        </div>
+                        <div class="avatar-controls">
+                            <button type="button" class="btn-avatar btn-choose" id="btn-choose-avatar">
+                                <i class="fa-solid fa-camera"></i> Choose Photo
+                            </button>
+                            <button type="button" class="btn-avatar btn-cancel is-224b51a7" id="btn-cancel-avatar">
+                                <i class="fa-solid fa-trash-can"></i> Remove
+                            </button>
+                        </div>
+                        <!-- Hidden default file input -->
+                        <div class="is-3e2e7c3c">
+                            {{ form.profile_image }}
+                        </div>
+                    </div>
+                    
+                    {{ form.profile_image.errors }}
+                    {% if form.profile_image.help_text %}
+                        <span class="helptext">{{ form.profile_image.help_text }}</span>
+                    {% endif %}
+                </p>
+
+                <button type="submit" class="btn-submit">
+                    Complete Registration <i class="fa-solid fa-arrow-right is-43ae80ab"></i>
+                </button>
+            </form>
+
+            <div class="login-link">
+                Already registered? <a href="{% url 'accounts:login' %}">Sign in to Dashboard</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+<script src="{% static 'accounts/scripts/signup.js' %}"></script>
+</html>

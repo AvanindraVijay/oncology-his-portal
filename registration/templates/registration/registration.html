@@ -1,0 +1,983 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<!-- Flatpickr for Date Inputs -->
+<link rel="stylesheet" href="{% static 'css/flatpickr.min.css' %}">
+<script src="{% static 'js/flatpickr.min.js' %}"></script>
+
+<link rel="stylesheet" href="{% static 'registration/styles/registration.css' %}">
+
+<div class="reg-page" id="panel-reg">
+  <div class="print-hd"><h1>Patient Registration</h1><p id="preg-dt"></p></div>
+
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <span class="badge bg-white text-icmr-blue border border-icmr-blue mb-2 shadow-sm">
+        <i class="fa-solid fa-clipboard-list me-1"></i> PATIENT REGISTRY
+      </span>
+      <h3 id="reg-title" class="fw-bold text-icmr-blue mb-0">
+        {% if edit_mode and read_only %}Patient Registration Record{% else %}New Patient Registration{% endif %}
+      </h3>
+      <p id="reg-sub" class="text-muted small mb-0 fw-semibold">
+        {% if edit_mode and read_only %}<i class="fas fa-id-card me-1"></i>Cancer Registry Form{% else %}Permanent baseline record, saved once{% endif %}
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-2 no-print">
+      {% if edit_mode %}
+      <button class="btn btn-sm rounded-pill px-3 {% if read_only %}btn-primary{% else %}btn-secondary{% endif %}"
+        id="edit-mode-btn" type="button" onclick="toggleEditMode()">
+        {% if read_only %}
+        <i class="fa-solid fa-pen-to-square me-1"></i> Edit Registration
+        {% else %}
+        <i class="fa-solid fa-lock me-1"></i> Read-Only Mode
+        {% endif %}
+      </button>
+      {% endif %}
+      <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" type="button" onclick="printPage()">
+        <i class="fa-solid fa-print me-1"></i> Print
+      </button>
+      <a href="
+          {% if request.user.role_code == 'receptionist' %}{% url 'dashboard:receptionist_dashboard' %}
+          {% elif request.user.role_code == 'resident' %}{% url 'dashboard:doctor_dashboard' %}
+          {% else %}{% url 'dashboard:doctor_dashboard' %}
+          {% endif %}" class="btn-premium-back text-decoration-none">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to Dashboard</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="wizard-modern no-print">
+    <div class="wizard-item active" id="rtab-1" onclick="rp(1)">Demographics</div>
+    <div class="wizard-item" id="rtab-2" onclick="rp(2)">Clinical</div>
+    <div class="wizard-item" id="rtab-3" onclick="rp(3)">Labs & Oncopathology</div>
+    <div class="wizard-item" id="rtab-4" onclick="rp(4)">Treatment</div>
+    <div class="wizard-item" id="rtab-5" onclick="rp(5)">Follow-Up</div>
+  </div>
+
+  <div class="progress-wrapper">
+    <div class="progress-bar-custom">
+      <div class="progress-bar-fill" id="registrationProgressBar"></div>
+    </div>
+  </div>
+
+  <form id="regForm" autocomplete="off">
+    {% csrf_token %}
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PANEL 1: DEMOGRAPHICS                                   -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="rp-1" class="seg-panel active">
+      <div class="seg-badge"><i class="fa-solid fa-user"></i> Segment 1 of 5 - Demographics & Patient Identity</div>
+      
+      <div class="seg-card">
+        <div class="seg-ct">Institute & Registration</div>
+        <div class="fg fg3">
+          <div class="fl"><label class="lb">Institute / Hospital</label><input type="text" id="r_institute" placeholder="e.g. AIIMS Delhi, Tata Memorial"></div>
+          <div class="fl"><label class="lb">MDTC / Case No.</label><input type="text" id="r_mdt" placeholder="Tumour board case number"></div>
+          <div class="fl"><label class="lb">Hospital Reg. No.</label><input type="text" id="r_reg_no" placeholder="Hospital registration ID"></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Patient Identity</div>
+        <div class="fg fg3">
+          <div class="fl"><label class="lb">First Name</label><input type="text" id="r_fname" placeholder="First Name"></div>
+          <div class="fl"><label class="lb">Second/Middle Name</label><input type="text" id="r_mname" placeholder="Middle/Second Name"></div>
+          <div class="fl"><label class="lb">Last Name</label><input type="text" id="r_lname" placeholder="Last Name"></div>
+          <div class="fl"><label class="lb">Aadhaar No.</label><input type="text" id="r_aadhaar" maxlength="14" placeholder="12-digit Aadhaar"></div>
+          <div class="fl">
+            <label class="lb">Date of Birth</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_dob" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl"><label class="lb">Age (years)</label><input type="number" id="r_age" min="1" max="120" readonly></div>
+
+          <div class="fl">
+            <label class="lb">Sex at Birth</label>
+            <div class="selection-grid" id="rg_sex">
+              {% for gender in gender_options %}
+                <label class="is-33ef3a52">
+                  <input type="radio" name="sex" value="{{gender.code}}" class="selection-card-input">
+                  <div class="selection-card">{{ forloop.counter }}. {{ gender.label }}</div>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="fl"><label class="lb">Marital Status</label>
+            <select id="r_marital" onchange="toggleRMaritalOther(this)">
+              <option value="">Select</option>
+              {% for option in maritalstatus_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl is-93b8ea5b" id="r_marital_others_div"><label class="lb">Specify Marital Status</label>
+            <input type="text" id="r_marital_others" placeholder="Specify status...">
+          </div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Anthropometrics & Contact</div>
+        <div class="fg fg3">
+          <div class="fl"><label class="lb">Height (cm)</label><input type="number" id="r_height"></div>
+          <div class="fl"><label class="lb">Weight (kg)</label><input type="number" id="r_weight"></div>
+          <div class="fl"><label class="lb">BSA (m²)</label><input type="number" step="0.01" id="r_bsa" placeholder="Auto or enter"></div>
+          <div class="fl"><label class="lb">Phone 1</label><input type="tel" id="r_phone1"></div>
+          <div class="fl"><label class="lb">Phone 2</label><input type="tel" id="r_phone2"></div>
+          <div class="fl"><label class="lb">Relation (Contact Person)</label><input type="text" id="r_relation" placeholder="Spouse, Son, Daughter"></div>
+          <div class="fl s2"><label class="lb">Address</label><input type="text" id="r_address" placeholder="Full address - City, State, PIN"></div>
+          <div class="fl"><label class="lb">Occupation</label><input type="text" id="r_occupation" placeholder="Profession"></div>
+        </div>
+      </div>
+
+      <!-- ── FIX 1: Co-morbidities section restructured into proper two-column grid ── -->
+      <div class="seg-card">
+        <div class="seg-ct">Habits & Co-morbidities</div>
+
+        <div class="comorbidity-grid">
+
+          <!-- A. Habits -->
+          <div class="comorbidity-panel">
+            <h6>A. Habits</h6>
+            <div class="scroll-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Habit</th>
+                  <th>Yes</th>
+                  <th>Duration (M)</th>
+                  <th>Never</th>
+                  <th>Unknown</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="5" class="is-480b6aff">1. Tobacco Use</td></tr>
+                <tr>
+                  <td>a) Smoking</td>
+                  <td><input type="radio" name="smoking" value="yes"></td>
+                  <td><input type="text" name="smoking_duration_months"></td>
+                  <td><input type="radio" name="smoking" value="never"></td>
+                  <td><input type="radio" name="smoking" value="unknown"></td>
+                </tr>
+                <tr>
+                  <td>b) Smokeless</td>
+                  <td><input type="radio" name="smokeless" value="yes"></td>
+                  <td><input type="text" name="smokeless_duration_months"></td>
+                  <td><input type="radio" name="smokeless" value="never"></td>
+                  <td><input type="radio" name="smokeless" value="unknown"></td>
+                </tr>
+                <tr>
+                  <td>c) Betel Nut with tobacco</td>
+                  <td><input type="radio" name="betel_nut_with_tobacco" value="yes"></td>
+                  <td><input type="text" name="betel_nut_with_tobacco_duration_months"></td>
+                  <td><input type="radio" name="betel_nut_with_tobacco" value="never"></td>
+                  <td><input type="radio" name="betel_nut_with_tobacco" value="unknown"></td>
+                </tr>
+                <tr>
+                  <td class="is-cc47d789">2. Betel Nut without Tobacco</td>
+                  <td><input type="radio" name="betel_nut_without_tobacco" value="yes"></td>
+                  <td><input type="text" name="betel_nut_without_tobacco_duration_months"></td>
+                  <td><input type="radio" name="betel_nut_without_tobacco" value="never"></td>
+                  <td><input type="radio" name="betel_nut_without_tobacco" value="unknown"></td>
+                </tr>
+                <tr>
+                  <td class="is-cc47d789">3. Alcohol Use</td>
+                  <td><input type="radio" name="alcohol_use" value="yes"></td>
+                  <td><input type="text" name="alcohol_use_duration_months"></td>
+                  <td><input type="radio" name="alcohol_use" value="never"></td>
+                  <td><input type="radio" name="alcohol_use" value="unknown"></td>
+                </tr>
+              </tbody>
+            </table>
+            </div><!-- /.scroll-box -->
+          </div>
+
+          <!-- B. Co-morbidities -->
+          <!-- FIX 2: removed duplicate static rows — template loop handles this;
+               fallback static rows only render if comorbidity_list is empty -->
+          <div class="comorbidity-panel">
+            <h6>B. Co-morbidities</h6>
+            <div class="scroll-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Condition</th>
+                    <th>Yes</th>
+                    <th>Duration (M)</th>
+                    <th>No</th>
+                    <th>Unknown</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if comorbidity_list %}
+                    {% for condition in comorbidity_list %}
+                    <tr>
+                      <td>{{ forloop.counter }}. {{ condition.label }}</td>
+                      <td><input type="radio" name="{{ condition.name }}" value="yes"></td>
+                      <td><input type="text" name="{{ condition.name }}_duration_months"></td>
+                      <td><input type="radio" name="{{ condition.name }}" value="no"></td>
+                      <td><input type="radio" name="{{ condition.name }}" value="unknown"></td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <!-- Static fallback rows when comorbidity_list context is not provided -->
+                    {% for row in "123456789012345"|make_list %}{% endfor %}
+                    <tr><td>1. Tuberculosis</td><td><input type="radio" name="tuberculosis" value="yes"></td><td><input type="text" name="tuberculosis_duration_months"></td><td><input type="radio" name="tuberculosis" value="no"></td><td><input type="radio" name="tuberculosis" value="unknown"></td></tr>
+                    <tr><td>2. Hypertension</td><td><input type="radio" name="hypertension" value="yes"></td><td><input type="text" name="hypertension_duration_months"></td><td><input type="radio" name="hypertension" value="no"></td><td><input type="radio" name="hypertension" value="unknown"></td></tr>
+                    <tr><td>3. Diabetes</td><td><input type="radio" name="diabetes" value="yes"></td><td><input type="text" name="diabetes_duration_months"></td><td><input type="radio" name="diabetes" value="no"></td><td><input type="radio" name="diabetes" value="unknown"></td></tr>
+                    <tr><td>4. Ischemic Heart Disease</td><td><input type="radio" name="ischemic_heart_disease" value="yes"></td><td><input type="text" name="ischemic_heart_disease_duration_months"></td><td><input type="radio" name="ischemic_heart_disease" value="no"></td><td><input type="radio" name="ischemic_heart_disease" value="unknown"></td></tr>
+                    <tr><td>5. Bronchial Asthma/COPD</td><td><input type="radio" name="bronchial_asthma_copd" value="yes"></td><td><input type="text" name="bronchial_asthma_copd_duration_months"></td><td><input type="radio" name="bronchial_asthma_copd" value="no"></td><td><input type="radio" name="bronchial_asthma_copd" value="unknown"></td></tr>
+                    <tr><td>6. Stroke</td><td><input type="radio" name="stroke" value="yes"></td><td><input type="text" name="stroke_duration_months"></td><td><input type="radio" name="stroke" value="no"></td><td><input type="radio" name="stroke" value="unknown"></td></tr>
+                    <tr><td>7. Depression</td><td><input type="radio" name="depression" value="yes"></td><td><input type="text" name="depression_duration_months"></td><td><input type="radio" name="depression" value="no"></td><td><input type="radio" name="depression" value="unknown"></td></tr>
+                    <tr><td>8. Chronic Hepatitis B</td><td><input type="radio" name="chronic_hepatitis_b" value="yes"></td><td><input type="text" name="chronic_hepatitis_b_duration_months"></td><td><input type="radio" name="chronic_hepatitis_b" value="no"></td><td><input type="radio" name="chronic_hepatitis_b" value="unknown"></td></tr>
+                    <tr><td>9. Chronic Hepatitis C</td><td><input type="radio" name="chronic_hepatitis_c" value="yes"></td><td><input type="text" name="chronic_hepatitis_c_duration_months"></td><td><input type="radio" name="chronic_hepatitis_c" value="no"></td><td><input type="radio" name="chronic_hepatitis_c" value="unknown"></td></tr>
+                    <tr><td>10. NAFLD</td><td><input type="radio" name="nafld" value="yes"></td><td><input type="text" name="nafld_duration_months"></td><td><input type="radio" name="nafld" value="no"></td><td><input type="radio" name="nafld" value="unknown"></td></tr>
+                    <tr><td>11. Chronic Kidney Disease</td><td><input type="radio" name="chronic_kidney_diseases" value="yes"></td><td><input type="text" name="chronic_kidney_diseases_duration_months"></td><td><input type="radio" name="chronic_kidney_diseases" value="no"></td><td><input type="radio" name="chronic_kidney_diseases" value="unknown"></td></tr>
+                    <tr><td>12. HIV/AIDS</td><td><input type="radio" name="hiv_aids" value="yes"></td><td><input type="text" name="hiv_aids_duration_months"></td><td><input type="radio" name="hiv_aids" value="no"></td><td><input type="radio" name="hiv_aids" value="unknown"></td></tr>
+                    <tr><td>13. Hypothyroidism</td><td><input type="radio" name="hypothyroidism" value="yes"></td><td><input type="text" name="hypothyroidism_duration_months"></td><td><input type="radio" name="hypothyroidism" value="no"></td><td><input type="radio" name="hypothyroidism" value="unknown"></td></tr>
+                  {% endif %}
+                  <!-- Others row — always present -->
+                  <tr>
+                    <td>
+                      Others
+                      <input type="text" id="comorbidities_others_specify" name="comorbidities_others_specify" placeholder="Specify…" class="is-ea409a00">
+                    </td>
+                    <td><input type="radio" name="comorbidities_others" value="yes" onchange="toggleComorbiditiesOthers(this)"></td>
+                    <td><input type="text" name="comorbidities_others_duration_months"></td>
+                    <td><input type="radio" name="comorbidities_others" value="no" onchange="toggleComorbiditiesOthers(this)"></td>
+                    <td><input type="radio" name="comorbidities_others" value="unknown" onchange="toggleComorbiditiesOthers(this)"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- /.comorbidity-grid -->
+
+        <!-- Additional fields below the two-column grid -->
+        <div class="fg fg3 mt-3">
+          <div class="fl"><label class="lb">Smoking Pack-Years</label><input type="text" id="r_smoking_py" placeholder="e.g. 30 pack-years, ex-smoker"></div>
+          <div class="fl"><label class="lb">Family History of Cancer</label><input type="text" id="r_family_hx_ca" placeholder="Breast Ca in mother, CRC in father"></div>
+          <div class="fl"><label class="lb">Allergies</label><input type="text" id="r_allergies" placeholder="Drug / food allergies or NKDA"></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Baseline Medications & Serology</div>
+        <div class="fg fg3">
+          <div class="fl"><label class="lb">Current Medications at Registration</label><textarea id="r_medications" placeholder="Antihypertensives, antidiabetics, steroids, supplements"></textarea></div>
+          <div class="fl"><label class="lb">HBsAg</label>
+            <select id="r_hbsag">
+              <option value="">Select</option>
+              {% for option in hbsag_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl"><label class="lb">Anti-HCV</label>
+            <select id="r_hcv">
+              <option value="">Select</option>
+              {% for option in antihcv_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl">
+            <label class="lb">HIV</label>
+            <select id="r_hiv">
+              <option value="">Select</option>
+              {% for option in hiv_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Active Problem List</div>
+        <div id="prob-items-edit" class="d-flex flex-wrap gap-2"></div>
+        <div class="fg fg4 mt-3">
+          <div class="fl"><label class="lb">Problem</label><input type="text" id="new_prob_name" placeholder="e.g. Anaemia, Pleural effusion"></div>
+          <div class="fl">
+            <label class="lb">Status</label>
+            <select id="new_prob_status">
+              <option value="">Select</option>
+              {% for option in status_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl">
+            <label class="lb">Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="new_prob_date" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl"><label class="lb">Notes</label><input type="text" id="new_prob_note" placeholder="Management, last review"></div>
+        </div>
+        <button class="btn btn-icmr-teal btn-sm mt-3 no-print" type="button" onclick="addProbItem()"><i class="fa-solid fa-plus me-1"></i> Add Problem</button>
+        <input type="hidden" id="r_problems" value="[]">
+      </div>
+
+      <div class="ff"><span></span><button class="btn btn-icmr-primary" type="button" onclick="rpSave(1,2)">Save & Next<i class="fa-solid fa-arrow-right ms-1"></i></button></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PANEL 2: CLINICAL                                        -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="rp-2" class="seg-panel">
+      <div class="seg-badge"><i class="fa-solid fa-stethoscope"></i> Segment 2 of 5 - Clinical History, Staging & MDT</div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Clinical Summary</div>
+        <div class="fl">
+          <label class="lb">History / Examination / Evaluation / Plan of Treatment</label>
+          <textarea id="r_cs_combined" placeholder="HISTORY:&#10;Chief complaint, duration, onset, past history...&#10;&#10;EXAMINATION:&#10;General and systemic findings...&#10;&#10;EVALUATION:&#10;Imaging, biopsy, MDT discussion, staging workup...&#10;&#10;PLAN OF TREATMENT:&#10;Intent, regimen, expected cycles, consent..." class="is-21a2fba3"></textarea>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Diagnosis & Staging</div>
+        <div class="fg fg3">
+          <div class="fl s2"><label class="lb">Primary Diagnosis</label><input type="text" id="r_diagnosis" placeholder="e.g. NSCLC, RCC, HCC, DLBCL"></div>
+          <div class="fl"><label class="lb">Primary Site / Organ</label><input type="text" id="r_organ" placeholder="Lung, Kidney, Liver, Bone"></div>
+          <div class="fl">
+            <label class="lb">Date of Diagnosis</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_dt_diagnosis" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl">
+            <label class="lb">Laterality</label>
+            <select id="r_laterality">
+              <option value="">Select</option>
+              {% for option in laterality_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl is-93b8ea5b" id="r_laterality_paired_container">
+            <label class="lb">Select Paired Site Detail</label>
+            <select id="r_laterality_paired">
+              <option value="">Select</option>
+              {% for option in laterality_paired_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl">
+            <label class="lb">Clinical Stage</label>
+            <select id="r_clin_stage">
+              <option value="">Select</option>
+              {% for option in clinical_stage_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl"><label class="lb">Pathological Stage</label><input type="text" id="r_path_stage" placeholder="pT2N1M0 / pStage IIB / N/A"></div>
+          <div class="fl"><label class="lb">T Category</label><input type="text" id="r_t_cat" placeholder="T1a, T2b, T4"></div>
+          <div class="fl"><label class="lb">N Category</label><input type="text" id="r_n_cat" placeholder="N0, N1, N2"></div>
+          <div class="fl"><label class="lb">M Category</label><input type="text" id="r_m_cat" placeholder="M0, M1a, M1b"></div>
+
+          <div class="fl s2">
+            <label class="lb">ECOG PS at Registration</label>
+            <div class="rr" id="rg_ecog">
+              {% for ecog in ecog_status_options %}
+              <label class="rp" onclick="selR(this,'rg_ecog')">
+                <input type="radio" name="ecog" value="{{ ecog.code }}">
+                {{ ecog.label }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="fl"><label class="lb">Metastatic Sites</label><input type="text" id="r_mets" placeholder="Liver, Lung, Bone, Brain, Adrenal"></div>
+          <div class="fl">
+            <label class="lb">IMDC / Risk Score</label>
+            <select id="r_imdc">
+              <option value="">Select</option>
+              {% for option in imdc_risk_score_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">MDT Discussion</div>
+        <div class="fg fg2">
+          <div class="fl">
+            <label class="lb">MDT Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_mdt_date" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl"><label class="lb">MDT Recommendation</label><input type="text" id="r_mdt_recommendation" placeholder="Surgery + adjuvant chemo / Definitive CRT"></div>
+          <div class="fl"><label class="lb">MDT Discussion Notes</label><textarea id="r_mdt_notes" placeholder="Attendees, key discussion points, decision rationale"></textarea></div>
+
+          <div class="fl"><label class="lb">Treatment Intent</label>
+            <div class="rr" id="rg_intent_main">
+              {% for option in treatment_main_options %}
+                <label class="rp" onclick="selR(this,'rg_intent_main');toggleCurativeSub()">
+                  <input type="radio" name="intent_main" value="{{ option.code }}">
+                  {{ option.label }}
+                </label>
+              {% endfor %}
+            </div>
+            <div class="curative-sub" id="curativeSub">
+              <div class="rr" id="rg_intent_sub">
+                {% for option in treatment_sub_options %}
+                  <label class="rp" onclick="selR(this,'rg_intent_sub')">
+                    <input type="radio" name="intent_sub" value="{{ option.code }}">
+                    {{ option.label }}
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="fl">
+            <label class="lb">Clinical Trial Eligibility</label>
+            <div class="rr" id="rg_trial">
+              {% for option in clinical_trail_options %}
+                <label class="rp" onclick="selR(this,'rg_trial')">
+                  <input type="radio" name="trial" value="{{ option.code }}">
+                  {{ option.label}}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="fl"><label class="lb">Trial Name / Protocol</label><input type="text" id="r_trial_name" placeholder="NCT number or protocol name"></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Linked Documents</div>
+        <div class="fg fg2">
+
+          <!-- Biopsy / Pathology Report -->
+          <div class="fl">
+            <label class="lb">Biopsy / Pathology Report</label>
+            <div class="fdrop" onclick="document.getElementById('pdf_path').click()">
+              <input type="file" id="pdf_path" accept=".pdf,.jpg,.png" multiple hidden onchange="attFiles(this,'att_path')">
+              <i class="fa-solid fa-paperclip me-1"></i> Attach PDF / Images
+            </div>
+            <div class="flist" id="att_path"></div>
+          </div>
+
+          <!-- Molecular Profile / NGS PDF -->
+          <div class="fl">
+            <label class="lb">Molecular Profile / NGS PDF</label>
+            <div class="fdrop" onclick="document.getElementById('pdf_mol').click()">
+              <input type="file" id="pdf_mol" accept=".pdf,.jpg,.png" multiple hidden onchange="attFiles(this,'att_mol')">
+              <i class="fa-solid fa-paperclip me-1"></i> Attach PDF
+            </div>
+            <div class="flist" id="att_mol"></div>
+          </div>
+
+          <!-- Baseline Imaging -->
+          <div class="fl">
+            <label class="lb">Baseline Imaging</label>
+            <div class="fdrop" onclick="document.getElementById('pdf_img').click()">
+              <input type="file" id="pdf_img" accept=".pdf,.jpg,.png" multiple hidden onchange="attFiles(this,'att_img')">
+              <i class="fa-solid fa-paperclip me-1"></i> Attach Reports
+            </div>
+            <div class="flist" id="att_img"></div>
+          </div>
+
+          <!-- Other Documents -->
+          <div class="fl">
+            <label class="lb">Other Documents</label>
+            <div class="fdrop" onclick="document.getElementById('pdf_oth').click()">
+              <input type="file" id="pdf_oth" accept=".pdf,.jpg,.png,.doc" multiple hidden onchange="attFiles(this,'att_oth')">
+              <i class="fa-solid fa-paperclip me-1"></i> Any Document
+            </div>
+            <div class="flist" id="att_oth"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="ff">
+        <button class="btn btn-outline-secondary" type="button" onclick="rp(1)"><i class="fa-solid fa-arrow-left me-1"></i> Demographics</button>
+        <button class="btn btn-icmr-primary" type="button" onclick="rpSave(2,3)">Save & Next<i class="fa-solid fa-arrow-right ms-1"></i></button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PANEL 3: LABS & ONCOPATHOLOGY                           -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="rp-3" class="seg-panel">
+      <div class="seg-badge"><i class="fa-solid fa-microscope"></i> Segment 3 of 5 - Baseline Labs & Oncopathology</div>
+
+      <div class="seg-card"><div class="seg-ct">Baseline Haematology</div><div class="fg fg4" id="labs-haem"></div></div>
+      <div class="seg-card"><div class="seg-ct">Biochemistry</div><div class="fg fg4" id="labs-bio"></div></div>
+      <div class="seg-card"><div class="seg-ct">Tumour Markers (Baseline)</div><div class="fg fg4" id="labs-marker"></div></div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Oncopathology</div>
+        <div class="fg fg3">
+          <div class="fl"><label class="lb">Histology / Morphology</label><input type="text" id="r_histology" placeholder="Adenocarcinoma, SCC, clear cell RCC"></div>
+          <div class="fl">
+            <label class="lb">Differentiation / Grade</label>
+            <select id="r_grade">
+              <option value="">Select</option>
+              {% for option in differential_grade_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl"><label class="lb">Biopsy Site</label><input type="text" id="r_biopsy_site" placeholder="Lung core, liver FNAC, LN excision"></div>
+          <div class="fl">
+            <label class="lb">Biopsy Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_biopsy_date" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl"><label class="lb">Tumour Size (cm)</label><input type="text" id="r_tumour_size" placeholder="e.g. 4.2 x 3.1 cm"></div>
+          <div class="fl">
+            <label class="lb">Lymphovascular Invasion</label>
+            <select id="r_lvi">
+              <option value="">Select</option>
+              {% for option in lymphovascular_invasion_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl">
+            <label class="lb">Perineural Invasion</label>
+            <select id="r_pni">
+              <option value="">Select</option>
+              {% for option in perineural_invasion_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl">
+            <label class="lb">Surgical Margins</label>
+            <select id="r_margins">
+              <option value="">Select</option>
+              {% for option in surgical_margins_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl"><label class="lb">Ki-67 / Proliferation Index</label><input type="text" id="r_ki67" placeholder="e.g. Ki-67 40%, MIB1 25%"></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">IHC / Molecular Markers</div>
+        <div class="fg fg3">
+          <div class="fl"><label class="lb">IHC Profile</label><textarea id="r_ihc_profile" placeholder="ER+, PR-, HER2 2+, FISH amplified"></textarea></div>
+          <div class="fl">
+            <label class="lb">MSI Status</label>
+            <select id="r_msi">
+              <option value="">Select</option>
+              {% for option in msi_status_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl"><label class="lb">PDL1 Expression</label><input type="text" id="r_pdl1" placeholder="TPS 80%, CPS 15"></div>
+          <div class="fl"><label class="lb">TMB</label><input type="text" id="r_tmb" placeholder="e.g. 12 mut/Mb (High)"></div>
+          <div class="fl">
+            <label class="lb">HER2 Status</label>
+            <select id="r_her2">
+              <option value="">Select</option>
+              {% for option in her2_status_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl">
+            <label class="lb">EGFR Mutation</label>
+            <select id="r_egfr">
+              <option value="">Select</option>
+              {% for option in egfr_mutation_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl">
+            <label class="lb">ALK Fusion</label>
+            <select id="r_alk">
+              <option value="">Select</option>
+              {% for option in alk_fusion_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl">
+            <label class="lb">ROS1 Fusion</label>
+            <select id="r_ros1">
+              <option value="">Select</option>
+              {% for option in ros1_fusion_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl">
+            <label class="lb">KRAS Mutation</label>
+            <select id="r_kras_status">
+              <option value="">Select</option>
+              {% for option in kras_mutation_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl">
+            <label class="lb">BRAF Mutation</label>
+            <select id="r_braf">
+              <option value="">Select</option>
+              {% for option in braf_mutation_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl"><label class="lb">NGS / Comprehensive Molecular Profile</label><textarea id="r_mol_profile" placeholder="BRCA1 pathogenic variant, NTRK fusion, IDH1 R132H"></textarea></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Baseline Imaging Summary</div>
+        <div class="fg fg2">
+          <div class="fl">
+            <label class="lb">Primary Imaging Modality</label>
+            <select id="r_primary_imaging">
+              <option value="">Select</option>
+              {% for option in primary_imaging_modality_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl">
+            <label class="lb">Imaging Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_imaging_date" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl"><label class="lb">Imaging Findings / Radiologist Summary</label><textarea id="r_imaging_summary" placeholder="Primary tumour size, nodal involvement, distant metastases, RECIST baseline measurements"></textarea></div>
+        </div>
+      </div>
+
+      <div class="ff">
+        <button class="btn btn-outline-secondary" type="button" onclick="rp(2)"><i class="fa-solid fa-arrow-left me-1"></i> Clinical</button>
+        <button class="btn btn-icmr-primary" type="button" onclick="rpSave(3,4)">Save & Next<i class="fa-solid fa-arrow-right ms-1"></i></button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PANEL 4: TREATMENT                                       -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="rp-4" class="seg-panel">
+      <div class="seg-badge"><i class="fa-solid fa-pills"></i> Segment 4 of 5 - Treatment Plan</div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Surgical Oncology</div>
+        <div class="fg fg3">
+          <div class="fl">
+            <label class="lb">Surgery Performed</label>
+            <div class="rr" id="rg_surgery">
+              {% for option in surgery_performed_options %}
+                <label class="rp" onclick="selR(this,'rg_surgery')">
+                  <input type="radio" name="surgery" value="{{ option.code }}">
+                  {{ option.label }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="fl"><label class="lb">Surgical Procedure</label><input type="text" id="r_surg_procedure" placeholder="Right lower lobectomy, Whipple's"></div>
+          <div class="fl">
+            <label class="lb">Date of Surgery</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_dt_surgery" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl">
+            <label class="lb">Surgical Intent</label>
+            <select id="r_surg_intent">
+              <option value="">Select</option>
+              {% for option in surgical_intent_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl">
+            <label class="lb">Lymph Node Dissection</label>
+            <select id="r_lnd">
+              <option value="">Select</option>
+              {% for option in lymph_node_dissection_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl"><label class="lb">Nodes Removed / Positive</label><input type="text" id="r_nodes" placeholder="12 removed / 3 positive"></div>
+          <div class="fl s2"><label class="lb">Surgical Notes / Operative Finding</label><textarea id="r_surgery_details" placeholder="Operative findings, extent of resection, complications"></textarea></div>
+          <div class="fl"><label class="lb">Surgical Complications</label><input type="text" id="r_surg_comp" placeholder="Wound infection, anastomotic leak, DVT"></div>
+          <div class="fl"><label class="lb">Hospital Stay (days)</label><input type="number" id="r_surg_stay"></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Radiation Oncology</div>
+        <div class="fg fg3">
+          <div class="fl">
+            <label class="lb">Radiation Given</label>
+            <div class="rr" id="rg_rad">
+              {% for option in radiation_given_options %}
+                <label class="rp" onclick="selR(this,'rg_rad')">
+                  <input type="radio" name="rad" value="{{ option.code }}">
+                  {{ option.label }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="fl">
+            <label class="lb">Radiation Technique</label>
+            <select id="r_rad_technique">
+              <option value="">Select</option>
+              {% for option in radiation_technique_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl"><label class="lb">Treatment Site / Volume</label><input type="text" id="r_rad_site"></div>
+          <div class="fl"><label class="lb">Total Dose (Gy)</label><input type="number" step="0.1" id="r_rad_dose"></div>
+          <div class="fl"><label class="lb">Fractions</label><input type="number" id="r_rad_fractions"></div>
+          <div class="fl"><label class="lb">Dose per Fraction (Gy)</label><input type="number" step="0.1" id="r_rad_dpf"></div>
+          <div class="fl">
+            <label class="lb">RT Start Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_dt_rt_start" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl">
+            <label class="lb">RT End Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_dt_rt_end" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl"><label class="lb">Concurrent Systemic Therapy</label><input type="text" id="r_rad_concurrent"></div>
+          <div class="fl s2"><label class="lb">Radiation Notes / Acute Toxicity</label><textarea id="r_radiation"></textarea></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Systemic Therapy (Chemotherapy / Targeted / Immunotherapy)</div>
+        <div class="fg fg3">
+          <div class="fl">
+            <label class="lb">Line of Therapy</label>
+            <select id="r_line_rx">
+              <option value="">Select</option>
+              {% for option in line_of_therapy_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fl"><label class="lb">Primary Regimen</label><input type="text" id="r_non_ici_agent" placeholder="Carboplatin + Pemetrexed + Pembrolizumab"></div>
+          <div class="fl"><label class="lb">Planned Cycles</label><input type="text" id="r_planned_cycles" placeholder="6 cycles, until PD"></div>
+          <div class="fl">
+            <label class="lb">Chemotherapy Start Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_dt_chemo_start" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl"><label class="lb">Dose / Schedule</label><input type="text" id="r_non_ici_dose" placeholder="Carbo AUC5 + Peme 500mg/m2 Q3W"></div>
+        </div>
+        <div class="mt-3 p-3 rounded border is-8f5cc977">
+          <div class="seg-ct mb-3">ICI / Immunotherapy Component</div>
+          <div class="fg fg3">
+            <div class="fl">
+              <label class="lb">ICI Agent</label>
+              <select id="r_ici_used">
+                <option value="">Select</option>
+                {% for option in ici_agent_options %}
+                  <option value="{{ option.code }}">{{ option.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="fl"><label class="lb">ICI Dose</label><input type="text" id="r_dose" placeholder="200mg flat, 2mg/kg"></div>
+            <div class="fl">
+              <label class="lb">ICI Frequency</label>
+              <select id="r_freq">
+                <option value="">Select</option>
+                {% for option in ici_frequency_options %}
+                  <option value="{{ option.code }}">{{ option.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="fl"><label class="lb">ICI Combination</label><input type="text" id="r_ici_combo" placeholder="Pembro + Chemo, Nivo + Ipi"></div>
+            <div class="fl">
+              <label class="lb">ICI Start Date</label>
+              <div class="date-input-wrapper">
+                <input type="text" id="r_dt_ici_start" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+                <i class="fa-regular fa-calendar date-icon"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 p-3 rounded border is-07f994f7">
+          <div class="seg-ct mb-3">Targeted Therapy / Small Molecule</div>
+          <div class="fg fg3">
+            <div class="fl"><label class="lb">Targeted Agent</label><input type="text" id="r_targeted_agent" placeholder="Osimertinib, Sunitinib, Imatinib"></div>
+            <div class="fl"><label class="lb">Dose / Schedule</label><input type="text" id="r_targeted_dose" placeholder="80mg OD, 50mg 4w/2w"></div>
+            <div class="fl"><label class="lb">Biomarker Indication</label><input type="text" id="r_targeted_biomarker" placeholder="EGFR exon19del, BRCA1 germline"></div>
+          </div>
+        </div>
+        <div class="fl mt-3">
+          <label class="lb">Non-ICI / Full Regimen Details</label>
+          <textarea id="r_non_ici_details" placeholder="Complete treatment plan: all agents, doses, schedule, prophylaxis"></textarea>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Prior Treatments (Before Current Line)</div>
+        <div class="fl">
+          <label class="lb">Prior Chemotherapy, Surgery, Radiation History</label>
+          <textarea id="r_chemo_prior" placeholder="1st line: Cisplatin + Etoposide x 6 cycles (2022) - PD at 8 months" class="is-ed88d5d1"></textarea>
+        </div>
+      </div>
+
+      <div class="ff">
+        <button class="btn btn-outline-secondary" type="button" onclick="rp(3)"><i class="fa-solid fa-arrow-left me-1"></i> Labs & Oncopathology</button>
+        <button class="btn btn-icmr-primary" type="button" onclick="rpSave(4,5)">Save & Next<i class="fa-solid fa-arrow-right ms-1"></i></button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PANEL 5: FOLLOW-UP                                       -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="rp-5" class="seg-panel">
+      <div class="seg-badge"><i class="fa-solid fa-chart-line"></i> Segment 5 of 5 - Initial Follow-Up Plan & Outcomes</div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Follow-Up Plan at Registration</div>
+        <div class="fg fg3">
+          <div class="fl">
+            <label class="lb">First Follow-Up Date</label>
+            <div class="date-input-wrapper">
+              <input type="text" id="r_dt_first_fu" class="date-picker" placeholder="dd/mm/yyyy" autocomplete="off">
+              <i class="fa-regular fa-calendar date-icon"></i>
+            </div>
+          </div>
+          <div class="fl">
+            <label class="lb">Follow-Up Frequency</label>
+            <select id="r_fu_frequency">
+              <option value="">Select</option>
+              {% for option in followup_frequency_options %}
+                <option value="{{ option.code }}">{{ option.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fl"><label class="lb">Reassessment Plan</label><input type="text" id="r_reassessment" placeholder="CT scan after 2 cycles, PET after 4 cycles"></div>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Registration Summary & Initial Plan</div>
+        <div class="fl">
+          <label class="lb">Complete Registration Summary</label>
+          <textarea id="r_summary" placeholder="Summary of presentation, staging, MDT decision, treatment plan initiated, consent obtained" class="is-f000c61d"></textarea>
+        </div>
+      </div>
+
+      <div class="seg-card">
+        <div class="seg-ct">Patient & Family Counselling</div>
+        <div class="fg fg2">
+          <div class="fl">
+            <label class="lb">Informed Consent Obtained</label>
+            <div class="rr" id="rg_consent">
+              {% for option in informed_consent_obtained_options %}
+                <label class="rp" onclick="selR(this,'rg_consent')">
+                  <input type="radio" name="consent" value="{{ option.code }}">
+                  {{ option.label }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="fl">
+            <label class="lb">Palliative Care Referral</label>
+            <div class="rr" id="rg_pallref">
+              {% for option in palliative_care_referral_options %}
+                <label class="rp" onclick="selR(this,'rg_pallref')"><input type="radio" name="pallref" value="{{ option.code }}">
+                  {{ option.label }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="fl"><label class="lb">Counselling Notes</label><textarea id="r_counselling" placeholder="Disease explained, prognosis discussed, goals of treatment, advance care planning"></textarea></div>
+        </div>
+      </div>
+
+      <div class="ff">
+        <button class="btn btn-outline-secondary" type="button" onclick="rp(4)"><i class="fa-solid fa-arrow-left me-1"></i> Treatment</button>
+        <button class="btn btn-icmr-primary" id="regSaveBtn" type="button" onclick="saveRegistration()"><i class="fa-solid fa-check me-1"></i> Save Registration Record</button>
+      </div>
+    </div>
+
+  </form>
+
+  <div class="reg-toast" id="regToast"></div>
+</div>
+
+<script>
+window.DjangoConfig = {
+      isFormReadOnly: {% if read_only %}true{% else %}false{% endif %},
+      editMode: {% if edit_mode %}true{% else %}false{% endif %},
+      prefillData: {% if prefill_data_json %}JSON.parse('{{ prefill_data_json|escapejs }}'){% else %}null{% endif %},
+      problems: {% if problems_json %}JSON.parse('{{ problems_json|escapejs }}'){% else %}null{% endif %},
+      documents: {% if documents_json %}JSON.parse('{{ documents_json|escapejs }}'){% else %}null{% endif %},
+      urls: {
+        saveSection1: "{% url 'patient-registry:save_section1' %}",
+        saveSection2: "{% url 'patient-registry:save_section2' %}",
+        saveSection3: "{% url 'patient-registry:save_section3' %}",
+        saveSection4: "{% url 'patient-registry:save_section4' %}",
+        saveSection5: "{% url 'patient-registry:save_section5' %}",
+        saveClinicalDocuments: "{% url 'patient-registry:save_clinical_documents' %}",
+        redirect: {% if edit_mode %}"{% url 'core_from:patient_detail' core_form_id %}?from={{ referrer|escapejs }}"{% else %}null{% endif %}
+      }
+    };
+
+
+</script>
+  <script src="{% static 'registration/scripts/registration.js' %}"></script>
+
+{% endblock content %}

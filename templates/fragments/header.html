@@ -1,0 +1,236 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+<header class="top-header shadow-sm justify-content-between px-3">
+
+    <!-- ===================================================== -->
+    <!-- MOBILE LOGO (Left) — visible only on mobile/tablet    -->
+    <!-- ===================================================== -->
+    <div class="mobile-logo d-none">
+        <img src="{% static 'images/Logo.png' %}" alt="OncoCore Logo" class="mobile-logo-img">
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- LEFT SECTION: Hamburger + Global Quick Search         -->
+    <!-- ===================================================== -->
+    <div class="header-left d-flex align-items-center gap-3">
+        <button class="btn header-icon-btn" id="sidebarToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        {% if not request.user.is_superuser and request.user.role.code != 'admin' %}
+        <div class="smart-search-container header-quick-search d-none d-md-flex align-items-center">
+            <i class="fa-solid fa-magnifying-glass header-search-icon"></i>
+            <input type="text" id="headerPatientSearchInput" class="global-autocomplete-search header-search-input" placeholder="Quick search patient by Name or UHID..." autocomplete="off">
+            <kbd class="header-kbd d-none d-lg-inline-flex">Ctrl K</kbd>
+        </div>
+        {% endif %}
+        
+
+        <!-- Mobile-only profile avatar (shown in left on desktop small screens, hidden on mobile now) -->
+        <div class="profile-section">
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark profile-link" data-bs-toggle="dropdown">
+                    {% if request.user.avatar_url %}
+                        <img src="{{ request.user.avatar_url }}" alt="Profile" class="rounded-circle me-2 is-c183b077">
+                    {% else %}
+                        <div class="bg-icmr-blue text-white rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold is-fef944a5">
+                            {{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <div class="profile-text d-none d-sm-block lh-1 text-start">
+                        <div class="fw-bold small">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+                        <div class="text-muted is-a10ca30d">{{ request.user.get_role_display|capfirst }}</div>
+                    </div>
+                </a>
+                <ul class="dropdown-menu shadow border-0">
+                    <li><a class="dropdown-item small" href="{% url 'dashboard:profile' user.id %}"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
+                    <li><a class="dropdown-item small" href="{% url 'dashboard:settings' %}"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item small text-danger" href="{% url 'accounts:logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- RIGHT SECTION: Quick Action, Theme, Timer, Bell, Prof -->
+    <!-- ===================================================== -->
+    <div class="header-right d-flex align-items-center gap-2 gap-md-3">
+        {% if not request.user.is_superuser and request.user.role.code != 'admin' %}
+            {% if request.user.role_code == 'receptionist' %}
+            <a href="{% url 'core_from:core_form' %}" class="btn btn-sm btn-header-cta d-none d-sm-inline-flex align-items-center gap-1" title="Register New Patient">
+                <i class="fa-solid fa-user-plus"></i>
+                <span class="d-none d-xl-inline">New Patient</span>
+            </a>
+            {% else %}
+            <a href="{% url 'patient-registry:registration' %}" class="btn btn-sm btn-header-cta d-none d-sm-inline-flex align-items-center gap-1" title="Register New Patient">
+                <i class="fa-solid fa-user-plus"></i>
+                <span class="d-none d-xl-inline">New Patient</span>
+            </a>
+            {% endif %}
+        {% endif %}
+
+        <!-- Session Time -->
+        <div class="d-none d-lg-inline-flex align-items-center gap-2 header-session-pill">
+            <i class="fa-regular fa-clock text-icmr-teal"></i>
+            <span class="small fw-semibold" id="session-time">Session Time: 00:00</span>
+        </div>
+
+        <!-- NOTIFICATION BELL (Single) -->
+        <div class="dropdown">
+            <button type="button" class="btn header-icon-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false" id="notificationBell" title="Notifications" aria-label="Notifications">
+                <i class="fa-regular fa-bell"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger is-4c25a1a0" id="notificationBadge">
+                    0
+                </span>
+            </button>
+            
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 is-91d76b1d">
+                <li class="px-3 py-2 border-bottom sticky-top header-notif-title">
+                    <h6 class="mb-0 fw-bold small">Alerts & Notifications</h6>
+                </li>
+                
+                <!-- Notifications will be loaded here by JavaScript -->
+                <div id="notificationsList"></div>
+                
+                <li><hr class="dropdown-divider"></li>
+                {% if request.user.is_superuser or request.user.role.code == "admin" %}
+                <li><a class="dropdown-item text-center small text-primary fw-bold" href="{% url 'dashboard:admin_home' %}">View All Pending Users</a></li>
+                {% else %}
+                <li><a class="dropdown-item text-center small text-primary fw-bold" href="{% url 'dashboard:all_patients' %}">View All Patients</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- Desktop Profile Dropdown -->
+        <div class="dropdown desktop-profile-dropdown">
+            <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle header-profile-trigger" data-bs-toggle="dropdown">
+                {% if request.user.avatar_url %}
+                    <img src="{{ request.user.avatar_url }}" alt="Profile" class="rounded-circle me-2 is-c183b077">
+                {% else %}
+                    <div class="bg-icmr-blue text-white rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold is-fef944a5">
+                        {{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+                <div class="d-none d-md-block lh-1 text-start">
+                    <div class="fw-semibold small header-profile-name">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+                    <div class="text-muted is-a10ca30d">{{ request.user.get_role_display|capfirst }}</div>
+                </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                <li><a class="dropdown-item small" href="{% url 'dashboard:profile' user.id %}"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item small" href="{% url 'dashboard:settings' %}"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item small text-danger" href="{% url 'accounts:logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Mobile-only: Doctor Profile Avatar (right side) -->
+        <div class="dropdown mobile-profile-dropdown d-none">
+            <a href="#" class="d-flex align-items-center text-decoration-none text-dark" data-bs-toggle="dropdown">
+                {% if request.user.avatar_url %}
+                    <img src="{{ request.user.avatar_url }}" alt="Profile" class="rounded-circle is-f3dfb851">
+                {% else %}
+                    <div class="bg-icmr-blue text-white rounded-circle d-flex align-items-center justify-content-center fw-bold is-e0793d8c">
+                        {{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                <li><a class="dropdown-item small" href="{% url 'dashboard:profile' user.id %}"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item small" href="{% url 'dashboard:settings' %}"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item small text-danger" href="{% url 'accounts:logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Mobile-only: Notification Bell (right side) -->
+        <div class="dropdown mobile-bell-dropdown d-none">
+            <div class="position-relative cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" id="notificationBellMobile">
+                <i class="fa-regular fa-bell fa-lg text-secondary"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger is-4c25a1a0" id="notificationBadgeMobile">
+                    0
+                </span>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3 is-502e1ad7">
+                <li class="px-3 py-2 border-bottom sticky-top bg-white">
+                    <h6 class="mb-0 fw-bold small">Alerts &amp; Notifications</h6>
+                </li>
+                
+                <!-- Notifications will be loaded here by JavaScript -->
+                <div id="notificationsListMobile"></div>
+                
+                <li><hr class="dropdown-divider"></li>
+                {% if request.user.is_superuser or request.user.role.code == "admin" %}
+                <li><a class="dropdown-item text-center small text-primary fw-bold" href="{% url 'dashboard:admin_home' %}">View All Pending Users</a></li>
+                {% else %}
+                <li><a class="dropdown-item text-center small text-primary fw-bold" href="{% url 'dashboard:all_patients' %}">View All Patients</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- Mobile-only: Hamburger (kebab) button (right side) -->
+        <button class="btn btn-link text-dark p-0 mobile-hamburger-btn d-none" id="sidebarToggleMobile">
+            <i class="fa-solid fa-bars fa-lg"></i>
+        </button>
+
+    </div>
+</header>
+
+<!-- APPROVAL CONFIRMATION MODAL -->
+<div class="modal fade" id="approveUserModal" tabindex="-1" aria-labelledby="approveUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-2">
+                <h5 class="modal-title fw-bold" id="approveUserModalLabel">
+                    <i class="fas fa-user-check text-success me-2"></i>Approve User Registration
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <div class="alert alert-info border-0 rounded-3 py-3">
+                    <i class="fas fa-circle-info me-2"></i>
+                    <strong id="approvalMessage">Are you sure you want to approve this user?</strong>
+                </div>
+                <div id="userDetails" class="bg-light p-3 rounded-3">
+                    <!-- Will be populated with user details -->
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-success" id="confirmApproveBtn" onclick="confirmApprove()">
+                    <i class="fas fa-check me-1"></i>Approve
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3 is-50f1ef1d">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="toast show align-items-center text-white bg-icmr-blue border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas fa-info-circle me-2"></i> {{ message }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<link rel="stylesheet" href="{% static 'css/header_extracted.css' %}">
+
+<script id="header-fragment-script" src="{% static 'js/header.js' %}"
+        data-is-admin="{% if request.user.is_superuser or request.user.role.code == 'admin' %}true{% else %}false{% endif %}"
+        data-get-notifications-url="{% url 'accounts:get_notifications' %}"
+        data-get-patient-notifications-url="{% url 'accounts:get_patient_notifications' %}"
+        data-receptionist-patient-detail-url="/core-from/patient-detail/{patient_id}/?from=receptionist"
+        data-default-patient-detail-url="/dashboard/patient-dashboard/{patient_id}/"
+        data-approve-user-url="{% url 'accounts:approve_user' 0 %}"
+        data-user-role-code="{{ request.user.role_code|default:'' }}">
+</script>

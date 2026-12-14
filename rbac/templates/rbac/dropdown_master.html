@@ -1,0 +1,332 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/styles/doctor_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- HERO BANNER -->
+    <div class="hero-banner animate-down mb-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-white">Dropdown Masters</h2>
+                        <p class="mb-0 text-white-50 small">Manage lookup codes and protocols globally.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="doctor-header-search ms-auto">
+                    <i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+                    <input type="text" id="searchAccordions" class="form-control-plaintext text-white border-0 shadow-none" style="outline: none;" placeholder="Search for dropdown tables..." onkeyup="filterAccordions()">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="content-area mt-4 px-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+
+        <div class="accordion" id="dropdownAccordion">
+            
+            <!-- ICD Topography -->
+            <div class="accordion-item border-0 shadow-sm mb-3 rounded overflow-hidden">
+                <h2 class="accordion-header" id="headingTopo">
+                    <button class="accordion-button {% if active_tab != 'icd_topography' %}collapsed{% endif %} fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTopo" aria-expanded="{% if active_tab == 'icd_topography' %}true{% else %}false{% endif %}" aria-controls="collapseTopo">
+                        <i class="fas fa-list me-2 text-primary"></i> ICD Topography - Core Form
+                    </button>
+                </h2>
+                <div id="collapseTopo" class="accordion-collapse collapse {% if active_tab == 'icd_topography' %}show{% endif %}" aria-labelledby="headingTopo" data-bs-parent="#dropdownAccordion">
+                    <div class="accordion-body bg-light">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold text-primary mb-3">{% if edit_master_type == 'icd_topography' and edit_id %}Edit Entry{% else %}Add Entry{% endif %}</h5>
+                                        <form method="post" action="{% url 'rbac:dropdown_master' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="master_type" value="icd_topography">
+                                            {% if edit_master_type == 'icd_topography' and edit_id %}
+                                                <input type="hidden" name="edit_id" value="{{ edit_id }}">
+                                            {% endif %}
+                                            {{ icd_topography_form.as_p }}
+                                            <button type="submit" class="btn btn-primary w-100 mt-2">Save Entry</button>
+                                            {% if edit_master_type == 'icd_topography' and edit_id %}
+                                                <a href="{% url 'rbac:dropdown_master' %}?active=icd_topography" class="btn btn-outline-secondary w-100 mt-2">Cancel Edit</a>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body p-0">
+                                        <div class="p-3 border-bottom bg-light">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                                <input type="text" id="searchTopography" class="form-control border-start-0" placeholder="Search ICD Topography..." onkeyup="filterTable('searchTopography', 'tableTopography')">
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive" style="max-height: 400px;">
+                                            <table id="tableTopography" class="table table-hover align-middle mb-0">
+                                                <thead class="table-light sticky-top">
+                                                    <tr>
+                                                        <th>S.No.</th>
+                                                        <th>Code</th>
+                                                        <th>Description</th>
+                                                        <th>ICD-10</th>
+                                                        <th class="text-end">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for obj in icd_topography_list %}
+                                                    <tr>
+                                                        <td>{{ forloop.counter }}</td>
+                                                        <td class="fw-medium">{{ obj.icdo_code }}</td>
+                                                        <td>{{ obj.description }}</td>
+                                                        <td>{{ obj.icd10_code }}</td>
+                                                        <td class="text-end d-flex justify-content-end gap-1">
+                                                            <a href="{% url 'rbac:dropdown_master' %}?active=icd_topography&master_type=icd_topography&edit_id={{ obj.id }}" class="btn btn-outline-primary btn-sm" title="Edit"><i class="fas fa-edit"></i></a>
+                                                            <form action="{% url 'rbac:dropdown_master_delete' 'icd_topography' obj.id %}" method="post" onsubmit="return confirm('Are you sure?');">
+                                                                {% csrf_token %}
+                                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove"><i class="fas fa-trash"></i></button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                    {% empty %}
+                                                    <tr><td colspan="5" class="text-center py-3 text-muted">No entries found</td></tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ICD Morphology -->
+            <div class="accordion-item border-0 shadow-sm mb-3 rounded overflow-hidden">
+                <h2 class="accordion-header" id="headingMorph">
+                    <button class="accordion-button {% if active_tab != 'icd_morphology' %}collapsed{% endif %} fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMorph" aria-expanded="{% if active_tab == 'icd_morphology' %}true{% else %}false{% endif %}" aria-controls="collapseMorph">
+                        <i class="fas fa-layer-group me-2 text-primary"></i> ICD Morphology - Core Form
+                    </button>
+                </h2>
+                <div id="collapseMorph" class="accordion-collapse collapse {% if active_tab == 'icd_morphology' %}show{% endif %}" aria-labelledby="headingMorph" data-bs-parent="#dropdownAccordion">
+                    <div class="accordion-body bg-light">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold text-primary mb-3">{% if edit_master_type == 'icd_morphology' and edit_id %}Edit Entry{% else %}Add Entry{% endif %}</h5>
+                                        <form method="post" action="{% url 'rbac:dropdown_master' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="master_type" value="icd_morphology">
+                                            {% if edit_master_type == 'icd_morphology' and edit_id %}
+                                                <input type="hidden" name="edit_id" value="{{ edit_id }}">
+                                            {% endif %}
+                                            {{ icd_morphology_form.as_p }}
+                                            <button type="submit" class="btn btn-primary w-100 mt-2">Save Entry</button>
+                                            {% if edit_master_type == 'icd_morphology' and edit_id %}
+                                                <a href="{% url 'rbac:dropdown_master' %}?active=icd_morphology" class="btn btn-outline-secondary w-100 mt-2">Cancel Edit</a>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body p-0">
+                                        <div class="p-3 border-bottom bg-light">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                                <input type="text" id="searchMorphology" class="form-control border-start-0" placeholder="Search ICD Morphology..." onkeyup="filterTable('searchMorphology', 'tableMorphology')">
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive" style="max-height: 400px;">
+                                            <table id="tableMorphology" class="table table-hover align-middle mb-0">
+                                                <thead class="table-light sticky-top">
+                                                    <tr>
+                                                        <th>S.No.</th>
+                                                        <th>Code</th>
+                                                        <th>Description</th>
+                                                        <th class="text-end">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for obj in icd_morphology_list %}
+                                                    <tr>
+                                                        <td>{{ forloop.counter }}</td>
+                                                        <td class="fw-medium">{{ obj.icdo_code }}</td>
+                                                        <td>{{ obj.description }}</td>
+                                                        <td class="text-end d-flex justify-content-end gap-1">
+                                                            <a href="{% url 'rbac:dropdown_master' %}?active=icd_morphology&master_type=icd_morphology&edit_id={{ obj.id }}" class="btn btn-outline-primary btn-sm" title="Edit"><i class="fas fa-edit"></i></a>
+                                                            <form action="{% url 'rbac:dropdown_master_delete' 'icd_morphology' obj.id %}" method="post" onsubmit="return confirm('Are you sure?');">
+                                                                {% csrf_token %}
+                                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove"><i class="fas fa-trash"></i></button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                    {% empty %}
+                                                    <tr><td colspan="4" class="text-center py-3 text-muted">No entries found</td></tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chemo Protocols -->
+            <div class="accordion-item border-0 shadow-sm rounded overflow-hidden">
+                <h2 class="accordion-header" id="headingChemo">
+                    <button class="accordion-button {% if active_tab != 'chemo_protocols' %}collapsed{% endif %} fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseChemo" aria-expanded="{% if active_tab == 'chemo_protocols' %}true{% else %}false{% endif %}" aria-controls="collapseChemo">
+                        <i class="fas fa-pills me-2 text-primary"></i> Chemo Protocols - Chemo Chart
+                    </button>
+                </h2>
+                <div id="collapseChemo" class="accordion-collapse collapse {% if active_tab == 'chemo_protocols' %}show{% endif %}" aria-labelledby="headingChemo" data-bs-parent="#dropdownAccordion">
+                    <div class="accordion-body bg-light">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold text-primary mb-3">{% if edit_master_type == 'chemo_protocols' and edit_id %}Edit Protocol{% else %}Add Protocol{% endif %}</h5>
+                                        <form method="post" action="{% url 'rbac:dropdown_master' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="master_type" value="chemo_protocols">
+                                            {% if edit_master_type == 'chemo_protocols' and edit_id %}
+                                                <input type="hidden" name="edit_id" value="{{ edit_id }}">
+                                            {% endif %}
+                                            <div style="max-height: 400px; overflow-y: auto; overflow-x: hidden;" class="pe-2 mb-3">
+                                                {{ chemo_protocols_form.as_p }}
+                                            </div>
+                                            <button type="submit" class="btn btn-primary w-100">Save Protocol</button>
+                                            {% if edit_master_type == 'chemo_protocols' and edit_id %}
+                                                <a href="{% url 'rbac:dropdown_master' %}?active=chemo_protocols" class="btn btn-outline-secondary w-100 mt-2">Cancel Edit</a>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body p-0">
+                                        <div class="p-3 border-bottom bg-light">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                                <input type="text" id="searchChemo" class="form-control border-start-0" placeholder="Search Chemo Protocols..." onkeyup="filterTable('searchChemo', 'tableChemo')">
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive" style="max-height: 600px;">
+                                            <table id="tableChemo" class="table table-hover align-middle mb-0">
+                                                <thead class="table-light sticky-top">
+                                                    <tr>
+                                                        <th>S.No.</th>
+                                                        <th>Tumour</th>
+                                                        <th>Protocol Name</th>
+                                                        <th class="text-end">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for obj in chemo_protocols_list %}
+                                                    <tr>
+                                                        <td>{{ forloop.counter }}</td>
+                                                        <td><span class="badge bg-secondary">{{ obj.tumour_label }}</span></td>
+                                                        <td class="fw-medium">{{ obj.label }}</td>
+                                                        <td class="text-end d-flex justify-content-end gap-1">
+                                                            <a href="{% url 'rbac:dropdown_master' %}?active=chemo_protocols&master_type=chemo_protocols&edit_id={{ obj.id }}" class="btn btn-outline-primary btn-sm" title="Edit"><i class="fas fa-edit"></i></a>
+                                                            <form action="{% url 'rbac:dropdown_master_delete' 'chemo_protocols' obj.id %}" method="post" onsubmit="return confirm('Are you sure?');">
+                                                                {% csrf_token %}
+                                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove"><i class="fas fa-trash"></i></button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                    {% empty %}
+                                                    <tr><td colspan="4" class="text-center py-3 text-muted">No protocols found</td></tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTable(inputId, tableId) {
+    var input, filter, table, tr, td, i, j, txtValue;
+    input = document.getElementById(inputId);
+    filter = input.value.toUpperCase();
+    table = document.getElementById(tableId);
+    tr = table.getElementsByTagName("tr");
+    
+    // Loop through all table rows, and hide those who don't match the search query
+    // Skip the first row (header)
+    for (i = 1; i < tr.length; i++) {
+        tr[i].style.display = "none";
+        td = tr[i].getElementsByTagName("td");
+        
+        // Skip empty state row
+        if (td.length > 0 && td[0].getAttribute('colspan')) {
+            continue;
+        }
+
+        for (j = 0; j < td.length; j++) {
+            if (td[j]) {
+                txtValue = td[j].textContent || td[j].innerText;
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                    break;
+                }
+            }
+        }
+    }
+}
+
+function filterAccordions() {
+    var input, filter, accordion, items, button, i, txtValue;
+    input = document.getElementById('searchAccordions');
+    filter = input.value.toUpperCase();
+    accordion = document.getElementById("dropdownAccordion");
+    items = accordion.getElementsByClassName("accordion-item");
+    for (i = 0; i < items.length; i++) {
+        button = items[i].getElementsByClassName("accordion-button")[0];
+        txtValue = button.textContent || button.innerText;
+        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+            items[i].style.display = "";
+        } else {
+            items[i].style.display = "none";
+        }
+    }
+}
+</script>
+{% endblock %}

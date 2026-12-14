@@ -1,0 +1,164 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+<aside class="sidebar" id="sidebar">
+    <!-- 1. BRAND SECTION -->
+    <div class="sidebar-brand">
+        <div class="brand-logo is-14ec440f">
+            <img src="{% static 'images/Logo.png' %}" alt="OncoCare Logo" class="is-79348ada">
+        </div>
+        <div class="brand-text-wrapper is-5f93ad3d">
+            <span class="brand-text is-e9d56b6d">OncoCare HIS</span>
+            <span class="brand-tagline is-83a7deb6">Unified Cancer Registry</span>
+        </div>
+    </div>
+
+    <!-- 2. NAVIGATION MENU -->
+    <div class="nav-menu">
+
+        {% if request.user.role_code != 'admin' and request.user.role_code != 'receptionist' %}
+        <!-- Global Search Input in Sidebar -->
+        <div class="px-3 mb-3 no-print smart-search-container">
+            <div class="position-relative">
+                <i class="fa-solid fa-magnifying-glass position-absolute is-af1937fa"></i>
+                <input type="text" id="globalPatientSearchInput" class="form-control form-control-sm is-e80a9af0" placeholder="Search patient...">
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ============================== -->
+        <!-- MAIN MENU — Dashboard per Role -->
+        <!-- ============================== -->
+        <div class="nav-label">
+            <span class="label-text">Main Menu</span>
+        </div>
+
+        {% if request.user.role_code == 'admin' or request.user.is_superuser %}
+            <a href="{% url 'dashboard:admin_home' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                <span class="link-text">Dashboard</span>
+            </a>
+        {% elif request.user.role_code == 'receptionist' %}
+            <a href="{% url 'dashboard:receptionist_dashboard' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'receptionist_dashboard' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                <span class="link-text">Dashboard</span>
+            </a>
+        {% elif request.user.role_code == 'resident' %}
+            <a href="{% url 'dashboard:resident_home' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'resident_home' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                <span class="link-text">Dashboard</span>
+            </a>
+        {% else %}
+            <a href="{% url 'dashboard:doctor_dashboard' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'doctor_dashboard' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                <span class="link-text">Dashboard</span>
+            </a>
+        {% endif %}
+
+        <!-- =================================================================== -->
+        <!-- REGISTRY ENTRY — receptionist, doctor, resident ONLY (not admin)   -->
+        <!-- Registration: via sidebar + dashboard buttons                       -->
+        <!-- Core Form:    via sidebar ONLY — never from dashboard buttons        -->
+        <!-- =================================================================== -->
+        {% if not request.user.is_superuser and request.user.role_code != 'admin' %}
+
+            <div class="nav-label mt-4">
+                <span class="label-text">Registry Entry</span>
+            </div>
+
+            <!-- New Patient (Registration) — btn btn-sm btn-primary -->
+            {% comment %} <div class="px-3 py-2 sidebar-btn-wrapper">
+                <a href="{% url 'dashboard:registration' %}" class="btn btn-sm btn-primary w-100 d-flex align-items-center justify-content-center gap-2 fw-semibold sidebar-new-patient-btn is-aea333c2">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span class="link-text">Register New Patient</span>
+                </a>
+            </div> {% endcomment %}
+            <!-- Core Form — SIDEBAR ONLY, never from dashboard buttons -->
+            <a href="{% url 'patient-registry:registration' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'registration' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-file-waveform"></i></div>
+                <span class="link-text">Register New Patient</span>
+            </a>
+            <!-- Core Form — SIDEBAR ONLY, never from dashboard buttons -->
+            <a href="{% url 'core_from:core_form' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'core_form' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-file-waveform"></i></div>
+                <span class="link-text">Cancer Registry</span>
+            </a>
+
+            <!-- Core Form — SIDEBAR ONLY, never from dashboard buttons -->
+            <a href="{% url 'day_care:drug_administration' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'drug_administration' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-file-waveform"></i></div>
+                <span class="link-text">Day Care Form</span>
+            </a>
+            {% comment %} {% if request.user.role_code != 'receptionist' %}
+            <a href="{% url 'day_care:drug_administration' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'daycare' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-users"></i></div>
+                <span class="link-text">Day Care</span>
+            </a>
+            {% endif %} {% endcomment %}
+
+            <!-- All Patients — receptionist, doctor, resident can all see this -->
+            <a href="{% url 'dashboard:all_patients' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'all_patients' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-users"></i></div>
+                <span class="link-text">All Patients</span>
+            </a>
+            
+
+        {% endif %}
+
+        {% if request.user.role_code == 'admin' or request.user.is_superuser %}
+            <!-- ############################################ -->
+            <!-- ADMIN / MANAGEMENT SECTION                  -->
+            <!-- ############################################ -->
+            <div class="nav-label mt-4">
+                <span class="label-text">Management</span>
+            </div>
+
+            {% comment %}
+            <a href="{% url 'dashboard:forms_review' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'forms_review' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-clipboard-check"></i></div>
+                <span class="link-text">Review Panel</span>
+            </a>
+            {% endcomment %}
+
+            <a href="{% url 'dashboard:admin_home' %}" class="nav-link-mnc {% if request.resolver_match.url_name == 'admin_home' or request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+                <div class="nav-icon"><i class="fas fa-users-gear"></i></div>
+                <span class="link-text">Staff Management</span>
+            </a>
+        {% endif %}
+
+        <!-- ============================== -->
+        <!-- RECENTLY VISITED PATIENTS     -->
+        <!-- ============================== -->
+        {% if recent_patients %}
+            <div class="nav-label mt-4 recent-label">
+                <span class="label-text">Recent Patients</span>
+            </div>
+            <div class="recent-patients-list px-3 py-1">
+                {% for rp in recent_patients %}
+                    <a href="{% if request.user.role_code == 'receptionist' %}{% url 'core_from:patient_detail' rp.id %}?from=receptionist{% else %}{% url 'dashboard:patient_dashboard' rp.id %}{% endif %}" 
+                       class="recent-patient-link d-flex align-items-center mb-2 px-2 py-2 rounded text-white-50 decoration-none is-cca7bd9e"
+                       title="{{ rp.name }}">
+                        <div class="me-2 text-info is-33dd45cd">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <div class="overflow-hidden flex-grow-1 text-truncate">
+                            <div class="text-white fw-semibold text-truncate small-name">{{ rp.name }}</div>
+                            <div class="is-fa531e96">{{ rp.hbcr_no }}</div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+
+    <!-- 4. SIDEBAR FOOTER -->
+    <div class="sidebar-footer">
+        <a href="{% url 'accounts:logout' %}" class="nav-link-mnc text-danger">
+            <div class="nav-icon"><i class="fas fa-power-off"></i></div>
+            <span class="link-text">Logout System</span>
+        </a>
+    </div>
+</aside>
+
+<link rel="stylesheet" href="{% static 'css/sidebar_extracted.css' %}">

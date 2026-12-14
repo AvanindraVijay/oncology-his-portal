@@ -1,0 +1,77 @@
+# Virtual Environments
+venv/
+venv*/
+env/
+.venv/
+.venv*/
+.icmr/
+venv-win/
+
+# Node / JS Dependencies
+node_modules/
+
+# Python Cache & Build Files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Django Database, Static & Temp Files
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-shm
+db.sqlite3-wal
+staticfiles/
+
+# Django Media & Sensitive Patient Uploads (Never commit PII)
+media/
+clinical_docs/
+followup_documents/
+lab_reports/
+profile_image/
+Profile Avatars/
+
+# Credentials, Configuration & Secrets
+credentials.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local ML Models (Large Weights)
+local_whisper_model/
+*.safetensors
+*.bin
+
+# Local Developer Scripts, Backups & Dumps
+backups/
+backup.json
+master.json
+inspect_chemo_schema.py
+scripts.py
+*.dump
+*.bak
+*.sql
+*.log
+out.txt
+
+# IDE & Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Django Migrations
+**/migrations/*.py
+!**/migrations/__init__.py

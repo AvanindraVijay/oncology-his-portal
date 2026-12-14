@@ -1,0 +1,300 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'dashboard/styles/receptionist_dashboard.css' %}">
+
+<div class="container-fluid p-0">
+
+	<!-- HERO BANNER -->
+	<div class="hero-banner">
+		<div class="row align-items-center">
+			<div class="col-lg-6 mb-3 mb-lg-0">
+				<div class="d-flex align-items-center">
+					{% if request.user.avatar_url %}
+						<img src="{{ request.user.avatar_url }}" alt="Profile" class="rounded-circle me-3 shadow-sm is-9db66ffc">
+					{% else %}
+						<div class="bg-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm is-44d3487c">
+							{{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+						</div>
+					{% endif %}
+					<div>
+						<h2 class="fw-bold mb-0 is-6a5e8cb9">{{ request.user.first_name }} {{ request.user.last_name }}</h2>
+						<p class="mb-0 text-white-50 small">
+							Receptionist &bull; {{ request.user.department|default:"ICMR" }} &bull;
+							<span class="text-success fw-bold">Online</span>
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-6">
+				<div class="receptionist-header-search ms-lg-auto">
+					<i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+					<input type="text" id="patientSearchInput" placeholder="Search Patient (UHID / Name)..." />
+					<a href="{% url 'core_from:core_form' %}" class="btn-add-patient shadow-sm">
+						<i class="fa-solid fa-plus"></i> New Patient
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- STAT CARDS -->
+	<div class="stats-container">
+		<div class="row g-4">
+
+			<div class="col-md-6">
+				<div class="stat-card border-bottom border-4 border-info">
+					<div class="d-flex justify-content-between">
+						<div>
+							<h6 class="text-muted small text-uppercase fw-bold">Total Patients</h6>
+							<h2 class="fw-bold text-info mb-0">{{ patients.paginator.count }}</h2>
+						</div>
+						<div class="icon-box bg-info bg-opacity-10 text-info">
+							<i class="fa-solid fa-users"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+
+			<div class="col-md-6">
+				<div class="stat-card border-bottom border-4 border-primary">
+					<div class="d-flex justify-content-between">
+						<div>
+							<h6 class="text-muted small text-uppercase fw-bold">This Month</h6>
+							<h2 class="fw-bold text-primary mb-0">{{ month_count|default:0 }}</h2>
+						</div>
+						<div class="icon-box bg-primary bg-opacity-10 text-primary">
+							<i class="fa-solid fa-calendar-day"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- MAIN CONTENT -->
+	<div class="content-area">
+		<div class="col-12">
+			<div class="widget-card">
+				<div class="widget-header">
+					<div>
+						<h5 class="widget-title">
+							<i class="fa-solid fa-table-list me-2 is-61a5cb27"></i>
+							Patient Registry
+						</h5>
+						<small class="text-muted">
+							Showing {{ patients.start_index }}-{{ patients.end_index }} of {{ patients.paginator.count }} patient(s)
+							{% if search_query %}for "<strong>{{ search_query }}</strong>"{% endif %}
+						</small>
+					</div>
+				</div>
+
+				<div class="table-responsive">
+					<table class="table-custom">
+						<colgroup>
+							<col class="is-03d93c8f">
+							<col class="is-0f9efaed">
+							<col class="is-adbe3ed4">
+							<col class="is-55d8fd9d">
+							<col class="is-c7ee8088">
+							<col class="is-f6f6b116">
+						</colgroup>
+						<thead>
+							<tr>
+								<th>Patient</th>
+								<th>UHID</th>
+								<th>Contact No.</th>
+								<th>Diagnosis</th>
+								<th>Registered Date</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="patientTableBody">
+
+							{% for patient in patients %}
+							<tr
+								data-status="{% if patient.approval_status %}{{ patient.approval_status.code }}{% else %}pending{% endif %}"
+								data-href="{% url 'core_from:patient_detail' patient.id %}">
+
+								<td>
+									<div class="d-flex align-items-center">
+										<!-- Avatar Circle -->
+										<div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold is-8c679b22">
+											{{ patient.first_name|default:"Patient"|first|upper }}
+										</div>
+										<div>
+											<div class="fw-bold text-dark">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+											<small class="text-muted">
+												{% if patient.Gender %}
+                                                     {{ patient.Gender.label|slice:":1"|upper }}
+                                                 {% else %}
+                                                     U
+                                                 {% endif %} / {{ patient.age|default:"--" }}</small>
+										</div>
+									</div>
+								</td>
+
+								<td class="fw-bold text-primary">
+									{{ patient.hbcr_no|default:"N/A" }}
+								</td>
+
+								<td>
+									{% if patient.mobile_no_1 and patient.mobile_no_1 != "None" %}
+									{{ patient.mobile_no_1 }}
+									{% elif patient.mobile_no_2 and patient.mobile_no_2 != "None" %}
+									{{ patient.mobile_no_2 }}
+									{% else %}
+									<span class="text-muted small">No Contact</span>
+									{% endif %}
+								</td>
+
+								<td>
+									{{ patient.primary_site_description|default:"Not specified" }}
+									<small class="d-block text-muted">
+										{% if patient.staging_system.code == "other" %}
+										{{ patient.staging_system_others|default:"N/A" }}
+										{% else %}
+										{{ patient.staging_system|default:"N/A" }}
+										{% endif %}
+									</small>
+								</td>
+
+								<td>
+									{% if patient.date_reg %}
+									{{ patient.date_reg|user_date:request.user }}
+									{% else %}
+									<span class="text-muted">—</span>
+									{% endif %}
+								</td>
+
+								<td>
+									<div class="d-flex gap-2 justify-content-center">
+										<!-- View -->
+										<a href="{% url 'core_from:patient_detail' patient.id %}"
+											class="action-btn view" title="View Patient">
+											<i class="fa-solid fa-eye"></i>
+										</a>
+										<!-- Edit -->
+										<a href="{% url 'core_from:patient_detail_edit' patient.id %}"
+											class="action-btn edit" title="Edit Patient">
+											<i class="fa-solid fa-pen"></i>
+										</a>
+										<!-- Delete -->
+										<button class="action-btn delete" title="Delete Patient"
+											onclick="confirmDelete('{{ patient.id }}', '{{ patient.full_name|escapejs }}', '{% url 'core_from:patient_delete' patient.id %}')">
+											<i class="fa-solid fa-trash"></i>
+										</button>
+									</div>
+								</td>
+
+							</tr>
+							{% empty %}
+							<tr>
+								<td colspan="6" class="text-center py-5">
+									<i class="fa-solid fa-folder-open mb-3 d-block is-f1f808d7"></i>
+									<p class="text-muted mb-3">No patients registered yet.</p>
+									<a href="{% url 'core_from:core_form' %}"
+										class="btn btn-sm btn-primary rounded-pill px-4">
+										<i class="fa-solid fa-plus me-1"></i> Register First Patient
+									</a>
+								</td>
+							</tr>
+							{% endfor %}
+
+						</tbody>
+					</table>
+				</div>
+                {% if patients.has_other_pages %}
+                <div class="d-flex justify-content-between align-items-center mt-4 px-3 pb-3 pagination-container">
+                    <div class="text-muted small">
+                        Showing {{ patients.start_index }}-{{ patients.end_index }} of {{ patients.paginator.count }} patients
+                    </div>
+                    <nav aria-label="Patient pagination">
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if patients.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="First">
+                                        <i class="fa-solid fa-angles-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ patients.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Previous">
+                                        <i class="fa-solid fa-angle-left"></i>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link"><i class="fa-solid fa-angles-left"></i></span></li>
+                                <li class="page-item disabled"><span class="page-link"><i class="fa-solid fa-angle-left"></i></span></li>
+                            {% endif %}
+
+                            {% for num in patients.paginator.page_range %}
+                                {% if patients.number == num %}
+                                    <li class="page-item active" aria-current="page"><span class="page-link bg-info border-info text-white">{{ num }}</span></li>
+                                {% elif num > patients.number|add:'-3' and num < patients.number|add:'3' %}
+                                    <li class="page-item"><a class="page-link text-info" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if patients.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ patients.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Next">
+                                        <i class="fa-solid fa-angle-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ patients.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Last">
+                                        <i class="fa-solid fa-angles-right"></i>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link"><i class="fa-solid fa-angle-right"></i></span></li>
+                                <li class="page-item disabled"><span class="page-link"><i class="fa-solid fa-angles-right"></i></span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+			</div>
+		</div>
+	</div>
+
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+	<div class="modal-dialog modal-dialog-centered modal-sm">
+		<div class="modal-content modal-confirm">
+			<div class="modal-header">
+				<h6 class="modal-title">
+					<i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Patient?
+				</h6>
+			</div>
+			<div class="modal-body text-center py-3">
+				<p class="mb-1 text-muted is-ffac44ef">
+					You are about to permanently delete:
+				</p>
+				<p class="fw-bold text-dark mb-0" id="deletePatientName">—</p>
+			</div>
+			<div class="modal-footer justify-content-center gap-2">
+				<button type="button" class="btn btn-sm btn-outline-secondary px-4"
+					data-bs-dismiss="modal">Cancel</button>
+				<form id="deleteForm" method="POST" class="is-5f8f4af2">
+					{% csrf_token %}
+					<button type="submit" class="btn btn-sm btn-danger px-4">
+						<i class="fa-solid fa-trash me-1"></i>Delete
+					</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="{% static 'dashboard/scripts/receptionist_dashboard.js' %}"></script>
+
+{% endblock %}

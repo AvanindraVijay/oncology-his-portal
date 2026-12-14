@@ -1,0 +1,1032 @@
+/* ========================================================================
+   ICMR NCDIR DESIGN SYSTEM v2.0
+   Complete Integrated Stylesheet
+   ======================================================================== */
+
+:root {
+    /* === ICMR NCDIR Brand Colors === */
+    --icmr-blue: #003366;           /* Primary Admin/Authoritative Navy */
+    --icmr-light: #0056b3;          /* Brighter Blue for hovers */
+    --icmr-teal: #17a2b8;           /* Secondary / Medical Action Color */
+    --icmr-teal-dark: #138496;      /* Teal Hover State */
+    --bg-light: #f4f7f6;            /* Easy on eyes (Not pure white) */
+    --text-primary: #2c3e50;        /* Primary Text Color */
+
+    /* === Layout Dimensions === */
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 70px;
+    --header-height: 60px;
+    --ribbon-height: 50px;          /* For Patient Context */
+
+    /* === Semantic Colors === */
+    --color-success: #198754;
+    --color-danger: #dc3545;
+    --color-warning: #ffc107;
+    --color-info: #17a2b8;
+
+    /* === Shadows === */
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.02);
+    --shadow-md: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.05);
+    --shadow-modal: 0 5px 20px rgba(0, 0, 0, 0.1);
+
+    /* === Transitions === */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+    --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ========================================================================
+   1. GLOBAL RESET & TYPOGRAPHY
+   ======================================================================== */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+a {
+    color: var(--icmr-blue);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--icmr-light);
+}
+
+/* ========================================================================
+   2. CONSISTENT FOCUS STATES
+   ======================================================================== */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--icmr-teal);
+    box-shadow: 0 0 0 4px rgba(23, 162, 184, 0.15);
+}
+
+.btn:focus {
+    box-shadow: 0 0 0 4px rgba(0, 51, 102, 0.15);
+}
+
+.form-check-input:focus {
+    border-color: var(--icmr-teal);
+    box-shadow: 0 0 0 4px rgba(23, 162, 184, 0.15);
+}
+
+/* ========================================================================
+   3. LAYOUT - SIDEBAR
+   ======================================================================== */
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--icmr-blue);
+    background: linear-gradient(180deg, var(--icmr-blue) 0%, #001f3f 100%);
+    color: #fff;
+    z-index: 1000;
+    transition: all var(--transition-smooth);
+    overflow-y: auto;
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar .brand-section {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+    padding: 12px 20px;
+    border-left: 4px solid transparent;
+    display: flex;
+    align-items: center;
+    transition: all var(--transition-fast);
+}
+
+.sidebar .nav-link i {
+    width: 24px;
+    text-align: center;
+    margin-right: 10px;
+    font-size: 1.1rem;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-left-color: var(--icmr-teal);
+}
+
+/* Collapsed Sidebar State */
+body.sidebar-collapsed .sidebar {
+    width: var(--sidebar-collapsed-width);
+}
+
+body.sidebar-collapsed .main-content {
+    margin-left: var(--sidebar-collapsed-width);
+}
+
+body.sidebar-collapsed .sidebar .link-text {
+    display: none;
+}
+
+/* ========================================================================
+   4. LAYOUT - MAIN CONTENT
+   ======================================================================== */
+.main-content {
+    margin-left: var(--sidebar-width);
+    transition: all var(--transition-normal);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 2rem;
+}
+
+/* ========================================================================
+   5. LAYOUT - TOP HEADER
+   ======================================================================== */
+.top-header {
+    height: var(--header-height);
+    background: #fff;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+}
+
+/* ========================================================================
+   6. LAYOUT - PATIENT CONTEXT RIBBON
+   ======================================================================== */
+.patient-ribbon {
+    height: var(--ribbon-height);
+    background: #eef2f7;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 800;
+    font-weight: 600;
+    color: #333;
+}
+
+/* ========================================================================
+   7. CARDS - BANGER STYLE
+   ======================================================================== */
+/* Restore thin border for all normal cards */
+.card {
+    --bs-card-border-width: 1px;
+    --bs-card-border-color: rgba(0, 0, 0, 0.125);  /* Same as Bootstrap translucent border */
+    border: var(--bs-card-border-width) solid var(--bs-card-border-color);
+    border-radius: 0.375rem; /* Or your Bootstrap radius variable */
+}
+
+.card-banger {
+    border: none;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.card-banger:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-banger .card-header {
+    background: transparent;
+    border-bottom: 1px solid #f0f0f0;
+    font-weight: 600;
+}
+
+/* ========================================================================
+   8. FORM COMPONENTS - FLOATING INPUTS
+   ======================================================================== */
+.form-floating > .form-control,
+.form-floating > .form-select {
+    border-color: #dee2e6;
+    border-radius: 8px;
+}
+
+.form-floating > .form-control:focus,
+.form-floating > .form-control:not(:placeholder-shown) {
+    padding-top: 1.625rem;
+    padding-bottom: 0.625rem;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: var(--icmr-teal);
+    font-weight: 600;
+}
+
+/* ========================================================================
+   9. FORM COMPONENTS - TNM STAGING SELECTOR
+   ======================================================================== */
+.tnm-btn-group .btn {
+    border: 1px solid #dee2e6;
+    color: #6c757d;
+    font-weight: 500;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+}
+
+.tnm-btn-group .btn-check:checked + .btn {
+    background-color: var(--icmr-blue);
+    color: white;
+    border-color: var(--icmr-blue);
+    box-shadow: 0 4px 6px rgba(0, 51, 102, 0.3);
+}
+
+/* ========================================================================
+   10. FORM COMPONENTS - FILE UPLOAD ZONE
+   ======================================================================== */
+.upload-zone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.upload-zone:hover {
+    border-color: var(--icmr-blue);
+    background: #f1f5f9;
+}
+
+.upload-zone i {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+/* ========================================================================
+   11. TABLES - HIGH DENSITY MEDICAL
+   ======================================================================== */
+.table-medical thead th {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    padding: 12px 10px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.table-medical tbody td {
+    vertical-align: middle;
+    font-size: 0.85rem;
+    padding: 8px 10px;
+}
+
+.table-medical tbody tr:hover {
+    background-color: rgba(23, 162, 184, 0.05);
+}
+
+/* ========================================================================
+   12. SECTION HEADERS
+   ======================================================================== */
+.section-title {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--icmr-teal);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+}
+
+.section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+    margin-left: 1rem;
+}
+
+/* ========================================================================
+   13. WIZARD - CLASSIC STEP INDICATOR
+   ======================================================================== */
+.step-indicator {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.step-indicator::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #e9ecef;
+    z-index: 0;
+}
+
+.step {
+    background: #fff;
+    z-index: 1;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #adb5bd;
+    transition: all var(--transition-normal);
+}
+
+.step.active {
+    border-color: var(--icmr-blue);
+    background: var(--icmr-blue);
+    color: #fff;
+}
+
+.step.completed {
+    border-color: var(--icmr-teal);
+    background: var(--icmr-teal);
+    color: #fff;
+}
+
+/* ========================================================================
+   14. WIZARD - MODERN RIBBON STYLE
+   ======================================================================== */
+.wizard-modern {
+    display: flex;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e9ecef;
+    counter-reset: step;
+}
+
+.wizard-item {
+    position: relative;
+    flex: 1;
+    padding: 12px 10px 12px 40px;
+    background: #e9ecef;
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    transition: all var(--transition-normal);
+    clip-path: polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%, 10% 50%);
+    margin-left: -15px;
+    display: flex;
+    align-items: center;
+}
+
+.wizard-item:first-child {
+    padding-left: 20px;
+    margin-left: 0;
+    clip-path: polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%);
+}
+
+.wizard-item::before {
+    counter-increment: step;
+    content: counter(step);
+    margin-right: 10px;
+    background: rgba(0, 0, 0, 0.1);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+}
+
+.wizard-item.active {
+    background: var(--icmr-teal);
+    color: white;
+}
+
+.wizard-item.completed {
+    background: var(--icmr-blue);
+    color: white;
+}
+
+.wizard-item.active::before,
+.wizard-item.completed::before {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ========================================================================
+   15. ALERTS - MEDICAL STYLE (LEFT BORDER)
+   ======================================================================== */
+.alert-medical {
+    border: none;
+    border-left: 4px solid;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+}
+
+.alert-medical.alert-primary {
+    border-left-color: var(--icmr-blue);
+}
+
+.alert-medical.alert-warning {
+    border-left-color: var(--color-warning);
+}
+
+.alert-medical.alert-danger {
+    border-left-color: var(--color-danger);
+}
+
+.alert-medical.alert-success {
+    border-left-color: var(--color-success);
+}
+
+/* ========================================================================
+   16. ALERTS - CUSTOM (SWEETALERT STYLE)
+   ======================================================================== */
+.custom-alert {
+    border: none;
+    border-radius: 10px;
+    box-shadow: var(--shadow-modal);
+    background: #fff;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.custom-alert::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+}
+
+.custom-alert.danger::before {
+    background: var(--color-danger);
+}
+
+.custom-alert.success::before {
+    background: var(--color-success);
+}
+
+.custom-alert.info::before {
+    background: var(--icmr-teal);
+}
+
+.custom-alert.warning::before {
+    background: var(--color-warning);
+}
+
+.alert-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.custom-alert.danger .alert-icon-box {
+    background: #fde8e8;
+    color: var(--color-danger);
+}
+
+.custom-alert.success .alert-icon-box {
+    background: #def7ec;
+    color: var(--color-success);
+}
+
+.custom-alert.info .alert-icon-box {
+    background: #d1ecf1;
+    color: var(--icmr-teal);
+}
+
+.custom-alert.warning .alert-icon-box {
+    background: #fff3cd;
+    color: #856404;
+}
+
+/* ========================================================================
+   17. LOADERS - SPINNER (BASIC)
+   ======================================================================== */
+.loader-spinner {
+    width: 48px;
+    height: 48px;
+    border: 5px solid #FFF;
+    border-bottom-color: var(--icmr-teal);
+    border-radius: 50%;
+    display: inline-block;
+    box-sizing: border-box;
+    animation: rotation 1s linear infinite;
+}
+
+@keyframes rotation {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ========================================================================
+   18. LOADERS - HEARTBEAT (MEDICAL)
+   ======================================================================== */
+.loader-heart {
+    display: inline-block;
+    position: relative;
+    width: 64px;
+    height: 64px;
+    transform: rotate(45deg);
+    transform-origin: 32px 32px;
+}
+
+.loader-heart div {
+    top: 23px;
+    left: 19px;
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    background: var(--icmr-teal);
+    animation: heart 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+.loader-heart div:after,
+.loader-heart div:before {
+    content: " ";
+    position: absolute;
+    display: block;
+    width: 26px;
+    height: 26px;
+    background: var(--icmr-teal);
+}
+
+.loader-heart div:before {
+    left: -17px;
+    border-radius: 50% 0 0 50%;
+}
+
+.loader-heart div:after {
+    top: -17px;
+    border-radius: 50% 50% 0 0;
+}
+
+@keyframes heart {
+    0% {
+        transform: scale(0.95);
+    }
+    5% {
+        transform: scale(1.1);
+    }
+    39% {
+        transform: scale(0.85);
+    }
+    45% {
+        transform: scale(1);
+    }
+    60% {
+        transform: scale(0.95);
+    }
+    100% {
+        transform: scale(0.9);
+    }
+}
+
+/* ========================================================================
+   19. LOADERS - PULSE (DNA Style)
+   ======================================================================== */
+.loader-pulse {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 40px;
+}
+
+.loader-pulse span {
+    width: 4px;
+    height: 20px;
+    background: var(--icmr-teal);
+    border-radius: 2px;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.loader-pulse span:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.loader-pulse span:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.loader-pulse span:nth-child(4) {
+    animation-delay: 0.3s;
+}
+
+.loader-pulse span:nth-child(5) {
+    animation-delay: 0.4s;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        height: 20px;
+    }
+    50% {
+        height: 40px;
+    }
+}
+
+/* ========================================================================
+   20. MODAL ANIMATIONS
+   ======================================================================== */
+
+/* Fade & Scale */
+.modal.fade-scale .modal-dialog {
+    transform: scale(0.8);
+    opacity: 0;
+    transition: all var(--transition-normal);
+}
+
+.modal.fade-scale.show .modal-dialog {
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* Slide from Right */
+.modal.slide-right .modal-dialog {
+    transform: translateX(100%);
+    transition: transform 0.3s ease-out;
+}
+
+.modal.slide-right.show .modal-dialog {
+    transform: translateX(0);
+}
+
+/* 3D Flip */
+.modal.rotate-flip .modal-dialog {
+    transform: rotateX(-90deg);
+    transition: all 0.4s;
+}
+
+.modal.rotate-flip.show .modal-dialog {
+    transform: rotateX(0);
+}
+
+/* Slide from Bottom */
+.modal.slide-up .modal-dialog {
+    transform: translateY(100%);
+    transition: transform 0.3s ease-out;
+}
+
+.modal.slide-up.show .modal-dialog {
+    transform: translateY(0);
+}
+
+/* ========================================================================
+   21. BUTTONS - CUSTOM VARIANTS
+   ======================================================================== */
+.btn-icmr-primary {
+    background-color: var(--icmr-blue);
+    border-color: var(--icmr-blue);
+    color: #fff;
+}
+
+.btn-icmr-primary:hover {
+    background-color: var(--icmr-light);
+    border-color: var(--icmr-light);
+    color: #fff;
+}
+
+.btn-icmr-teal {
+    background-color: var(--icmr-teal);
+    border-color: var(--icmr-teal);
+    color: #fff;
+}
+
+.btn-icmr-teal:hover {
+    background-color: var(--icmr-teal-dark);
+    border-color: var(--icmr-teal-dark);
+    color: #fff;
+}
+
+/* ========================================================================
+   22. BADGES - STATUS VARIANTS
+   ======================================================================== */
+.badge-status {
+    padding: 0.4em 0.8em;
+    font-weight: 500;
+    font-size: 0.75rem;
+    border-radius: 20px;
+}
+
+.badge-admitted {
+    background-color: rgba(25, 135, 84, 0.1);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+}
+
+.badge-pending {
+    background-color: rgba(255, 193, 7, 0.1);
+    color: #856404;
+    border: 1px solid var(--color-warning);
+}
+
+.badge-critical {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
+}
+
+.badge-discharged {
+    background-color: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border: 1px solid #6c757d;
+}
+
+/* ========================================================================
+   23. PROGRESS BARS
+   ======================================================================== */
+.progress-medical {
+    height: 6px;
+    border-radius: 3px;
+    background-color: #e9ecef;
+}
+
+.progress-medical .progress-bar {
+    border-radius: 3px;
+}
+
+/* ========================================================================
+   24. AVATAR INITIALS
+   ======================================================================== */
+.avatar-initials {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.avatar-initials.avatar-sm {
+    width: 24px;
+    height: 24px;
+    font-size: 0.65rem;
+}
+
+.avatar-initials.avatar-lg {
+    width: 48px;
+    height: 48px;
+    font-size: 1rem;
+}
+
+/* ========================================================================
+   25. TOOLTIPS CUSTOM
+   ======================================================================== */
+.tooltip-inner {
+    background-color: var(--icmr-blue);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: var(--icmr-blue);
+}
+
+.bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: var(--icmr-blue);
+}
+
+/* ========================================================================
+   26. TABS - CUSTOM STYLING
+   ======================================================================== */
+.nav-tabs-medical {
+    border-bottom: 2px solid #e9ecef;
+}
+
+.nav-tabs-medical .nav-link {
+    color: #6c757d;
+    font-weight: 500;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    padding: 0.75rem 1.25rem;
+    transition: all var(--transition-fast);
+}
+
+.nav-tabs-medical .nav-link:hover {
+    color: var(--icmr-blue);
+    border-bottom-color: #dee2e6;
+}
+
+.nav-tabs-medical .nav-link.active {
+    color: var(--icmr-teal);
+    border-bottom-color: var(--icmr-teal);
+    background: transparent;
+}
+
+/* ========================================================================
+   27. DARK MODE OVERRIDES
+   ======================================================================== */
+[data-bs-theme="dark"] body {
+    background-color: #121212;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .top-header {
+    background-color: #1e293b;
+    border-bottom-color: #334155;
+}
+
+[data-bs-theme="dark"] .patient-ribbon {
+    background-color: #0f172a;
+    border-bottom-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-bs-theme="dark"] .card-banger {
+    background-color: #1e293b;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+[data-bs-theme="dark"] .card-banger .card-header {
+    border-bottom-color: #334155;
+}
+
+[data-bs-theme="dark"] .table-medical thead th {
+    background-color: #1e293b;
+    color: #94a3b8;
+    border-bottom-color: #334155;
+}
+
+[data-bs-theme="dark"] .table-medical tbody td {
+    border-color: #334155;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .upload-zone {
+    background-color: #1e293b;
+    border-color: #475569;
+}
+
+[data-bs-theme="dark"] .custom-alert {
+    background-color: #1e293b;
+}
+
+[data-bs-theme="dark"] .modal-content {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+[data-bs-theme="dark"] .wizard-modern,
+[data-bs-theme="dark"] .wizard-item {
+    background-color: #334155;
+}
+
+[data-bs-theme="dark"] .step-indicator::before {
+    background-color: #334155;
+}
+
+[data-bs-theme="dark"] .step {
+    background-color: #1e293b;
+    border-color: #475569;
+}
+
+/* ========================================================================
+   28. RESPONSIVE ADJUSTMENTS
+   ======================================================================== */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    body.sidebar-collapsed .main-content {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .wizard-modern {
+        flex-direction: column;
+    }
+
+    .wizard-item {
+        clip-path: none;
+        margin-left: 0;
+        padding: 12px 20px;
+    }
+
+    .wizard-item:first-child {
+        clip-path: none;
+    }
+}
+
+/* ========================================================================
+   29. UTILITY CLASSES
+   ======================================================================== */
+.text-icmr-blue {
+    color: var(--icmr-blue) !important;
+}
+
+.text-icmr-teal {
+    color: var(--icmr-teal) !important;
+}
+
+.bg-icmr-blue {
+    background-color: var(--icmr-blue) !important;
+}
+
+.bg-icmr-teal {
+    background-color: var(--icmr-teal) !important;
+}
+
+.border-icmr-teal {
+    border-color: var(--icmr-teal) !important;
+}
+
+/* Spacing utilities for medical forms */
+.medical-form-section {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+}
+
+.medical-form-section-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--icmr-blue);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--icmr-teal);
+}
+
+/* ========================================================================
+   30. PRINT STYLES
+   ======================================================================== */
+@media print {
+    .sidebar,
+    .top-header,
+    .patient-ribbon,
+    .btn,
+    .no-print {
+        display: none !important;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .card-banger {
+        box-shadow: none;
+        border: 1px solid #dee2e6;
+    }
+}

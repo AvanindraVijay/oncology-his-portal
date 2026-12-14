@@ -1,0 +1,45 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'radiation_therapy/styles/radiation_therapy_confirm_delete.css' %}">
+
+<div class="container">
+    <div class="card card-banger">
+        <div class="text-center mb-4">
+            <i class="fa-solid fa-triangle-exclamation text-danger mb-3 is-394c9a64"></i>
+            <h4 class="fw-bold text-icmr-blue">Confirm Deletion</h4>
+            <p class="text-muted">Are you absolutely sure you want to delete this radiation therapy record?</p>
+        </div>
+
+        <div class="p-3 border rounded bg-light mb-4">
+            <div class="row g-2 small">
+                <div class="col-5 fw-bold text-icmr-blue">RT Number:</div>
+                <div class="col-7">{{ rt_instance.rt_number|default:"--" }}</div>
+
+                <div class="col-5 fw-bold text-icmr-blue">Protocol:</div>
+                <div class="col-7">{{ rt_instance.get_protocol_display|default:"--" }}</div>
+
+                <div class="col-5 fw-bold text-icmr-blue">Technique:</div>
+                <div class="col-7">{{ rt_instance.technique|default:"--" }}</div>
+
+                <div class="col-5 fw-bold text-icmr-blue">Total Dose:</div>
+                <div class="col-7">{{ rt_instance.total_dose|default:"--" }} ({{ rt_instance.fractions|default:"0" }} fractions)</div>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'radiation_therapy:delete' patient_id rt_instance.id %}">
+            {% csrf_token %}
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'radiation_therapy:list' patient_id %}" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-2"></i> Cancel / Back
+                </a>
+                <button type="submit" class="btn btn-danger text-white rounded-pill px-4 fw-bold">
+                    Delete Record <i class="fa-solid fa-trash-can ms-1"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

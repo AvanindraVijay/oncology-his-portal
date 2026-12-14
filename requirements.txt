@@ -1,0 +1,11 @@
+Django==5.2.10
+django-tenants==3.14.0
+django-simple-captcha==0.7.0
+django-ranged-response==0.2.0
+djangorestframework==3.14.0
+psycopg2-binary==2.9.11
+dj-database-url==2.3.0
+whitenoise==6.8.2
+gunicorn==23.0.0
+pillow==12.3.0
+bcrypt==3.2.0

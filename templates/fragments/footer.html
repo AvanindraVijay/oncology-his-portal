@@ -1,0 +1,28 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+<footer class="app-footer py-3 px-4 border-top mt-auto bg-white text-muted is-e7992da2">
+    <div class="container-fluid d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <!-- Left: Brand & Disclaimer -->
+        <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold text-dark">OncoCare HIS</span>
+            <span class="text-muted d-none d-sm-inline">|</span>
+            <span class="text-muted small"><i class="fa-solid fa-shield-halved text-success me-1"></i> Authorized Medical Access Only</span>
+        </div>
+
+        <!-- Center: Credits requested by User -->
+        <div class="text-center text-md-center font-sans">
+            <span class="fw-semibold text-secondary">Designed & Developed by <strong class="text-dark">Avanindra Vijay</strong></span> 
+            <span class="mx-1">•</span> 
+            <span class="fw-semibold text-secondary">Maintained by <strong class="text-dark">Hospital Admin</strong></span>
+        </div>
+
+        <!-- Right: Institutional Credits -->
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge footer-credit-badge px-2 py-1 small" title="Avanindra Vijay">Avanindra Vijay</span>
+                <span class="badge footer-credit-badge px-2 py-1 small" title="Hospital Administration">Hospital Admin</span>
+            </div>
+            <small class="text-muted font-monospace ms-2">&copy; {% now "Y" %}</small>
+        </div>
+    </div>
+</footer>

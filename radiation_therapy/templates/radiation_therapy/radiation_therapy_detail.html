@@ -1,0 +1,122 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-icmr-blue mb-0">Radiation Therapy Record</h3>
+            <p class="text-muted small mb-0">View the completed RT form in read-only mode.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'radiation_therapy:edit' patient.id rt_instance.id %}" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="fa-solid fa-pen-to-square me-1"></i> Edit Record
+            </a>
+            <a href="{% url 'radiation_therapy:list' patient.id %}" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="fa-solid fa-list me-1"></i> Back to Records
+            </a>
+        </div>
+    </div>
+
+    <div class="card card-banger p-4 mb-4">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <strong>RT Number:</strong>
+                <div>{{ rt_instance.rt_number }}</div>
+            </div>
+            <div class="col-md-4">
+                <strong>Protocol:</strong>
+                <div>{{ rt_instance.get_protocol_display }}</div>
+            </div>
+            <div class="col-md-4">
+                <strong>Technique:</strong>
+                <div>{{ rt_instance.technique }} / {{ rt_instance.energy }}</div>
+            </div>
+            <div class="col-md-4">
+                <strong>Treatment Dates:</strong>
+                <div>{{ rt_instance.treatment_start_date|user_date:request.user }} to {{ rt_instance.treatment_end_date|user_date:request.user }}</div>
+            </div>
+            <div class="col-md-4">
+                <strong>Fractions:</strong>
+                <div>{{ rt_instance.fractions }} × {{ rt_instance.fraction_size }}</div>
+            </div>
+            <div class="col-md-4">
+                <strong>Immobilization:</strong>
+                <div>{{ rt_instance.immobilization_used }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-banger p-4 mb-4">
+        <h5 class="fw-bold mb-3">Prescription</h5>
+        <div class="row g-3">
+            <div class="col-md-4"><strong>GTV Dose</strong><div>{{ rt_instance.prescription_gtv }}</div></div>
+            <div class="col-md-4"><strong>CTV Dose</strong><div>{{ rt_instance.prescription_ctv }}</div></div>
+            <div class="col-md-4"><strong>PTV Dose</strong><div>{{ rt_instance.prescription_ptv }}</div></div>
+        </div>
+        {% if rt_instance.oar_entries.exists %}
+            <hr class="my-3">
+            <div><strong>OAR entries</strong></div>
+            <ul class="list-group list-group-flush mt-2">
+                {% for oar in rt_instance.oar_entries.all %}
+                    <li class="list-group-item px-0 border-0 py-2">
+                        <span class="fw-bold">{{ oar.oar_name }}</span>: {{ oar.oar_dose }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="card card-banger p-4 mb-4">
+        <h5 class="fw-bold mb-3">Weekly Toxicities</h5>
+        <div class="row g-3">
+            {% for toxicity in rt_instance.weekly_toxicities.all %}
+                <div class="col-md-6">
+                    <strong>Week {{ toxicity.week_number }}:</strong>
+                    <div>{{ toxicity.toxicity_notes|default:'No data' }}</div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-muted">No toxicity records.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card card-banger p-4 mb-4">
+        <h5 class="fw-bold mb-3">Brachytherapy</h5>
+        <div><strong>Type:</strong> {{ rt_instance.brachytherapy_type|default:'None' }}</div>
+        {% if rt_instance.brachytherapy_fractions.exists %}
+            <hr class="my-3">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Fraction</th>
+                            <th>Dose</th>
+                            <th>Prescription</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fraction in rt_instance.brachytherapy_fractions.all %}
+                            <tr>
+                                <td>{{ fraction.fraction_date|user_date:request.user }}</td>
+                                <td>{{ fraction.fraction_number }}</td>
+                                <td>{{ fraction.fraction_dose }}</td>
+                                <td>{{ fraction.prescription_details }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card card-banger p-4 mb-4">
+        <h5 class="fw-bold mb-3">Follow up</h5>
+        <div><strong>Follow-up date:</strong> {{ rt_instance.follow_up_date|user_date:request.user }}</div>
+        <div class="mt-2"><strong>Notes:</strong></div>
+        <div class="text-break">{{ rt_instance.follow_up_notes|linebreaksbr }}</div>
+    </div>
+</div>
+{% endblock %}

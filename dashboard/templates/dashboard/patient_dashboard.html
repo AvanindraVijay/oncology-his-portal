@@ -1,0 +1,1011 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% load user_formats %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+{% block content %}
+    <!-- LIBRARIES -->
+    <script src="{% static 'js/gsap.min.js' %}"></script>
+    <script src="{% static 'js/apexcharts.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'dashboard/styles/patient_dashboard.css' %}">
+    <div class="container-fluid p-0">
+        <!-- 1. PATIENT HEADER -->
+        <div class="patient-header animate-down">
+            <div class="d-flex align-items-start gap-4 mb-4">
+                <!-- Patient Profile Card Details: Image -->
+                <div class="profile-img-large m-0 flex-shrink-0"
+                     style="background: rgba(255,255,255,0.1);
+                            border: 2px solid rgba(255,255,255,0.3);
+                            color: white">{{ patient.full_name|default:"Patient"|slice:":2"|upper }}</div>
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <h1 class="fw-bold mb-0 is-7c7e96e6">{{ patient.full_name|default:"Unnamed Patient" }}</h1>
+                        <div class="px-2 py-1 small rounded fw-bold is-acd724be">
+                            {% if patient.case_reg_through %}
+                                {% if patient.case_reg_through.code == "other" %}
+                                    {{ patient.case_reg_through_others }}
+                                {% else %}
+                                    {{ patient.case_reg_through.label }}
+                                {% endif %}
+                            {% else %}
+                                In-Patient
+                            {% endif %}
+                        </div>
+                        {% if patient.incomplete_registry_url %}
+                            <a href="{{ patient.incomplete_registry_url }}" 
+                               class="text-decoration-none px-2 py-1 bg-warning text-dark border border-warning small rounded fw-bold d-inline-flex align-items-center gap-1 shadow-sm"
+                               data-bs-toggle="tooltip" 
+                               data-bs-placement="right" 
+                               title="{{ patient.incomplete_registry_message }}">
+                                <i class="fa-solid fa-triangle-exclamation text-danger animate-pulse"></i> Incomplete Registry
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-4 text-white align-items-center">
+                        <div class="header-info-item">
+                            <span class="x-small text-uppercase fw-bold opacity-60 d-block mb-1">
+                                <i class="fa-solid fa-id-card-clip me-1"></i> HBCR Number
+                            </span>
+                            <span class="fs-6 fw-bold">{{ patient.hbcr_no|default:"Registry ID Pending" }}</span>
+                        </div>
+                        <div class="vr bg-white opacity-25 is-871e537d"></div>
+                        <div class="header-info-item">
+                            <span class="x-small text-uppercase fw-bold opacity-60 d-block mb-1">
+                                <i class="fa-solid fa-venus-mars me-1"></i> Gender / Age
+                            </span>
+                            <span class="fs-6 fw-bold">
+                                {% if patient.Gender %}{{ patient.Gender.code|title|slice:":1" }}{% else %}Gender Pending{% endif %}{% if patient.age %}, {{ patient.age }} Yrs{% endif %}
+                            </span>
+                        </div>
+                        <div class="vr bg-white opacity-25 is-871e537d"></div>
+                        <div class="header-info-item">
+                            <span class="x-small text-uppercase fw-bold opacity-60 d-block mb-1">
+                                <i class="fa-solid fa-calendar-check me-1"></i> Registered Date
+                            </span>
+                            <span class="fs-6 fw-bold">{{ patient.date_reg|user_date:request.user|default:"Registration Pending" }}</span>
+                        </div>
+                    </div>
+                    <!-- Patient Profile Card Details: Contact Info -->
+                    <div class="d-flex gap-4 mt-3 pt-3 border-top border-white border-opacity-10">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-phone text-white-50 small"></i>
+                            <span class="fw-semibold">{{ patient.mobile_no_1|default:"--" }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-envelope text-white-50 small"></i>
+                            <span class="fw-semibold">{{ patient.email|default:"--" }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-white-50 small"></i>
+                            <span class="fw-semibold">
+                            {{ patient.permanent_district|default:"" }}, {{ patient.permanent_state_ut|default:"" }}</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Co-morbidities -->
+                <div class="flex-shrink-0 is-d54b0aa9">
+                    <h6 class="text-uppercase x-small fw-bold text-white-50 mb-2">Co-morbidities</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if patient.hypertension.code == 'yes' %}
+                            <div class="px-2 py-1 bg-white bg-opacity-10 text-white border border-white border-opacity-20 small rounded">
+                                Hypertension
+                            </div>
+                        {% endif %}
+                        {% if patient.diabetes.code == 'yes' %}
+                            <div class="px-2 py-1 bg-white bg-opacity-10 text-white border border-white border-opacity-20 small rounded">
+                                Diabetes
+                            </div>
+                        {% endif %}
+                        {% if patient.ischemic_heart_disease.code == 'yes' %}
+                            <div class="px-2 py-1 bg-white bg-opacity-10 text-white border border-white border-opacity-20 small rounded">
+                                Heart Disease
+                            </div>
+                        {% endif %}
+                        {% if not patient.hypertension and not patient.diabetes and not patient.ischemic_heart_disease %}
+                            <span class="text-white-50 small">None reported</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Allergies & Alerts -->
+                <div class="flex-shrink-0 ms-4 border-start border-white border-opacity-20 ps-4">
+                    <h6 class="text-uppercase x-small fw-bold text-warning mb-2">Allergies & Alerts</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if patient.demographics and patient.demographics.allergies %}
+                            <div class="px-2 py-1 bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 small rounded fw-bold">
+                                {{ patient.demographics.allergies }}
+                            </div>
+                        {% else %}
+                            <span class="text-white-50 small">None reported</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 p-3 rounded-4 d-flex justify-content-between align-items-center"
+                 style="background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%);
+                        border: 1px solid rgba(255,255,255,0.15);
+                        backdrop-filter: blur(10px)">
+                <!-- Vitals Details in Header -->
+                <div class="d-flex gap-4">
+                    <div class="text-center">
+                        <div class="text-white-50 x-small text-uppercase fw-bold mb-1 is-237f6829">
+                            Total
+                            Visits
+                        </div>
+                        <div class="h4 fw-bold mb-0 text-white">{{ follow_up_history.count|default:"0" }}</div>
+                    </div>
+                    <div class="vr bg-white opacity-20"></div>
+                    <div class="text-center">
+                        <div class="text-white-50 x-small text-uppercase fw-bold mb-1 is-237f6829">Last Visit</div>
+                        <div class="h4 fw-bold mb-0 text-white">{{ latest_follow_up.date_of_followup|user_date:request.user|default:"--" }}</div>
+                    </div>
+                    <div class="vr bg-white opacity-20"></div>
+                    <div class="text-center is-19fae44a" id="headerNextVisitTile" {% if latest_schedule or next_visit %}{% else %}{% endif %}>
+                        <div class="text-white-50 x-small text-uppercase fw-bold mb-1 is-237f6829">Next Visit</div>
+                        <div class="h4 fw-bold mb-0 text-success" id="headerNextVisitDate">
+                            {% if latest_schedule %}
+                                {{ latest_schedule.date|user_date:request.user }}
+                            {% elif next_visit %}
+                                {{ next_visit.next_visit_date|user_date:request.user }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="vr bg-white opacity-20 is-19fae44a"
+                         id="headerNextVisitDivider"
+                         {% if latest_schedule or next_visit %}{% else %}{% endif %}></div>
+                    <div class="text-center">
+                        <div class="text-white-50 x-small text-uppercase fw-bold mb-1 is-237f6829">Weight</div>
+                        <div class="h4 fw-bold mb-0 text-white">{{ patient.weight_kg|default:"--" }} <small class="opacity-75 is-763220b4">KG</small></div>
+                    </div>
+                    <div class="vr bg-white opacity-20"></div>
+                    <div class="text-center">
+                        <div class="text-white-50 x-small text-uppercase fw-bold mb-1 is-237f6829">Height</div>
+                        <div class="h4 fw-bold mb-0 text-white">{{ patient.height_cm|default:"--" }} <small class="opacity-75 is-763220b4">CM</small></div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="px-3 py-2 bg-white bg-opacity-10 text-white border border-white border-opacity-20 rounded-pill shadow-sm d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-lungs text-warning"></i>
+                        <span class="fw-bold small">{{ patient.primary_site_description|default:"Primary Site Pending" }}</span>
+                    </div>
+                    <div class="px-3 py-2 bg-white bg-opacity-10 text-white border border-white border-opacity-20 rounded-pill shadow-sm d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-info"></i>
+                        <span class="fw-bold small">{{ patient.icdo3_primary_site_code|default:"ICD-O Pending" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- 2. QUICK ACTIONS (Housed in Vitals Container) -->
+        <div class="vitals-container">
+            <div class="d-flex flex-wrap gap-3">
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'day_care:patient_daycare' patient.id %}"
+                       class="text-decoration-none h-100 d-block">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-dd31b825">
+                            <i class="fa-solid fa-hospital-user text-warning fs-4 mb-2"></i>
+                            <div class="vital-label">DayCare Form</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'radiation_therapy:list' patient.id %}"
+                       class="text-decoration-none h-100 d-block">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-796e5c62">
+                            <i class="fa-solid fa-circle-radiation text-danger fs-4 mb-2"></i>
+                            <div class="vital-label">Radiation Therapy</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'chemo_chart:create' patient.id %}"
+                       class="text-decoration-none h-100 d-block">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-f0b1ceec">
+                            <i class="fa-solid fa-syringe text-success fs-4 mb-2"></i>
+                            <div class="vital-label">Chemo Chart</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'surgery:list' patient.id %}"
+                       class="text-decoration-none h-100 d-block">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-cebdc199">
+                            <i class="fa-solid fa-procedures fs-4 mb-2 text-icmr-teal"></i>
+                            <div class="vital-label">Surgery Registry</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'core_from:patient_detail' patient.id %}"
+                       class="text-decoration-none h-100 d-block">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-4cbaadcd">
+                            <i class="fa-solid fa-folder-open text-danger fs-4 mb-2"></i>
+                            <div class="vital-label">Cancer Registry Details</div>
+                        </div>
+                    </a>
+                </div>
+                {% if request.user.role_code != 'receptionist' %}
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'patient-registry:edit_registration' patient.id %}"
+                       class="text-decoration-none h-100 d-block">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-87e6b078">
+                            <i class="fa-solid fa-file-invoice text-warning fs-4 mb-2"></i>
+                            <div class="vital-label">Registration Details</div>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'dashboard:patient_dashboard_registry_section' patient.id %}"
+                       class="text-decoration-none h-100 d-block scroll-link">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-bc21261b">
+                            <i class="fa-solid fa-clipboard-list text-icmr-teal fs-4 mb-2"></i>
+                            <div class="vital-label">Baseline Registry</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="flex-fill is-09489f28">
+                    <a href="{% url 'FollowUp:followup_form' patient.id %}"
+                       class="text-decoration-none h-100 d-block">
+                        <div class="vital-card animate-up flex-column align-items-center text-center p-3 is-87e6b078">
+                            <i class="fa-solid fa-calendar-plus text-primary fs-4 mb-2"></i>
+                            <div class="vital-label">New Follow up</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MAIN BENTO GRID -->
+        <div class="bento-grid">
+            <!-- COLUMN 1 (65% Width): Clinical Trajectory & Longitudinal Data -->
+            <div class="d-flex flex-column gap-3 animate-up">
+                
+
+                
+                <!-- Row for Diagnosis and Clinical Summary -->
+                <div class="row g-3">
+                    <!-- Left: Diagnosis Details (1/3 width) -->
+                    <div class="col-lg-4 col-md-5 col-12">
+                        <div class="dashboard-card h-100">
+                            <div class="card-title">
+                                Diagnosis Details
+                                <i class="fa-solid fa-stethoscope text-icmr-teal"></i>
+                            </div>
+                            <!-- Main Parameters -->
+                            <div class="molecular-grid mb-4">
+                                <div class="mol-box">
+                                    <div class="mol-label">Method</div>
+                                    <div class="mol-val">
+                                        {% if patient.diagnosis_methods.all %}
+                                            {% for d in patient.diagnosis_methods.all %}
+                                                {{ d.diagnosis_method.label }}
+                                                <br>
+                                            {% endfor %}
+                                        {% comment %} {% else %}
+                                            <a href="{% url 'dashboard:tumour_board' patient.id %}" class="text-secondary text-decoration-none small fst-italic d-block py-1 is-af89d6d6"><i class="fa-solid fa-plus-circle me-1"></i>Pending</a> {% endcomment %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="mol-box">
+                                    <div class="mol-label">Symptoms</div>
+                                    <div class="mol-val">
+                                        {% if patient.longest_duration_of_symptoms is not None %}
+                                            {{ patient.longest_duration_of_symptoms }}M
+                                        {% comment %} {% else %}
+                                            <a href="{% url 'dashboard:tumour_board' patient.id %}" class="text-secondary text-decoration-none small fst-italic d-block py-1 is-af89d6d6"><i class="fa-solid fa-plus-circle me-1"></i>Pending</a> {% endcomment %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="mol-box">
+                                    <div class="mol-label">TNM</div>
+                                    <div class="mol-val">
+                                        {% if patient.tnm %}
+                                            {{ patient.tnm|cut:"," }}
+                                        {% else %}
+                                            <a href="{% url 'core_from:patient_detail' patient.id %}" class="text-secondary text-decoration-none small fst-italic d-block py-1 is-af89d6d6"><i class="fa-solid fa-plus-circle me-1"></i>Pending</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="mol-box">
+                                    <div class="mol-label">Stage</div>
+                                    <div class="mol-val">
+                                        {% if patient.composite_stage %}
+                                            {{ patient.composite_stage }}
+                                        {% else %}
+                                            <a href="{% url 'core_from:patient_detail' patient.id %}" class="text-secondary text-decoration-none small fst-italic d-block py-1 is-af89d6d6"><i class="fa-solid fa-plus-circle me-1"></i>Pending</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Specialized Containers -->
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="p-2 border rounded text-center bg-light">
+                                        <i class="fa-solid fa-x-ray text-muted mb-1"></i>
+                                        <div class="x-small fw-bold text-uppercase">Radiology</div>
+                                        <div class="mt-1">
+                                            {% if xray_methods %}
+                                                {% for scan in xray_methods %}
+                                                    {% if scan.scan_file %}
+                                                        <a href="{{ scan.scan_file.url }}" target="_blank" class="btn btn-xs btn-outline-primary d-inline-flex align-items-center gap-1 py-1 px-2 my-1 is-6f1bbc0a">
+                                                            <i class="fa-solid fa-file-pdf"></i> {{ scan.xray_method.label|truncatechars:12 }}
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="text-muted d-block x-small">No Scan ({{ scan.xray_method.label|truncatechars:12 }})</span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% comment %} {% else %}
+                                                <a href="{% url 'dashboard:tumour_board' patient.id %}" class="text-warning text-decoration-none x-small d-block fw-bold py-1">
+                                                    <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload Pending
+                                                </a> {% endcomment %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="p-2 border rounded text-center bg-light">
+                                        <i class="fa-solid fa-dna text-muted mb-1"></i>
+                                        <div class="x-small fw-bold text-uppercase">Oncology</div>
+                                        <div class="mt-1">
+                                            {% if other_diagnostic_methods %}
+                                                {% for doc in other_diagnostic_methods %}
+                                                    {% if doc.document %}
+                                                        <a href="{{ doc.document.url }}" target="_blank" class="btn btn-xs btn-outline-info d-inline-flex align-items-center gap-1 py-1 px-2 my-1 is-6f1bbc0a">
+                                                            <i class="fa-solid fa-file-pdf"></i> {{ doc.other_method.label|truncatechars:12 }}
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="text-muted d-block x-small">No Doc ({{ doc.other_method.label|truncatechars:12 }})</span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% comment %} {% else %}
+                                                <a href="{% url 'dashboard:tumour_board' patient.id %}" class="text-warning text-decoration-none x-small d-block fw-bold py-1">
+                                                    <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload Pending
+                                                </a> {% endcomment %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="p-2 border rounded text-center bg-light">
+                                        <i class="fa-solid fa-microscope text-muted mb-1"></i>
+                                        <div class="x-small fw-bold text-uppercase">Pathology</div>
+                                        <div class="mt-1">
+                                            {% if microscopic_methods %}
+                                                {% for r in microscopic_methods %}
+                                                    {% if r.report_file %}
+                                                        <a href="{{ r.report_file.url }}" target="_blank" class="btn btn-xs btn-outline-success d-inline-flex align-items-center gap-1 py-1 px-2 my-1 is-6f1bbc0a">
+                                                            <i class="fa-solid fa-file-pdf"></i> {{ r.microscopic_method.label|truncatechars:12 }}
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="text-muted d-block x-small">No Report ({{ r.microscopic_method.label|truncatechars:12 }})</span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% comment %} {% else %}
+                                                <a href="{% url 'dashboard:tumour_board' patient.id %}" class="text-warning text-decoration-none x-small d-block fw-bold py-1">
+                                                    <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload Pending
+                                                </a> {% endcomment %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="p-2 border rounded text-center bg-light">
+                                        <i class="fa-solid fa-droplet text-muted mb-1"></i>
+                                        <div class="x-small fw-bold text-uppercase">Blood Params</div>
+                                        <div class="mt-1">
+                                            {% comment %} <a href="{% url 'dashboard:tumour_board' patient.id %}" class="text-warning text-decoration-none x-small d-block fw-bold py-1">
+                                                <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload Pending
+                                            </a> {% endcomment %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right: Clinical Summary (2/3 width) -->
+                    <div class="col-lg-8 col-md-7 col-12">
+                        <div class="dashboard-card h-100" id="clinical-summary">
+                            <div class="card-title d-flex justify-content-between align-items-center mb-2">
+                                Clinical Summary
+                                <span class="badge bg-primary">
+                                    {% if patient.staging_system %}
+                                        {% if patient.staging_system.code == "other" %}
+                                            {{ patient.staging_system_others|default:"N/A" }}
+                                        {% else %}
+                                            {{ patient.staging_system }}
+                                        {% endif %}
+                                    {% else %}
+                                        <a href="{% url 'core_from:patient_detail' patient.id %}" class="text-white text-decoration-none x-small fst-italic"><i class="fa-solid fa-plus-circle me-1"></i>Staging Pending</a>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-bold mb-0 text-dark">
+                                    {% if patient.tumor_morphology_description %}
+                                        {{ patient.tumor_morphology_description }}
+                                    {% else %}
+                                        <a href="{% url 'core_from:patient_detail' patient.id %}" class="text-secondary text-decoration-none fst-italic is-6e47c6cb">
+                                            <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Morphology Not Codified
+                                        </a>
+                                    {% endif %}
+                                </h5>
+                                <small class="text-muted">{{ patient.date_of_first_diagnosis|user_date:request.user|default:"Diagnosis Date Pending" }}</small>
+                            </div>
+                            <!-- Stacked Vertical Feed of Clinical Summaries -->
+                            <div class="d-flex flex-column gap-3 summary-scroll-container is-65f2a5cb">
+                                <!-- History Panel -->
+                                <div class="p-3 border-start border-4 border-primary bg-light rounded-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="x-small fw-bold text-primary text-uppercase mb-0"><i class="fa-solid fa-clock-rotate-left me-1"></i> Clinical History</h6>
+                                        <span class="text-muted x-small">Baseline History</span>
+                                    </div>
+                                    <p class="small text-dark mb-0 lh-base">{{ patient.clinical_history|default:"No history recorded in system." }}</p>
+                                </div>
+                                
+                                <!-- Examination Panel -->
+                                <div class="p-3 border-start border-4 border-success bg-light rounded-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="x-small fw-bold text-success text-uppercase mb-0"><i class="fa-solid fa-stethoscope me-1"></i> Clinical Examination</h6>
+                                        <span class="text-muted x-small">Physical Exam</span>
+                                    </div>
+                                    <p class="small text-dark mb-0 lh-base">{{ patient.clinical_examination|default:"Examination details pending." }}</p>
+                                </div>
+                                
+                                <!-- Investigation & Extent Panel -->
+                                <div class="p-3 border-start border-4 border-warning bg-light rounded-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="x-small fw-bold text-warning text-uppercase mb-0"><i class="fa-solid fa-microscope me-1"></i> Investigation & Disease Extent</h6>
+                                        <span class="text-muted x-small">Workup Details</span>
+                                    </div>
+                                    <div class="small text-dark lh-base">
+                                        <div class="mb-2"><strong>Investigation:</strong> {{ patient.clinical_investigation|default:"No investigations logged." }}</div>
+                                        <div><strong>Clinical Extent:</strong> 
+                                            {% if patient.ceod_before_cancer_treatment.code == "other" %}
+                                                {{ patient.ceod_before_cancer_treatment_others|default:"Not specified" }}
+                                            {% else %}
+                                                {{ patient.ceod_before_cancer_treatment|default:"Not specified" }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Treatment Panel -->
+                                <div class="p-3 border-start border-4 border-danger bg-light rounded-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="x-small fw-bold text-danger text-uppercase mb-0"><i class="fa-solid fa-hand-holding-medical me-1"></i> Clinical Treatment Plan</h6>
+                                        <span class="text-muted x-small">Planned Intention</span>
+                                    </div>
+                                    <p class="small text-dark mb-0 lh-base">{{ patient.clinical_treatment|default:"Treatment plan not outlined." }}</p>
+                                </div>
+                                
+                                <!-- Remarks Panel -->
+                                <div class="p-3 border-start border-4 border-info bg-light rounded-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="x-small fw-bold text-info text-uppercase mb-0"><i class="fa-solid fa-comment-medical me-1"></i> Clinical Remarks</h6>
+                                        <span class="text-muted x-small">Additional Notes</span>
+                                    </div>
+                                    <p class="small text-dark mb-0 lh-base">{{ patient.clinical_remarks|default:"No specific remarks recorded." }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline (Clinical Journey Timeline) -->
+                <div class="dashboard-card" id="follow-up-history">
+                    <div class="card-title d-flex justify-content-between align-items-center mb-0 pb-3 border-bottom">
+                        <span>Clinical Journey Timeline</span>
+                        <a href="{% url 'FollowUp:followup_form' patient.id %}"
+                           class="btn btn-sm btn-primary rounded-pill px-3">
+                            <i class="fa-solid fa-plus me-1"></i> New Follow up
+                        </a>
+                    </div>
+                    
+                    <!-- Quick Toggle Filter Buttons -->
+                    <div class="d-flex flex-wrap gap-2 my-3 pb-2 border-bottom" id="timeline-filters">
+                        <button class="btn btn-xs btn-outline-primary active filter-btn rounded-pill px-3 fw-bold" data-filter="all">All</button>
+                        <button class="btn btn-xs btn-outline-dark filter-btn rounded-pill px-3 fw-bold" data-filter="diagnosis"><i class="fa-solid fa-stethoscope me-1"></i> Diagnosis</button>
+                        <button class="btn btn-xs btn-outline-success filter-btn rounded-pill px-3 fw-bold" data-filter="chemo"><i class="fa-solid fa-syringe me-1"></i> Chemotherapy</button>
+                        <button class="btn btn-xs btn-outline-danger filter-btn rounded-pill px-3 fw-bold" data-filter="rt"><i class="fa-solid fa-circle-radiation me-1"></i> Radiotherapy</button>
+                        <button class="btn btn-xs btn-outline-info filter-btn rounded-pill px-3 fw-bold" data-filter="surgery"><i class="fa-solid fa-procedures me-1"></i> Surgeries</button>
+                        <button class="btn btn-xs btn-outline-secondary filter-btn rounded-pill px-3 fw-bold" data-filter="followup"><i class="fa-solid fa-calendar-check me-1"></i> Follow-ups</button>
+                    </div>
+
+
+
+                    <div class="timeline-scroll-container">
+                        <div class="timeline" id="clinical-timeline">
+                            {% for event in timeline_events %}
+                                <div class="timeline-node type-{{ event.type }} {% if forloop.first %}active{% endif %}"
+                                     data-event-type="{{ event.type }}"
+                                     data-date="{{ event.date|user_date:request.user }}">
+                                    <div class="node-date">
+                                        {{ event.date|user_date:request.user }}
+                                        {% if forloop.first %}
+                                            <span class="badge bg-success ms-2 x-small">MOST RECENT</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    {% if event.type == 'diagnosis' %}
+                                        <div class="node-title">
+                                            <i class="fa-solid fa-stethoscope text-dark me-1"></i> {{ event.title }}
+                                        </div>
+                                        <div class="node-desc border-start border-4 border-dark">
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Primary Site</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.primary_site|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Stage</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.stage|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Facility</small>
+                                                    <span class="small">{{ event.desc.facility|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Details</small>
+                                                    <span class="small">{{ event.desc.details|default:"--" }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    {% elif event.type == 'followup' %}
+                                        <div class="node-title">
+                                            <i class="fa-solid fa-calendar-check text-primary me-1"></i> Follow-up Visit
+                                        </div>
+                                        <div class="node-desc border-start border-4 border-primary">
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Vital Status</small>
+                                                    <span class="fw-semibold text-primary">{{ event.desc.vital_status|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Disease Status</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.disease_status|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Treatment Given</small>
+                                                    <span class="small">{{ event.desc.treatment_given|default:"None highlighted" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Observation</small>
+                                                    <span class="small">{{ event.desc.observation|truncatechars:100|default:"--" }}</span>
+                                                </div>
+                                            </div>
+                                            {% if forloop.first %}
+                                                <div class="mt-3 pt-3 border-top">
+                                                    <button class="btn btn-outline-primary btn-sm w-100 fw-bold py-2 is-539fe016"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#scheduleFollowupModal">
+                                                        <i class="fa-solid fa-calendar-check me-2"></i>Schedule Next Follow-up
+                                                    </button>
+                                                    <div id="nextFollowupDisplay"
+                                                         class="mt-2 text-center p-2 rounded-3 bg-primary bg-opacity-10 text-primary small fw-bold is-19fae44a"
+                                                         {% if latest_schedule %}{% else %}{% endif %}>
+                                                         <i class="fa-solid fa-clock me-1"></i> Next Visit: <span id="nextFollowupDate">{{ latest_schedule.date|user_date:request.user|default:"" }}</span>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+
+                                    {% elif event.type == 'surgery' %}
+                                        <div class="node-title">
+                                            <i class="fa-solid fa-procedures text-info me-1"></i> {{ event.title }}
+                                        </div>
+                                        <div class="node-desc border-start border-4 border-info">
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Surgeon</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.surgeon|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">ASA Grade</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.asa_grade|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Post-op Ward</small>
+                                                    <span class="small">{{ event.desc.post_op_ward|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Details</small>
+                                                    <span class="small">{{ event.desc.details|default:"--" }}</span>
+                                                </div>
+                                            </div>
+                                            {% if forloop.first %}
+                                                <div class="mt-3 pt-3 border-top">
+                                                    <button class="btn btn-outline-primary btn-sm w-100 fw-bold py-2 is-539fe016"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#scheduleFollowupModal">
+                                                        <i class="fa-solid fa-calendar-check me-2"></i>Schedule Next Follow-up
+                                                    </button>
+                                                    <div id="nextFollowupDisplay"
+                                                         class="mt-2 text-center p-2 rounded-3 bg-primary bg-opacity-10 text-primary small fw-bold is-19fae44a"
+                                                         {% if latest_schedule %}{% else %}{% endif %}>
+                                                         <i class="fa-solid fa-clock me-1"></i> Next Visit: <span id="nextFollowupDate">{{ latest_schedule.date|user_date:request.user|default:"" }}</span>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+
+                                    {% elif event.type == 'rt' %}
+                                        <div class="node-title">
+                                            <i class="fa-solid fa-circle-radiation text-danger me-1"></i> {{ event.title }}
+                                        </div>
+                                        <div class="node-desc border-start border-4 border-danger">
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">RT Number</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.rt_number|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Protocol</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.protocol|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Technique</small>
+                                                    <span class="small">{{ event.desc.technique|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Dose & Fractions</small>
+                                                    <span class="small">{{ event.desc.details|default:"--" }}</span>
+                                                </div>
+                                            </div>
+                                            {% if forloop.first %}
+                                                <div class="mt-3 pt-3 border-top">
+                                                    <button class="btn btn-outline-primary btn-sm w-100 fw-bold py-2 is-539fe016"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#scheduleFollowupModal">
+                                                        <i class="fa-solid fa-calendar-check me-2"></i>Schedule Next Follow-up
+                                                    </button>
+                                                    <div id="nextFollowupDisplay"
+                                                         class="mt-2 text-center p-2 rounded-3 bg-primary bg-opacity-10 text-primary small fw-bold is-19fae44a"
+                                                         {% if latest_schedule %}{% else %}{% endif %}>
+                                                         <i class="fa-solid fa-clock me-1"></i> Next Visit: <span id="nextFollowupDate">{{ latest_schedule.date|user_date:request.user|default:"" }}</span>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+
+                                    {% elif event.type == 'chemo' %}
+                                        <div class="node-title">
+                                            <i class="fa-solid fa-syringe text-success me-1"></i> {{ event.title }}
+                                        </div>
+                                        <div class="node-desc border-start border-4 border-success">
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Physician</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.treating_physician|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Ward</small>
+                                                    <span class="fw-semibold text-dark">{{ event.desc.ward|default:"--" }}</span>
+                                                </div>
+                                                <div class="col-12">
+                                                    <small class="text-muted d-block x-small text-uppercase fw-bold">Details</small>
+                                                    <span class="small">{{ event.desc.details|default:"--" }}</span>
+                                                </div>
+                                            </div>
+                                            {% if forloop.first %}
+                                                <div class="mt-3 pt-3 border-top">
+                                                    <button class="btn btn-outline-primary btn-sm w-100 fw-bold py-2 is-539fe016"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#scheduleFollowupModal">
+                                                        <i class="fa-solid fa-calendar-check me-2"></i>Schedule Next Follow-up
+                                                    </button>
+                                                    <div id="nextFollowupDisplay"
+                                                         class="mt-2 text-center p-2 rounded-3 bg-primary bg-opacity-10 text-primary small fw-bold is-19fae44a"
+                                                         {% if latest_schedule %}{% else %}{% endif %}>
+                                                         <i class="fa-solid fa-clock me-1"></i> Next Visit: <span id="nextFollowupDate">{{ latest_schedule.date|user_date:request.user|default:"" }}</span>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                            <!-- Show More Events Container -->
+                            <div class="text-center my-3 is-224b51a7" id="show-more-container">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-4 fw-bold shadow-sm" id="load-more-btn">
+                                    <i class="fa-solid fa-angles-down me-1"></i> Show More Events...
+                                </button>
+                            </div>
+
+                            <!-- Initial Registration node -->
+                            <div class="timeline-node type-registration" id="registration-node">
+                                <div class="node-date">{{ patient.date_reg|user_date:request.user }}</div>
+                                <div class="node-title">
+                                    <i class="fa-solid fa-id-card text-secondary me-1"></i> Initial Registration
+                                </div>
+                                <div class="node-desc border-start border-4 border-secondary">
+                                    Patient registered in the system.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2 (35% Width): Interventions & MDT Remarks -->
+            <div class="d-flex flex-column gap-3 animate-up">
+                
+                <!-- 1. Radiotherapy Registry Summary Card -->
+                {% if rt_data %}
+                    <div class="p-3 border rounded-3 bg-white shadow-sm border-start border-3 border-danger">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold text-icmr-blue mb-0 small text-uppercase is-643b5a9f">
+                                <i class="fa-solid fa-circle-radiation text-danger me-1"></i> Radiotherapy Registry (Active)
+                            </h6>
+                            <a href="{% url 'radiation_therapy:edit' patient.id rt_data.id %}"
+                               class="btn btn-xs btn-outline-primary px-3 rounded-pill py-1 small fw-bold is-199b5800">
+                                <i class="fa-solid fa-pen-to-square me-1"></i> Edit RT Form
+                            </a>
+                        </div>
+                        <div class="row g-3 small">
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">RT Number</span>
+                                <span class="fw-bold text-dark">{{ rt_data.rt_number }}</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Protocol / Immobilization</span>
+                                <span class="fw-bold text-dark">{{ rt_data.protocol|upper }} / {{ rt_data.immobilization_used }}</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Technique & Energy</span>
+                                <span class="fw-semibold text-dark">{{ rt_data.technique }} ({{ rt_data.energy }})</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Total Dose / Fractions</span>
+                                <span class="fw-bold text-danger">{{ rt_data.total_dose }} Gy in {{ rt_data.fractions }} Fractions ({{ rt_data.fraction_size }} Gy/fx)</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Treatment Timeline</span>
+                                <span class="fw-semibold text-dark"><i class="fa-regular fa-calendar-check text-icmr-teal me-1"></i>{{ rt_data.treatment_start_date }} to {{ rt_data.treatment_end_date }}</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Brachytherapy Type</span>
+                                <span class="fw-bold is-4edeeeb3">
+                                    {% if rt_data.brachytherapy_type %}
+                                        <i class="fa-solid fa-circle-radiation me-1"></i>{{ rt_data.brachytherapy_type|title }}
+                                    {% else %}
+                                        None Given / Planned
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% if rt_data.brachytherapy_fractions.all %}
+                                <div class="col-12 mt-2 pt-2 border-top">
+                                    <span class="text-muted d-block x-small text-uppercase fw-bold mb-1 is-dd8eb2f6">Brachytherapy Fractions</span>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for frac in rt_data.brachytherapy_fractions.all %}
+                                            <span class="badge bg-white text-dark border rounded px-3 py-2 small fw-bold">
+                                                Fx {{ frac.fraction_number }}: {{ frac.dose }} on {{ frac.date }} ({{ frac.prescription_details }})
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Placeholder for empty Radiotherapy Registry -->
+                    <div class="dashboard-card border-dashed text-center py-4 is-bdc6ee86">
+                        <i class="fa-solid fa-circle-radiation text-danger fs-3 mb-2 animate-pulse"></i>
+                        <h6 class="fw-bold text-icmr-blue mb-1 is-33dd45cd">Radiotherapy Registry</h6>
+                        <p class="small text-muted mb-3 px-3">
+                            No radiotherapy intervention record exists for this patient.
+                        </p>
+                        <div class="px-4">
+                            <a href="{% url 'radiation_therapy:create' patient.id %}"
+                               class="btn btn-sm btn-outline-danger fw-bold py-2 w-100 is-1033dd73">
+                                <i class="fa-solid fa-circle-radiation me-1"></i> Create Radiotherapy Record
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- 2. Surgery Registry Summary Card -->
+                {% if latest_surgery %}
+                    <div class="p-3 border rounded-3 bg-white shadow-sm border-start border-3 is-e2853346">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold text-icmr-blue mb-0 small text-uppercase is-643b5a9f">
+                                <i class="fa-solid fa-procedures text-icmr-teal me-1"></i> Surgical Registry (Latest)
+                            </h6>
+                            <a href="{% url 'surgery:list' patient.id %}"
+                               class="btn btn-xs btn-outline-primary px-3 rounded-pill py-1 small fw-bold is-199b5800">
+                                <i class="fa-solid fa-list me-1"></i> View All Surgeries
+                            </a>
+                        </div>
+                        <div class="row g-3 small">
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Surgery Name</span>
+                                <span class="fw-bold text-dark">{{ latest_surgery.surgery_name }}</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Date of Surgery</span>
+                                <span class="fw-bold text-dark">{{ latest_surgery.surgery_date|user_date:request.user|default:"--" }}</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Surgeon / Anesthetist</span>
+                                <span class="fw-semibold text-dark">{{ latest_surgery.surgeon_name }} / {{ latest_surgery.anesthetist_name }}</span>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">ASA Grade / Post Op Ward</span>
+                                <span class="fw-bold text-icmr-teal">Grade {{ latest_surgery.asa_grade|default:"--" }} / {{ latest_surgery.post_op_ward|default:"--" }}</span>
+                            </div>
+                            <div class="col-12">
+                                <span class="text-muted d-block x-small text-uppercase fw-bold is-dd8eb2f6">Post Op Complications</span>
+                                <div class="d-flex gap-2 mt-1">
+                                    {% if latest_surgery.post_op_complication_ssi %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger">SSI</span>
+                                    {% endif %}
+                                    {% if latest_surgery.post_op_complication_drain_removal %}
+                                        <span class="badge bg-warning bg-opacity-10 text-warning">Drain Removal</span>
+                                    {% endif %}
+                                    {% if latest_surgery.post_op_complication_re_exploration %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger">Re-exploration</span>
+                                    {% endif %}
+                                    {% if not latest_surgery.post_op_complication_ssi and not latest_surgery.post_op_complication_drain_removal and not latest_surgery.post_op_complication_re_exploration %}
+                                        <span class="badge bg-success bg-opacity-10 text-success">None Reported</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Placeholder for empty Surgical Registry -->
+                    <div class="dashboard-card border-dashed text-center py-4 is-bdc6ee86">
+                        <i class="fa-solid fa-procedures text-icmr-teal fs-3 mb-2"></i>
+                        <h6 class="fw-bold text-icmr-blue mb-1 is-33dd45cd">Surgical Registry</h6>
+                        <p class="small text-muted mb-3 px-3">
+                            No surgical intervention record exists for this patient.
+                        </p>
+                        <div class="px-4">
+                            <a href="{% url 'surgery:create' patient.id %}"
+                               class="btn btn-sm btn-outline-primary fw-bold py-2 w-100 is-dd0f9add">
+                                <i class="fa-solid fa-procedures me-1"></i> Create Surgery Record
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- 3. Consolidated MDT Remarks Card (Unified Chronological Feed) -->
+                {% with user_dept=user_dept %}
+                    <div class="dashboard-card border-start border-4 border-primary">
+                        <div class="card-title d-flex justify-content-between align-items-center mb-3">
+                            <span>MDT Department Remarks</span>
+                            <i class="fa-solid fa-users-medical text-primary"></i>
+                        </div>
+                        
+                        <!-- Unified Feed -->
+                        <div class="remarks-feed mb-3">
+                            <small class="x-small fw-bold text-muted text-uppercase d-block mb-2">Remarks Timeline</small>
+                            {% if all_summaries %}
+                                <div class="d-flex flex-column gap-2">
+                                    {% for entry in all_summaries %}
+                                        <div class="border rounded p-3 bg-light small">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <div>
+                                                    {% if entry.department.name == "Medicine" %}
+                                                        <span class="badge bg-primary text-white me-1 is-12e5feb7">Medicine</span>
+                                                    {% elif entry.department.name == "Radiology" %}
+                                                        <span class="badge bg-info text-white me-1 is-12e5feb7">Radiology</span>
+                                                    {% elif entry.department.name == "Surgery" %}
+                                                        <span class="badge bg-danger text-white me-1 is-12e5feb7">Surgery</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary text-white me-1 is-12e5feb7">{{ entry.department.name }}</span>
+                                                    {% endif %}
+                                                    <span class="fw-bold text-dark">
+                                                        <i class="fa-solid fa-user-doctor me-1"></i>
+                                                        {{ entry.created_by.get_full_name|default:entry.created_by.username }}
+                                                    </span>
+                                                </div>
+                                                <span class="text-muted x-small">{{ entry.created_on|user_date:request.user }}</span>
+                                            </div>
+                                            <div class="mt-2 text-dark lh-base is-e72926a9">{{ entry.remarks }}</div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="small text-muted fst-italic py-3 text-center bg-light rounded border border-dashed">
+                                    <i class="fa-solid fa-circle-info me-1"></i> No multi-disciplinary remarks recorded yet.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Add Remark Section (Department Authorized Only) -->
+                        {% if user_dept %}
+                            <div class="mt-3 pt-3 border-top">
+                                <button class="btn btn-primary btn-sm w-100 fw-bold py-2 is-539fe016"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#unified-remark-form">
+                                    <i class="fa-solid fa-plus me-1"></i> Add Remark as {{ user_dept }}
+                                </button>
+                                <div class="collapse mt-3" id="unified-remark-form">
+                                    <form method="POST" action="{% url 'dashboard:patient_dashboard' patient.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="save_dept_remark">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-6">
+                                                <label class="x-small fw-bold text-muted text-uppercase">Doctor</label>
+                                                <input type="text"
+                                                       class="form-control form-control-sm bg-light"
+                                                       value="{{ request.user.get_full_name|default:request.user.username }}"
+                                                       readonly>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="x-small fw-bold text-muted text-uppercase">Department</label>
+                                                <input type="text"
+                                                       class="form-control form-control-sm bg-light"
+                                                       value="{{ user_dept }}"
+                                                       readonly>
+                                            </div>
+                                        </div>
+                                        <textarea name="remarks"
+                                                  class="form-control form-control-sm mb-2"
+                                                  rows="3"
+                                                  placeholder="Enter department recommendations & remarks…"
+                                                  required></textarea>
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                                            <i class="fa-solid fa-floppy-disk me-1"></i> Save Remark
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endwith %}
+                
+            </div>
+        </div>
+        {% include 'dashboard/patient_registry_baseline.html' %}
+    </div>
+    <!-- Modal: Schedule Next Follow-up -->
+    <div class="modal fade" id="scheduleFollowupModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg is-9e196b60">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="fw-bold text-icmr-blue mb-0">Schedule Next Visit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body pt-3">
+                    <div class="mb-3">
+                        <label class="form-label x-small fw-bold text-uppercase text-muted">Select Date</label>
+                        <input type="date"
+                               id="nextVisitDatePicker"
+                               class="form-control"
+                               min="{{ today|user_date:request.user }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label x-small fw-bold text-uppercase text-muted">Notes (Optional)</label>
+                        <textarea id="nextVisitNotes"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="e.g., Blood test required"></textarea>
+                    </div>
+                    <button type="button"
+                            class="btn btn-primary w-100 rounded-pill fw-bold"
+                            onclick="saveNextFollowup()">Confirm Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script id="patient-dashboard-config" type="application/json">
+{
+        "patientName": "{{ patient.full_name|escapejs }}",
+        "patientId": "{{ patient.id }}",
+        "csrfToken": "{{ csrf_token }}",
+        "getSchedulesUrl": "{% url 'dashboard:get_schedules_api' %}",
+        "sectionId": {% if section %}"{{ section }}"{% else %}null{% endif %}
+    }
+
+
+</script>
+    <script src="{% static 'dashboard/scripts/patient_dashboard.js' %}"></script>
+{% endblock %}

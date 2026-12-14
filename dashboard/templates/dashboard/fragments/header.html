@@ -1,0 +1,87 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+<header class="top-header shadow-sm justify-content-between px-3">
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-link text-dark p-0" id="sidebarToggle">
+            <i class="fa-solid fa-bars fa-lg"></i>
+        </button>
+        <div class="d-none d-md-block position-relative">
+            <input type="text" class="form-control form-control-sm rounded-pill ps-4 is-aaafee14" 
+                   placeholder="Search UHID / Patient Name...">
+            <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-2 text-muted small"></i>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        
+        <div class="dropdown">
+            <div class="position-relative cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" id="notificationBell">
+                <i class="fa-regular fa-bell fa-lg text-secondary"></i>
+                {% if pending_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger is-b742eb72">
+                        {{ pending_count }}
+                    </span>
+                {% endif %}
+            </div>
+            
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3 is-08fecc4a">
+                <li class="px-3 py-2 border-bottom">
+                    <h6 class="mb-0 fw-bold small">Alerts & Notifications</h6>
+                </li>
+                {% if pending_count > 0 %}
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center py-2" href="#">
+                            <div class="bg-warning-subtle text-warning rounded-circle p-2 me-3">
+                                <i class="fas fa-user-clock fa-sm"></i>
+                            </div>
+                            <div>
+                                <div class="small fw-bold">{{ pending_count }} Pending Approvals</div>
+                                <div class="text-muted small is-dcab718f">Verification required</div>
+                            </div>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="px-3 py-4 text-center text-muted small">
+                        <i class="fa-solid fa-bell-slash d-block mb-2 fa-lg"></i>
+                        No new notifications
+                    </li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-center small text-primary fw-bold" href="{% url 'accounts:user_list' %}">View All</a></li>
+            </ul>
+        </div>
+
+        <div class="dropdown">
+            <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark" data-bs-toggle="dropdown">
+                <div class="bg-icmr-blue text-white rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold is-d073e1bf">
+                    {{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+                </div>
+                <div class="d-none d-sm-block lh-1 text-start">
+                    <div class="fw-bold small">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+                    <div class="text-muted is-a10ca30d">{{ request.user.get_role_display|capfirst }}</div>
+                </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                <li><a class="dropdown-item small" href="{% url templates:profile %}"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item small" href="{% url 'dashboard:settings' %}"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item small text-danger" href="{% url 'accounts:logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<div class="toast-container position-fixed top-0 end-0 p-3 is-50f1ef1d">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="toast show align-items-center text-white bg-icmr-blue border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas fa-info-circle me-2"></i> {{ message }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

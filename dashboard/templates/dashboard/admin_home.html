@@ -1,0 +1,185 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block title %}Admin Portal{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/styles/doctor_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- HERO BANNER -->
+    <div class="hero-banner animate-down mb-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-white">System Administration</h2>
+                        <p class="mb-0 text-white-50 small">Manage organizational access and roles.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 admin-banner-actions">
+                <a href="{% url 'dashboard:request_log' %}" class="request-management-btn">
+                    <span class="request-management-icon"><i class="fa-solid fa-file-circle-check"></i></span>
+                    <span>Request Management</span>
+                </a>
+                <div class="doctor-header-search admin-user-search">
+                    <i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+                    <input type="text" id="smartSearch" class="form-control-plaintext text-white border-0 shadow-none" style="outline: none;" placeholder="Search Users (Name / Email)...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-container animate-up">
+        <div class="row g-4 mb-4">
+            <!-- Total Users -->
+        <div class="col-md-3">
+            <div class="card card-banger">
+                <div class="card-body">
+                    <i class="fas fa-users stat-icon is-433bd39a"></i>
+                    <div class="text-muted small fw-bold">TOTAL USERS</div>
+                    <h2 class="fw-bold mb-0">{{ total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Active Admins -->
+        <div class="col-md-3">
+            <div class="card card-banger">
+                <div class="card-body">
+                    <i class="fas fa-user-shield stat-icon is-00beea3a"></i>
+                    <div class="text-muted small fw-bold">ACTIVE ADMINS</div>
+                    <h2 class="fw-bold mb-0">{{ admin_count }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="col-md-3">
+            <div class="card card-banger h-100">
+                <div class="card-body position-relative">
+                    {% if pending_count > 0 %}
+                        <span class="badge-status badge-pending animate-pulse position-absolute is-ea1b4990">
+                            <i class="fas fa-exclamation-triangle me-1"></i> ACTION
+                        </span>
+                    {% endif %}
+
+                    <i class="fas fa-clock-rotate-left stat-icon is-8df63ea3"></i>
+                    <div class="text-muted small fw-bold text-uppercase">Pending Approval</div>
+                    <h2 class="fw-bold mb-0">{{ pending_count }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Approved Users -->
+        <div class="col-md-3">
+            <div class="card card-banger">
+                <div class="card-body">
+                    <i class="fas fa-check-circle stat-icon is-00beea3a"></i>
+                    <div class="text-muted small fw-bold">APPROVED USERS</div>
+                    <h2 class="fw-bold mb-0">{{ approved_count }}</h2>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+    
+    <div class="content-area mt-4 px-3">
+        <h6 class="section-title">User Registry</h6>
+    <div class="card card-banger">
+        <div class="table-responsive">
+            <table class="table table-medical mb-0" id="nexusTable" style="table-layout: fixed; width: 100%;">
+                <colgroup>
+                    <col style="width: 20%;">
+                    <col style="width: 20%;">
+                    <col style="width: 15%;">
+                    <col style="width: 10%;">
+                    <col style="width: 15%;">
+                    <col style="width: 10%;">
+                    <col style="width: 10%;">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th class="ps-4">NAME</th>
+                        <th>EMAIL ADDRESS</th>
+                        <th>MOBILE NUMBER</th>
+                        <th class="text-center">PERMISSION LEVEL</th>
+                        <th class="text-center">REGISTERED ON</th>
+                        <th class="text-center">STATUS</th>
+                        <th class="text-center">ACTIONS</th> 
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="ps-4 fw-bold text-truncate" style="color: var(--icmr-blue);" title="{{ user.first_name }} {{ user.last_name }}">{{ user.first_name }} {{ user.last_name }}</td>
+                        <td class="text-muted text-truncate" title="{{ user.email }}">{{ user.email }}</td>
+                        <td class="text-muted">{{ user.mobile_number|default:"-" }}</td>
+                        <td class="text-center">
+                            {% if user.is_superuser %}
+                                <span class="badge bg-primary">SUPER ADMIN</span>
+                            {% elif user.role_code == 'admin' %}
+                                <span class="badge bg-primary">ADMIN</span>
+                            {% elif user.role_code == 'staff' %}
+                                <span class="badge bg-info">STAFF</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ user.role_code|upper }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center text-muted" style="font-size: 0.8rem;">
+                            {{ user.date_joined|user_date:request.user }}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center">
+                                {% if not user.is_active %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fa-solid fa-user-xmark small me-1"></i> Inactive
+                                    </span>
+                                {% elif user.role_code == 'admin' or user.is_superuser %}
+                                    <span class="badge bg-primary">
+                                        <i class="fa-solid fa-circle-check small me-1"></i> Active
+                                    </span>
+                                {% elif user.is_approved %}
+                                    <span class="badge rounded-pill bg-success">
+                                        <i class="fa-solid fa-circle-check small me-1"></i> Approved
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fa-solid fa-clock small me-1"></i> Pending
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            {% if user.id != request.user.id %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light border dropdown-toggle staff-action-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ user.first_name }} {{ user.last_name }}"><i class="fa-solid fa-ellipsis"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                    {% if user.role_code != 'admin' and not user.is_superuser %}
+                                        {% if not user.is_approved %}<li><a class="dropdown-item" href="{% url 'accounts:approve_user' user.id %}"><i class="fa-solid fa-circle-check text-success me-2"></i>Approve</a></li>{% else %}<li><a class="dropdown-item" href="{% url 'accounts:revoke_approval' user.id %}"><i class="fa-solid fa-user-slash text-warning me-2"></i>Revoke Approval</a></li>{% endif %}
+                                    {% endif %}
+                                    {% if not user.role_code == 'admin' or request.user.is_superuser %}<li><a class="dropdown-item" href="{% url 'accounts:edit_user' user.id %}"><i class="fa-solid fa-pen text-primary me-2"></i>Edit Staff</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-danger" href="{% url 'accounts:delete_user' user.id %}" onclick="return confirm('Permanently delete {{ user.first_name }} {{ user.last_name }}?')"><i class="fa-solid fa-trash me-2"></i>Delete</a></li>{% endif %}
+                                </ul>
+                            </div>
+                            {% else %}<span class="badge bg-light text-icmr-blue border px-2 py-1"><i class="fas fa-user-lock me-1"></i> CURRENT</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>
+</div>
+
+<script src="{% static 'dashboard/scripts/admin_home.js' %}"></script>
+{% endblock %}
+

@@ -1,0 +1,25 @@
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+<div class="container text-center mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-5">
+                    <div class="text-danger mb-4">
+                        <i class="fa-solid fa-server fa-5x"></i>
+                    </div>
+                    <h1 class="display-1 fw-bold text-danger mb-3">500</h1>
+                    <h2 class="h3 mb-4">Internal Server Error</h2>
+                    <p class="text-muted mb-4">
+                        Oops! Something went wrong on our end. We are currently trying to fix the issue. Please try again later.
+                    </p>
+                    <a href="{% url 'dashboard:landing' %}" class="btn btn-primary px-4 py-2 rounded-pill">
+                        <i class="fa-solid fa-home me-2"></i>Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

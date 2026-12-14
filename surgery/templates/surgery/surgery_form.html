@@ -1,0 +1,418 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+
+<!-- Flatpickr -->
+<link rel="stylesheet" href="{% static 'css/flatpickr.min.css' %}">
+<script src="{% static 'js/flatpickr.min.js' %}"></script>
+
+<link rel="stylesheet" href="{% static 'surgery/styles/surgery_form.css' %}">
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- ══ HEADER ══ -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge bg-white text-icmr-blue border border-icmr-blue mb-2 shadow-sm">BISAG-SURGERY-2026</span>
+            <h3 class="fw-bold text-icmr-blue mb-0">Surgical Registry Form</h3>
+            <p class="text-muted small mb-0 fw-semibold">Patient Pre-Anesthetic, Intra-Operative, and Post-Operative details (Clinical Registry)</p>
+        </div>
+        <div class="text-end d-flex gap-2 align-items-center">
+            <span class="badge bg-info bg-opacity-10 text-info border border-info shadow-sm is-7437b6ad">
+                <i class="fa-solid fa-procedures me-1"></i> SURGICAL REGISTRY
+            </span>
+            <a href="
+                {% if request.user.role_code == 'receptionist' %}{% url 'dashboard:receptionist_dashboard' %}
+                {% elif request.user.role_code == 'resident' %}{% url 'surgery:list' patient.id %}
+                {% else %}{% url 'surgery:list' patient.id %}
+                {% endif %}" class="btn-premium-back text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ PATIENT STRIP ══ -->
+    <div class="patient-strip animate-down">
+        <div>
+            <div class="ps-name">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+            <div class="ps-meta">
+                <i class="fa-solid fa-id-card me-1"></i>{{ patient.hbcr_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-venus-mars me-1"></i>{{ patient.Gender.code|title }}, {{ patient.age }} yrs
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-calendar me-1"></i>Reg: {{ patient.date_reg|user_date:request.user|default:"--" }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="ps-tag"><i class="fa-solid fa-lungs me-1"></i>{{ patient.primary_site_description|default:"Cancer" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-layer-group me-1"></i>Stage {{ patient.composite_stage|default:"N/A" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-microscope me-1"></i>{{ patient.primary_histology_morphology_description|default:"--" }}</span>
+        </div>
+    </div>
+
+    <!-- ══ MAIN FORM ══ -->
+    <form id="surgeryForm" method="POST" novalidate
+      action="{% if surgery_instance %}{% url 'surgery:edit' patient.id surgery_instance.id %}{% else %}{% url 'surgery:create' patient.id %}{% endif %}">
+        {% csrf_token %}
+
+        <!-- ── SECTION 1: PRE-ANESTHETIC CHECKUP (PAC) ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-heart-pulse"></i> Pre-Anesthetic Checkup (PAC)
+            </div>
+            
+            <!-- Comorbidities -->
+            <div class="mb-4">
+                <label class="form-label-styled mb-3">1. Comorbidities</label>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="custom-check-container">HTN
+                            <input type="checkbox" name="comorbidity_htn" {% if surgery_data.comorbidities.htn %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">CAD
+                            <input type="checkbox" name="comorbidity_cad" {% if surgery_data.comorbidities.cad %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">DM2
+                            <input type="checkbox" name="comorbidity_dm2" {% if surgery_data.comorbidities.dm2 %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">Hypothyroidism
+                            <input type="checkbox" name="comorbidity_hypothyroidism" {% if surgery_data.comorbidities.hypothyroidism %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">COPD
+                            <input type="checkbox" name="comorbidity_copd" {% if surgery_data.comorbidities.copd %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">CKD
+                            <input type="checkbox" name="comorbidity_ckd" {% if surgery_data.comorbidities.ckd %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">Bronchial Asthma (Br Asthma)
+                            <input type="checkbox" name="comorbidity_br_asthma" {% if surgery_data.comorbidities.br_asthma %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-12 mt-2">
+                        <label class="form-label-styled text-muted small">Others (Specify)</label>
+                        <input type="text" name="comorbidity_others" class="form-control" placeholder="Specify other comorbidities" value="{{ surgery_data.comorbidity_others|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted opacity-25">
+
+            <!-- Clearance From -->
+            <div class="mb-4">
+                <label class="form-label-styled mb-3">2. Clearance From</label>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="custom-check-container">Cardiology
+                            <input type="checkbox" name="clearance_cardiology" {% if surgery_data.clearances.cardiology %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">Pulmonology
+                            <input type="checkbox" name="clearance_pulmonology" {% if surgery_data.clearances.pulmonology %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">Endocrine
+                            <input type="checkbox" name="clearance_endocrine" {% if surgery_data.clearances.endocrine %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="custom-check-container">Nephrology
+                            <input type="checkbox" name="clearance_nephrology" {% if surgery_data.clearances.nephrology %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-12 mt-2">
+                        <label class="form-label-styled text-muted small">Others (Specify)</label>
+                        <input type="text" name="clearance_others" class="form-control" placeholder="Specify other department clearances" value="{{ surgery_data.clearance_others|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted opacity-25">
+
+            <!-- ASA Grade & Medication Instructions -->
+            <div class="row g-4">
+                <!-- ASA Grade -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">3. ASA Grade <span class="text-danger">*</span></label>
+                    <div class="selection-grid">
+                        {% for code, label in surgery_instance.ASA_CHOICES|default:'' %}
+                        <!-- Handle empty choices lists safely -->
+                        {% endfor %}
+                        <!-- Manually render choices from standard ASA structure -->
+                        <label class="w-100">
+                            <input type="radio" name="asa_grade" value="1" class="selection-card-input" {% if surgery_data.asa_grade == '1' %}checked{% endif %} required>
+                            <div class="selection-card">ASA Grade 1</div>
+                        </label>
+                        <label class="w-100">
+                            <input type="radio" name="asa_grade" value="2" class="selection-card-input" {% if surgery_data.asa_grade == '2' %}checked{% endif %}>
+                            <div class="selection-card">ASA Grade 2</div>
+                        </label>
+                        <label class="w-100">
+                            <input type="radio" name="asa_grade" value="3" class="selection-card-input" {% if surgery_data.asa_grade == '3' %}checked{% endif %}>
+                            <div class="selection-card">ASA Grade 3</div>
+                        </label>
+                        <label class="w-100">
+                            <input type="radio" name="asa_grade" value="4" class="selection-card-input" {% if surgery_data.asa_grade == '4' %}checked{% endif %}>
+                            <div class="selection-card">ASA Grade 4</div>
+                        </label>
+                        <label class="w-100">
+                            <input type="radio" name="asa_grade" value="5" class="selection-card-input" {% if surgery_data.asa_grade == '5' %}checked{% endif %}>
+                            <div class="selection-card">ASA Grade 5</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Omit drugs morning -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">4. Omit Drugs in the Morning</label>
+                    <textarea name="omit_drugs_morning" class="form-control" rows="3" placeholder="Enter drugs to omit in the morning...">{{ surgery_data.omit_drugs_morning|default:'' }}</textarea>
+                </div>
+
+                <!-- Give drugs night -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">5. Give Drugs in the Night</label>
+                    <textarea name="give_drugs_night" class="form-control" rows="3" placeholder="Enter drugs to administer in the night...">{{ surgery_data.give_drugs_night|default:'' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 2: INTRA-OPERATIVE DETAILS ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-procedures"></i> Intra-Operative Details
+            </div>
+            
+            <div class="row g-4">
+                <!-- Date of Surgery -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">Date of Surgery <span class="text-danger">*</span></label>
+                    <div class="date-input-wrapper">
+                        <input type="text" name="surgery_date" class="form-control date-picker" placeholder="DD/MM/YYYY"
+                               value="{{ surgery_data.surgery_date|default:'' }}" required>
+                        <i class="fa-regular fa-calendar date-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Diagnosis (Δ) -->
+                <div class="col-md-8">
+                    <label class="form-label-styled">Diagnosis (Δ) <span class="text-danger">*</span></label>
+                    <input type="text" name="diagnosis" class="form-control" placeholder="Enter diagnosis" value="{{ surgery_data.diagnosis|default:'' }}" required>
+                </div>
+
+                <!-- Surgery Name -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">Surgery <span class="text-danger">*</span></label>
+                    <input type="text" name="surgery_name" class="form-control" placeholder="Name of surgery" value="{{ surgery_data.surgery_name|default:'' }}" required>
+                </div>
+
+                <!-- Anesthesia Type -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">Anesthesia <span class="text-danger">*</span></label>
+                    <input type="text" name="anesthesia_type" class="form-control" placeholder="Type of anesthesia (e.g. General, Spinal, Local)" value="{{ surgery_data.anesthesia_type|default:'' }}" required>
+                </div>
+
+                <!-- Personnel Group -->
+                <div class="col-12 mt-4">
+                    <h6 class="fw-bold text-icmr-blue mb-3 border-bottom pb-2"><i class="fa-solid fa-user-doctor me-2"></i>Surgical Team & Personnel</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Surgeon <span class="text-danger">*</span></label>
+                            <input type="text" name="surgeon_name" class="form-control" placeholder="Surgeon's name" value="{{ surgery_data.surgeon_name|default:'' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Anesthetist <span class="text-danger">*</span></label>
+                            <input type="text" name="anesthetist_name" class="form-control" placeholder="Anesthetist's name" value="{{ surgery_data.anesthetist_name|default:'' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Matron</label>
+                            <input type="text" name="matron_name" class="form-control" placeholder="Matron's name" value="{{ surgery_data.matron_name|default:'' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Assist Surgeon 1</label>
+                            <input type="text" name="assist_surgeon_1" class="form-control" placeholder="Assist surgeon 1 name" value="{{ surgery_data.assist_surgeon_1|default:'' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Assist Surgeon 2</label>
+                            <input type="text" name="assist_surgeon_2" class="form-control" placeholder="Assist surgeon 2 name" value="{{ surgery_data.assist_surgeon_2|default:'' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Assist Surgeon 3</label>
+                            <input type="text" name="assist_surgeon_3" class="form-control" placeholder="Assist surgeon 3 name" value="{{ surgery_data.assist_surgeon_3|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intra-op Findings & Surgical Log -->
+                <div class="col-12 mt-4">
+                    <h6 class="fw-bold text-icmr-blue mb-3 border-bottom pb-2"><i class="fa-solid fa-clipboard-question me-2"></i>Surgical Log & Findings</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Antibiotics</label>
+                            <textarea name="antibiotics" class="form-control" rows="3" placeholder="Antibiotics administered during surgery...">{{ surgery_data.antibiotics|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Intraoperative Findings</label>
+                            <textarea name="intraop_findings" class="form-control" rows="3" placeholder="Describe intraoperative findings...">{{ surgery_data.intraop_findings|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Incisions</label>
+                            <textarea name="incisions" class="form-control" rows="3" placeholder="Details of incisions made...">{{ surgery_data.incisions|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Steps of Surgery</label>
+                            <textarea name="steps_of_surgery" class="form-control" rows="3" placeholder="Details of surgical steps...">{{ surgery_data.steps_of_surgery|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surgical Metrics -->
+                <div class="col-12 mt-4">
+                    <h6 class="fw-bold text-icmr-blue mb-3 border-bottom pb-2"><i class="fa-solid fa-chart-bar me-2"></i>Metrics & Adverse Events</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label-styled">Blood Loss</label>
+                            <input type="text" name="blood_loss" class="form-control" placeholder="e.g. 200 ml" value="{{ surgery_data.blood_loss|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-styled">Urine Output</label>
+                            <input type="text" name="urine_output" class="form-control" placeholder="e.g. 500 ml" value="{{ surgery_data.urine_output|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-styled">Duration of Surgery</label>
+                            <input type="text" name="duration_of_surgery" class="form-control" placeholder="e.g. 2 hours" value="{{ surgery_data.duration_of_surgery|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-styled">Post Op Ward</label>
+                            <input type="text" name="post_op_ward" class="form-control" placeholder="e.g. Recovery Room, ICU" value="{{ surgery_data.post_op_ward|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Blood & Blood Product Transfused</label>
+                            <textarea name="blood_transfused" class="form-control" rows="3" placeholder="Detail any transfusions given...">{{ surgery_data.blood_transfused|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Change from Intended Plan of Surgery with Reasons</label>
+                            <textarea name="change_plan_reasons" class="form-control" rows="3" placeholder="Describe any deviations from the original plan...">{{ surgery_data.change_plan_reasons|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Implant / Prosthesis</label>
+                            <textarea name="implant_prosthesis" class="form-control" rows="3" placeholder="Specify any implants or prostheses used...">{{ surgery_data.implant_prosthesis|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">Intra-Operative Adverse Event</label>
+                            <textarea name="intraop_adverse_event" class="form-control" rows="3" placeholder="Log any adverse events during surgery...">{{ surgery_data.intraop_adverse_event|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-op instructions -->
+                <div class="col-12 mt-4">
+                    <label class="form-label-styled"><i class="fa-solid fa-list-check me-2"></i>Post-Operative Instructions <span class="text-danger">*</span></label>
+                    <textarea name="post_op_instructions" class="form-control" rows="4" placeholder="Enter post-operative care and medication instructions..." required>{{ surgery_data.post_op_instructions|default:'' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 3: POST-OPERATIVE / PATHOLOGY & IMAGING ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-microscope"></i> Pathology, Imaging & Post-Op Complications
+            </div>
+            
+            <div class="row g-4">
+                <!-- Frozen Section -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">Frozen Section</label>
+                    <textarea name="frozen_section" class="form-control" rows="3" placeholder="Enter frozen section analysis details...">{{ surgery_data.frozen_section|default:'' }}</textarea>
+                </div>
+
+                <!-- Specimen Sent -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">Specimen Sent</label>
+                    <textarea name="specimen_sent" class="form-control" rows="3" placeholder="Details of specimens sent for testing...">{{ surgery_data.specimen_sent|default:'' }}</textarea>
+                </div>
+
+                <!-- Intra-op Imaging -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">Intraoperative Imaging (Specimen Imaging)</label>
+                    <textarea name="intraop_imaging" class="form-control" rows="3" placeholder="Details of specimen imaging or intraop scans...">{{ surgery_data.intraop_imaging|default:'' }}</textarea>
+                </div>
+
+                <!-- Final Histopathology -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">Final Histopathology</label>
+                    <textarea name="final_histopathology" class="form-control" rows="3" placeholder="Enter final histopathology report details...">{{ surgery_data.final_histopathology|default:'' }}</textarea>
+                </div>
+
+                <!-- Post-op Complications -->
+                <div class="col-12 mt-4">
+                    <h6 class="fw-bold text-icmr-blue mb-3 border-bottom pb-2"><i class="fa-solid fa-triangle-exclamation me-2"></i>Post-Operative Complications</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="custom-check-container">SSI (Surgical Site Infection)
+                                <input type="checkbox" name="post_op_complication_ssi" {% if surgery_data.post_op_complications.ssi %}checked{% endif %}>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="custom-check-container">Drain Removal
+                                <input type="checkbox" name="post_op_complication_drain_removal" {% if surgery_data.post_op_complications.drain_removal %}checked{% endif %}>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="custom-check-container">Re-exploration
+                                <input type="checkbox" name="post_op_complication_re_exploration" {% if surgery_data.post_op_complications.re_exploration %}checked{% endif %}>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <label class="form-label-styled text-muted small">Other Post-Operative Complications / Remarks</label>
+                            <textarea name="post_op_complications_other" class="form-control" rows="3" placeholder="Specify other complications or write remarks...">{{ surgery_data.post_op_complications_other|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </form>
+
+    <div class="sticky-medical-footer d-flex justify-content-end">
+        <button type="submit" form="surgeryForm" class="btn btn-primary text-white rounded-pill px-5 shadow-lg fw-bold is-9cbe11cb">
+            {% if surgery_instance %}Update Surgical Record{% else %}Save Surgical Record{% endif %}
+            <i class="fa-solid fa-floppy-disk ms-2"></i>
+        </button>
+    </div>
+
+</div>
+
+<!-- Flatpickr setup & dynamic validation script -->
+<script src="{% static 'surgery/scripts/surgery_form.js' %}"></script>
+{% endblock %}

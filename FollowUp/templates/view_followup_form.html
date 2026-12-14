@@ -1,0 +1,418 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'FollowUp/styles/view_followup_form.css' %}">
+
+<link rel="stylesheet" href="{% static 'FollowUp/css/view_followup_form_extracted.css' %}">
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- HEADER -->
+    <div class="form-header-bar">
+        <div>
+            <span class="badge bg-primary text-uppercase x-small fw-bold mb-1 followup-record-badge">FollowUp Form</span>
+            <h1 class="form-header-title">Follow-up Visit & Outcome Details</h1>
+            <div class="small text-muted mt-1"><i class="fa-solid fa-address-card me-1"></i> FollowUp Record for Patient</div>
+        </div>
+        <div class="d-flex gap-2">
+            {% if can_edit %}
+            <a href="{% url 'FollowUp:edit_followup' patient.id followup.id %}" class="btn btn-warning rounded-pill fw-bold btn-sm px-3">
+                <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+            </a>
+            {% endif %}
+            <button id="print-followup-record" class="btn btn-outline-secondary rounded-pill fw-bold btn-sm px-3">
+                <i class="fa-solid fa-print me-1"></i> Print
+            </button>
+            <a href="
+                {% if request.user.role_code == 'receptionist' %}{% url 'dashboard:receptionist_dashboard' %}
+                {% elif request.user.role_code == 'resident' %}{% url 'FollowUp:followup_form' patient.id %}
+                {% else %}{% url 'FollowUp:followup_form' patient.id %}
+                {% endif %}" class="btn-premium-back text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ PATIENT STRIP ══ -->
+    <div class="patient-strip animate-down mb-4">
+        <div>
+            <div class="ps-name">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+            <div class="ps-meta">
+                <i class="fa-solid fa-id-card me-1"></i>HBCR: {{ patient.hbcr_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-address-card me-1"></i>MDTC: {{ patient.mdtc_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-venus-mars me-1"></i>{{ patient.Gender.code|title }}, {{ patient.age }} yrs
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-calendar me-1"></i>Reg: {{ patient.date_reg|user_date:request.user|default:"--" }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="ps-tag"><i class="fa-solid fa-lungs me-1"></i>{{ patient.primary_site_description|default:"Cancer" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-layer-group me-1"></i>Stage {{ patient.composite_stage|default:"N/A" }}</span>
+        </div>
+    </div>
+
+    <!-- ================= 1. VISIT & CLINICAL ================= -->
+    <div class="medical-form-section">
+        <div class="medical-form-section-title"><i class="fa-solid fa-stethoscope"></i> I. Visit & Clinical Information</div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="detail-label">Visit Type</div>
+                <div class="detail-value">{{ followup.visit_type|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Visit Date</div>
+                <div class="detail-value">{{ followup.date_of_followup|user_date:request.user|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Cycle No. / Treatment Day</div>
+                <div class="detail-value">{{ followup.cycle_treatment_day|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">ECOG PS at Visit</div>
+                <div class="detail-value">{{ followup.ECOG_visit|default:"--" }}</div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="detail-label">Weight (kg)</div>
+                <div class="detail-value">{{ followup.weight|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Clinician</div>
+                <div class="detail-value">{{ followup.clinician|default:"--" }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Symptoms</div>
+                <div class="detail-value">{{ followup.symptoms|default:"--" }}</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-label">Functional Status</div>
+                <div class="detail-value">{{ followup.functional_status|default:"--" }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Exam Findings</div>
+                <div class="detail-value">{{ followup.exam_findings|default:"--" }}</div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <div class="detail-label text-icmr-blue border-bottom mb-2 pb-1">Lab Parameters</div>
+            <div class="row text-center mt-3 g-2">
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">Hb</div><div>{{ followup.hb|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">TLC</div><div>{{ followup.tlc|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">NLR</div><div>{{ followup.nlr|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">Platelet</div><div>{{ followup.platelet|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">Albumin</div><div>{{ followup.albumin|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">LDH</div><div>{{ followup.ldh_lab|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">Creatinine</div><div>{{ followup.creatinine|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">ALT</div><div>{{ followup.alt|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">AST</div><div>{{ followup.ast|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">Bilirubin</div><div>{{ followup.bilirubin|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">CRP</div><div>{{ followup.crp|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">TSH</div><div>{{ followup.tsh|default:"--" }}</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 2. TREATMENT & RESPONSE ================= -->
+    <div class="medical-form-section">
+        <div class="medical-form-section-title"><i class="fa-solid fa-pills"></i> II. Treatment & Response</div>
+
+        {% with treat=followup %}
+        {% if treat %}
+        <div class="row">
+            <div class="col-12"><h6 class="fw-bold text-icmr-blue">Immunotherapy (ICI)</h6></div>
+            <div class="col-md-3">
+                <div class="detail-label">ICI Given?</div>
+                <div class="detail-value">{{ treat.ici_given|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Reason if Held</div>
+                <div class="detail-value">{{ treat.reason_if_held|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Cumulative Cycles</div>
+                <div class="detail-value">{{ treat.cumulative_cycles|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Dose Modification</div>
+                <div class="detail-value">{{ treat.dose_modification|default:"--" }}</div>
+            </div>
+            {% if treat.dose_modification == 'yes' %}
+            <div class="col-12">
+                <div class="detail-label">Modification Details</div>
+                <div class="detail-value">{{ treat.dose_modification_details|default:"--" }}</div>
+            </div>
+            {% endif %}
+
+            <div class="col-12 mt-3"><h6 class="fw-bold text-icmr-blue">Non-ICI Treatment</h6></div>
+            <div class="col-md-3">
+                <div class="detail-label">Treatment Given</div>
+                <div class="detail-value">{{ treat.treatment_given|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Other Treatment</div>
+                <div class="detail-value">{{ treat.other_treatment_name|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Treatment Date</div>
+                <div class="detail-value">{{ treat.chemo_date|user_date:request.user|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Dose Modifications</div>
+                <div class="detail-value">{{ treat.non_ici_doses_modifications|default:"--" }}</div>
+            </div>
+            <div class="col-12">
+                <div class="detail-label">Non-ICI Notes</div>
+                <div class="detail-value">{{ treat.non_ici_treatment_notes|default:"--" }}</div>
+            </div>
+
+            <div class="col-12 mt-3"><h6 class="fw-bold text-icmr-blue">Response Assessment</h6></div>
+            <div class="col-md-3">
+                <div class="detail-label">Criteria Used</div>
+                <div class="detail-value">{{ treat.response_criteria_used|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Response Assessment</div>
+                <div class="detail-value">{{ treat.response_assessment|default:"--" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="detail-label">Best Overall Response</div>
+                <div class="detail-value">{{ treat.best_overall_response|default:"--" }}</div>
+            </div>
+            <div class="col-12">
+                <div class="detail-label">Response Notes</div>
+                <div class="detail-value">{{ treat.response_notes|default:"--" }}</div>
+            </div>
+
+            <div class="col-12 mt-3"><h6 class="fw-bold text-icmr-blue">Event at This Visit</h6></div>
+            <div class="col-md-4">
+                <div class="detail-label">Disease Event Type</div>
+                <div class="detail-value">{{ treat.disease_event_type|default:"--" }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Date of Event</div>
+                <div class="detail-value">{{ treat.date_of_event|user_date:request.user|default:"--" }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Date of Death</div>
+                <div class="detail-value">{{ treat.date_of_death|user_date:request.user|default:"--" }}</div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-muted fst-italic">No treatment & response details saved.</div>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ================= 3. TOXICITY & TOLERANCE ================= -->
+    <div class="medical-form-section">
+        <div class="medical-form-section-title"><i class="fa-solid fa-biohazard"></i> III. Toxicity & Tolerance</div>
+
+        {% with tox=followup %}
+        {% if tox %}
+        <div class="row">
+            <div class="col-12"><h6 class="fw-bold text-icmr-blue">Chemotherapy / Non-ICI Toxicity</h6></div>
+            <div class="col-md-4">
+                <div class="detail-label">Chemo Toxicities Present</div>
+                <div class="detail-value">
+                    {% for label in chemo_tox_labels %}
+                        <span class="badge bg-secondary">{{ label }}</span>
+                    {% empty %}
+                        --
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Highest Grade</div>
+                <div class="detail-value">{{ tox.chemo_grade|default:"--" }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Tolerance</div>
+                <div class="detail-value">{{ tox.chemo_tolerance|default:"--" }}</div>
+            </div>
+            <div class="col-12">
+                <div class="detail-label">Toxicity Details</div>
+                <div class="detail-value">{{ tox.chemo_toxicity_details|default:"--" }}</div>
+            </div>
+
+            <div class="col-12 mt-3"><h6 class="fw-bold text-icmr-blue">ICI-Related Toxicities (irAEs)</h6></div>
+            <div class="col-md-4">
+                <div class="detail-label">irAEs Present</div>
+                <div class="detail-value">
+                    {% for label in irae_tox_labels %}
+                        <span class="badge bg-danger">{{ label }}</span>
+                    {% empty %}
+                        --
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Highest Grade</div>
+                <div class="detail-value">{{ tox.irae_grade|default:"--" }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">ICI Held for irAE?</div>
+                <div class="detail-value">{{ tox.ici_held_for_irae|default:"--" }}</div>
+            </div>
+            <div class="col-12">
+                <div class="detail-label">irAE Details</div>
+                <div class="detail-value">{{ tox.irae_details|default:"--" }}</div>
+            </div>
+
+            <div class="col-12 mt-3"><h6 class="fw-bold text-icmr-blue">Supportive Care & Hospitalisations</h6></div>
+            <div class="col-md-4">
+                <div class="detail-label">Hospitalisation This Period</div>
+                <div class="detail-value">{{ tox.hospitalisation|default:"--" }}</div>
+            </div>
+            <div class="col-md-8">
+                <div class="detail-label">Hospitalisation Details</div>
+                <div class="detail-value">{{ tox.hospitalisation_details|default:"--" }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Supportive Care</div>
+                <div class="detail-value">{{ tox.supportive_care|default:"--" }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Concomitant Medications Changed</div>
+                <div class="detail-value">{{ tox.concomitant_medications_changed|default:"--" }}</div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-muted fst-italic">No toxicity details saved.</div>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ================= 4. SCANS & PLAN ================= -->
+    <div class="medical-form-section">
+        <div class="medical-form-section-title"><i class="fa-solid fa-clipboard-list"></i> IV. Scans & Plan</div>
+
+        {% with plan=followup %}
+        {% if plan %}
+        <div class="row">
+            <div class="col-12"><h6 class="fw-bold text-icmr-blue">Follow-Up Scan Results</h6></div>
+            <div class="col-md-4">
+                <div class="detail-label">Scan Type(s) Done</div>
+                <div class="detail-value">
+                    {% for label in fu_scan_labels %}
+                        <span class="badge bg-info text-dark">{{ label }}</span>
+                    {% empty %}
+                        --
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Date of Scans</div>
+                <div class="detail-value">{{ plan.date_of_scans|user_date:request.user|default:"--" }}</div>
+            </div>
+            <div class="col-12">
+                <div class="detail-label">Scan Findings</div>
+                <div class="detail-value">{{ plan.scan_findings|default:"--" }}</div>
+            </div>
+
+            <div class="col-12 mt-3"><h6 class="fw-bold text-icmr-blue">Tumour Markers</h6></div>
+            <div class="row text-center mt-2 g-2">
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">CEA</div><div>{{ plan.cea|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">CA 19-9</div><div>{{ plan.ca_19_9|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">CA 125</div><div>{{ plan.ca_125|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">AFP</div><div>{{ plan.afp|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">PSA</div><div>{{ plan.psa|default:"--" }}</div></div>
+                <div class="col-md-2 col-4"><div class="small fw-bold text-muted">LDH</div><div>{{ plan.marker_ldh|default:"--" }}</div></div>
+                <div class="col-12 text-start mt-2">
+                    <div class="detail-label">Other Marker</div>
+                    <div class="detail-value">{{ plan.other_marker|default:"--" }}</div>
+                </div>
+            </div>
+
+            <div class="col-12 mt-3"><h6 class="fw-bold text-icmr-blue">Plan & Next Steps</h6></div>
+            <div class="col-md-6">
+                <div class="detail-label">Plan for Next Cycle / Visit</div>
+                <div class="detail-value">{{ plan.plan_for_next_cycle|default:"--" }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">New Regimen (if applicable)</div>
+                <div class="detail-value">{{ plan.new_regimen|default:"--" }}</div>
+            </div>
+            <div class="col-12">
+                <div class="detail-label">Detailed Treatment Plan</div>
+                <div class="detail-value">{{ plan.detailed_treatment_plan|default:"--" }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Next Visit Date</div>
+                <div class="detail-value">{{ plan.next_visit_date|user_date:request.user|default:"--" }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="detail-label">Last Follow-up Date (if stopped)</div>
+                <div class="detail-value">{{ plan.last_followup_date|user_date:request.user|default:"--" }}</div>
+            </div>
+
+            <div class="col-12 mt-3">
+                <div class="detail-label">Overall Clinical Summary</div>
+                <div class="detail-value">{{ plan.clinical_summary|default:"--" }}</div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+                <div class="detail-label">Name of Person Completing Form</div>
+                <div class="detail-value">{{ plan.name_of_person_completing_the_form|default:"--" }}</div>
+            </div>
+            <div class="col-md-6 mt-3">
+                <div class="detail-label">Date of Completion</div>
+                <div class="detail-value">{{ plan.date_of_completion_of_this_form|user_date:request.user|default:"--" }}</div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-muted fst-italic">No scans or plan details saved.</div>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ================= DOCUMENTS ================= -->
+    <div class="medical-form-section">
+        <div class="medical-form-section-title"><i class="fa-solid fa-file-pdf"></i> Attached Documents</div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-secondary">Scan Reports</h6>
+                {% if scan_documents %}
+                    <ul class="list-group">
+                    {% for doc in scan_documents %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-regular fa-file-pdf text-danger me-2"></i>{{ doc.original_name }}</span>
+                            <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-muted small">No scan reports attached.</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-secondary">Other Visit Documents</h6>
+                {% if other_documents %}
+                    <ul class="list-group">
+                    {% for doc in other_documents %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-regular fa-file text-primary me-2"></i>{{ doc.original_name }}</span>
+                            <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-muted small">No other documents attached.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="{% static 'FollowUp/scripts/view_followup_form.js' %}"></script>
+
+{% endblock %}

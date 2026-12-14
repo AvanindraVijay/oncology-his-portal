@@ -1,0 +1,66 @@
+:root {
+    --icmr-blue:  #003366;
+    --icmr-teal: #17a2b8;
+}
+
+.edit-personnel-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 20px;
+    min-height: 80vh;
+}
+
+.edit-card {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    max-width: 600px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.form-label { 
+    font-weight: 700; 
+    font-size: 0.75rem; 
+    text-transform: uppercase; 
+    color: #64748b; 
+    margin-bottom: 8px; 
+}
+
+.form-control { 
+    border-radius: 8px; 
+    padding: 12px; 
+    border: 1px solid #cbd5e1; 
+    font-size: 0.9rem; 
+    transition: 0.2s;
+}
+
+.form-control:focus { 
+    border-color: var(--icmr-teal); 
+    box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.1); 
+    outline: none;
+}
+
+.btn-save { 
+    background: var(--icmr-blue); 
+    color: white; 
+    border: none; 
+    padding: 12px 30px; 
+    border-radius: 8px; 
+    font-weight: 600; 
+    transition: 0.2s;
+}
+
+.btn-save:hover { 
+    background: #1e293b; 
+    transform: translateY(-1px); 
+}
+    
+.btn-cancel { 
+    color: #64748b; 
+    text-decoration: none; 
+    font-weight: 500; 
+    font-size: 0.9rem; 
+}

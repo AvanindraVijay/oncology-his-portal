@@ -1,0 +1,78 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">
+            <img src="{% static 'images/Logo.png' %}" alt="OncoCare Logo">
+        </div>
+        <div class="brand-text-wrapper">
+            <span class="brand-text">OncoCare HIS</span>
+            <span class="brand-tagline">Unified Cancer Registry</span>
+            <span class="brand-role">{{ request.user.role.name }}</span>  {# Display user role #}
+        </div>
+    </div>
+
+    <div class="nav-menu">
+        {% if not request.user.is_superuser and request.user.role.code != 'admin' and request.user.role.code != 'receptionist' %}
+        <!-- Global Search Input in Sidebar -->
+        <div class="px-3 mb-3 no-print smart-search-container">
+            <div class="position-relative">
+                <i class="fa-solid fa-magnifying-glass position-absolute is-af1937fa"></i>
+                <input type="text" id="globalPatientSearchInput" class="form-control form-control-sm is-e80a9af0" placeholder="Search patient...">
+            </div>
+        </div>
+        {% endif %}
+        {% for group in rbac_sidebar_groups %}
+            <div class="nav-label {% if not forloop.first %}mt-4{% endif %}">
+                <span class="label-text">{{ group.module }}</span>
+            </div>
+            {% for screen in group.screens %}
+                <a href="{{ screen.href }}" class="nav-link-mnc {% if screen.is_active %}active{% endif %}" title="{{ screen.name }}">
+                    <div class="nav-icon"><i class="{{ screen.icon|default:'fas fa-circle' }}"></i></div>
+                    <span class="link-text">{{ screen.name }}</span>
+                </a>
+            {% endfor %}
+            {% for sub_module in group.sub_modules %}
+                {% for screen in sub_module.screens %}
+                    <a href="{{ screen.href }}" class="nav-link-mnc {% if screen.is_active %}active{% endif %}" title="{{ screen.name }}">
+                        <div class="nav-icon"><i class="{{ screen.icon|default:'fas fa-circle' }}"></i></div>
+                        <span class="link-text">{{ screen.name }}</span>
+                    </a>
+                {% endfor %}
+            {% endfor %}
+        {% endfor %}
+        <!-- ============================== -->
+        <!-- RECENTLY VISITED PATIENTS     -->
+        <!-- ============================== -->
+        {% if recent_patients %}
+            <div class="nav-label mt-4 recent-label">
+                <span class="label-text">Recent Patients</span>
+            </div>
+            <div class="recent-patients-list px-2 py-1">
+                {% for rp in recent_patients %}
+                    <a href="{% if request.user.role_code == 'receptionist' %}{% url 'core_from:patient_detail' rp.id %}?from=receptionist{% else %}{% url 'dashboard:patient_dashboard' rp.id %}{% endif %}" 
+                       class="recent-patient-link d-flex align-items-center mb-2 px-2 py-2 rounded-3 text-white-50 text-decoration-none is-cca7bd9e"
+                       title="{{ rp.name }}">
+                        <div class="recent-patient-avatar me-2">
+                            {{ rp.name|default:"P"|slice:":1"|upper }}
+                        </div>
+                        <div class="overflow-hidden flex-grow-1 text-truncate">
+                            <div class="text-white fw-semibold text-truncate small-name">{{ rp.name }}</div>
+                            <div class="is-fa531e96">{{ rp.hbcr_no|default:"Pending ID" }}</div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="sidebar-footer">
+        <a href="{% url 'accounts:logout' %}" class="nav-link-mnc sidebar-logout-link" title="Logout System">
+            <div class="nav-icon"><i class="fas fa-power-off"></i></div>
+            <span class="link-text">Logout System</span>
+        </a>
+    </div>
+</aside>
+
+<link rel="stylesheet" href="{% static 'css/rbac_sidebar_extracted.css' %}">

@@ -1,0 +1,417 @@
+:root {
+    --glass-surface: rgba(255, 255, 255, 0.95);
+    --glass-border: 1px solid rgba(226, 232, 240, 0.8);
+    --icmr-blue: #003366;
+    --icmr-teal: #17a2b8;
+    --bg-body: #f1f5f9;
+    --text-muted: #64748b;
+    --shadow-soft: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-body);
+    padding-bottom: 50px;
+}
+
+/* 1. PATIENT HEADER (Sticky Identity) */
+.patient-header {
+    background: linear-gradient(135deg, #0b1e38 0%, #0f3460 60%, #115e73 100%);
+    border-radius: 20px;
+    padding: 2.25rem 2.25rem 3.25rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: -44px;
+    box-shadow: 0 14px 36px rgba(11, 30, 56, 0.22);
+}
+
+.patient-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(23, 162, 184, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+/* Header Utility */
+.x-small {
+    font-size: 0.75rem;
+}
+
+/* 2. VITALS STRIP (Floating) */
+.vitals-container {
+    margin-top: 25px;
+    position: relative;
+    z-index: 10;
+    padding: 0 1rem;
+}
+
+.vital-card {
+    background: var(--glass-surface);
+    border: var(--glass-border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    height: 100%;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.vital-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--icmr-teal);
+    box-shadow: 0 12px 26px rgba(23, 162, 184, 0.14);
+}
+
+.vital-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--icmr-blue);
+    line-height: 1;
+}
+
+.vital-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.vital-chart {
+    width: 80px;
+    height: 40px;
+}
+
+/* 3. BENTO GRID LAYOUT */
+.bento-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    padding: 20px 1.5rem 20px 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* Common Card Style */
+.dashboard-card {
+    background: white;
+    border-radius: 16px;
+    border: var(--glass-border);
+    box-shadow: var(--shadow-soft);
+    padding: 20px;
+    overflow: hidden;
+}
+
+.card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--icmr-blue);
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* PROFILE COLUMN */
+.profile-img-large {
+    width: 100px;
+    height: 100px;
+    background: #e2e8f0;
+    border-radius: 50%;
+    margin: 0 auto 15px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--text-muted);
+    border: 4px solid white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.85rem;
+}
+
+.info-label {
+    color: var(--text-muted);
+}
+
+.info-data {
+    font-weight: 600;
+    color: #334155;
+    text-align: right;
+}
+
+/* TIMELINE (Clinical Journey) */
+.timeline-wrapper {
+    position: relative;
+    padding-left: 20px;
+    margin-top: 10px;
+}
+
+.timeline-wrapper::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e2e8f0;
+}
+
+.timeline-node {
+    position: relative;
+    padding-bottom: 30px;
+    padding-left: 20px;
+}
+
+.timeline-node::after {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--icmr-teal);
+    z-index: 2;
+}
+
+.timeline-node.active::after {
+    background: var(--icmr-teal);
+    box-shadow: 0 0 0 4px rgba(23, 162, 184, 0.2);
+}
+
+.timeline-node.active .node-desc {
+    background: white;
+    border-left: 4px solid var(--icmr-teal);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    color: #1e293b;
+}
+
+.node-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.node-title {
+    font-weight: 700;
+    color: var(--icmr-blue);
+    font-size: 0.95rem;
+}
+
+.node-desc {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 4px;
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 8px;
+    border-left: 3px solid var(--icmr-teal);
+}
+
+/* MOLECULAR / DIAGNOSIS TAGS */
+.molecular-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.mol-box {
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.mol-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.mol-val {
+    font-weight: 700;
+    color: var(--icmr-blue);
+    font-size: 0.9rem;
+}
+
+.mol-positive {
+    color: #198754;
+    background: rgba(25, 135, 84, 0.1);
+}
+
+.mol-negative {
+    color: #dc3545;
+    background: rgba(220, 53, 69, 0.1);
+}
+
+/* LABS LIST */
+.lab-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.2s;
+}
+
+.lab-row:hover {
+    background: #f8fafc;
+    cursor: pointer;
+}
+
+.lab-icon {
+    width: 32px;
+    height: 32px;
+    background: #e0f2f1;
+    color: var(--icmr-teal);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .bento-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .6; transform: scale(1.05); }
+}
+.animate-pulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Timeline Filtering Styling */
+.timeline-scroll-container {
+    padding: 20px 10px 20px 10px;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.timeline {
+    position: relative;
+    border-left: none;
+    border-top: 2px solid #e2e8f0;
+    padding-left: 0;
+    padding-top: 20px;
+    margin-left: 10px;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: row;
+    min-width: min-content;
+}
+.timeline-node {
+    position: relative;
+    padding-bottom: 15px;
+    padding-left: 20px;
+    padding-right: 20px;
+    width: 340px;
+    flex-shrink: 0;
+}
+.timeline-node::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: -27px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--text-muted);
+    z-index: 2;
+    transition: all 0.2s ease;
+}
+.timeline-node.active::after {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 4px rgba(23, 162, 184, 0.2);
+}
+.timeline-node.type-chemo::after {
+    border-color: #198754;
+    background: #198754;
+}
+.timeline-node.type-rt::after {
+    border-color: #dc3545;
+    background: #dc3545;
+}
+.timeline-node.type-surgery::after {
+    border-color: #17a2b8;
+    background: #17a2b8;
+}
+.timeline-node.type-followup::after {
+    border-color: #003366;
+    background: #003366;
+}
+.timeline-node.type-registration::after {
+    border-color: #64748b;
+    background: #64748b;
+}
+.timeline-node.type-chemo .node-desc {
+    border-left-color: #198754;
+}
+.timeline-node.type-rt .node-desc {
+    border-left-color: #dc3545;
+}
+.timeline-node.type-surgery .node-desc {
+    border-left-color: #17a2b8;
+}
+.timeline-node.type-followup .node-desc {
+    border-left-color: #003366;
+}
+.timeline-node.type-registration .node-desc {
+    border-left-color: #64748b;
+}
+
+/* Group Header Node styling */
+.timeline-group-header {
+    position: relative;
+    padding-bottom: 15px;
+}
+.timeline-group-header::after {
+    content: '';
+    position: absolute;
+    left: -31px;
+    top: 15px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #64748b;
+    z-index: 2;
+}
+.group-chevron {
+    transition: transform 0.2s ease;
+}
+.timeline-group-header.group-expanded .group-chevron {
+    transform: rotate(90deg);
+}
+
+/* Transition for filter reveal */
+.timeline-node {
+    animation: fadeInNode 0.3s ease forwards;
+}
+@keyframes fadeInNode {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

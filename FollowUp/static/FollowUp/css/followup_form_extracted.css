@@ -1,0 +1,40 @@
+/* Patient Strip Styles */
+    .patient-strip {
+        background: linear-gradient(135deg, var(--icmr-blue) 0%, #005599 100%);
+        border-radius: 12px;
+        padding: 14px 20px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        box-shadow: 0 4px 12px rgba(0, 51, 102, 0.18);
+    }
+
+    .ps-name {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 0.3px;
+    }
+
+    .ps-meta {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.75);
+        margin-top: 3px;
+    }
+
+    .ps-tag {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        backdrop-filter: blur(4px);
+        display: inline-flex;
+        align-items: center;
+    }
+

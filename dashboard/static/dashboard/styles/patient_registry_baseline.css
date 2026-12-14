@@ -1,0 +1,45 @@
+#patient-registry-card {
+    background: white;
+    border-radius: 16px;
+    border: var(--glass-border);
+    box-shadow: var(--shadow-soft);
+    padding: 24px;
+    overflow: hidden;
+}
+
+#patient-registry-card .preview-card-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 15px;
+    height: 100%;
+}
+
+#patient-registry-card .preview-field-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    letter-spacing: 0.5px;
+}
+
+#patient-registry-card .preview-field-value {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--icmr-blue);
+    word-break: break-word;
+}
+
+#patient-registry-card .habits-table th {
+    background: #f1f5f9;
+    color: var(--icmr-blue);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+#patient-registry-card .habits-table td {
+    vertical-align: middle;
+    font-size: 0.85rem;
+}

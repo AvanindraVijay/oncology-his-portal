@@ -1,0 +1,125 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'radiation_therapy/styles/radiation_therapy_list.css' %}">
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- ══ HEADER ══ -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge bg-white text-icmr-blue border border-icmr-blue mb-2 shadow-sm">BISAG-RT-2026</span>
+            <h3 class="fw-bold text-icmr-blue mb-0">Radiation Therapy Records</h3>
+            <p class="text-muted small mb-0 fw-semibold">Patient's historical radiation therapy registry records</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'radiation_therapy:create' patient.id %}" class="btn btn-primary text-white rounded-pill px-4 fw-bold shadow-sm is-d5f19892">
+                <i class="fa-solid fa-plus me-1"></i> Add RT Record
+            </a>
+            <a href="
+                {% if request.user.role_code == 'receptionist' %}{% url 'dashboard:receptionist_dashboard' %}
+                {% elif request.user.role_code == 'resident' %}{% url 'dashboard:patient_dashboard' patient.id  %}
+                {% else %}{% url 'dashboard:patient_dashboard' patient.id %}
+                {% endif %}" class="btn-premium-back text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ PATIENT STRIP ══ -->
+    <div class="patient-strip">
+        <div>
+            <div class="ps-name">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+            <div class="ps-meta">
+                <i class="fa-solid fa-id-card me-1"></i>{{ patient.hbcr_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-venus-mars me-1"></i>{{ patient.Gender.code|title }}, {{ patient.age }} yrs
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-calendar me-1"></i>Reg: {{ patient.date_reg|user_date:request.user|default:"--" }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="ps-tag"><i class="fa-solid fa-lungs me-1"></i>{{ patient.primary_site_description|default:"Cancer" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-layer-group me-1"></i>Stage {{ patient.composite_stage|default:"N/A" }}</span>
+        </div>
+    </div>
+
+
+
+    <!-- ══ RADIATION THERAPY RECORDS TABLE ══ -->
+    <div class="card card-banger">
+        {% if rt_records %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-bordered table-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th>RT Number</th>
+                            <th>Protocol</th>
+                            <th>Technique / Energy</th>
+                            <th>Treatment Dates</th>
+                            <th>Fractions & Dose</th>
+                            <th>Follow Up Date</th>
+                            <th>Submitted By</th>
+                            <th class="text-center is-b15addac">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in rt_records %}
+                            <tr>
+                                <td class="fw-bold text-icmr-blue">
+                                    {{ record.rt_number }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ record.get_protocol_display }}</span>
+                                </td>
+                                <td>
+                                    {{ record.technique }}<br>
+                                    <span class="text-muted small">{{ record.energy }}</span>
+                                </td>
+                                <td class="small">
+                                    {{ record.treatment_start_date|user_date:request.user }} — {{ record.treatment_end_date|user_date:request.user }}
+                                </td>
+                                <td>
+                                    {{ record.fractions }} × {{ record.fraction_size }} Gy<br>
+                                    <span class="text-muted small">Total: {{ record.total_dose }} Gy</span>
+                                </td>
+                                <td>
+                                    {{ record.follow_up_date|user_date:request.user|default:"--" }}
+                                </td>
+                                <td class="small text-muted">
+                                    {{ record.submitted_by.first_name|default:"System" }} {{ record.submitted_by.last_name|default:"" }}<br>
+                                    <span class="is-af89d6d6">{{ record.submitted_at|user_date:request.user }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="{% url 'radiation_therapy:edit' patient.id record.id %}" class="btn btn-action btn-outline-primary" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a href="{% url 'radiation_therapy:delete' patient.id record.id %}" class="btn btn-action btn-outline-danger" title="Delete">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-circle-radiation"></i>
+                <h5 class="fw-bold text-icmr-blue">No Radiation Therapy Records Found</h5>
+                <p class="text-muted small">No radiation therapy registry records have been added for this patient yet.</p>
+                <a href="{% url 'radiation_therapy:create' patient.id %}" class="btn btn-sm btn-primary text-white rounded-pill px-4 mt-2 is-d5f19892">
+                    <i class="fa-solid fa-plus me-1"></i> Add First Record
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

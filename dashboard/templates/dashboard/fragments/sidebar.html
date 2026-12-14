@@ -1,0 +1,95 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+<aside class="sidebar" id="sidebar">
+    <!-- 1. BRAND SECTION -->
+    <div class="sidebar-brand">
+        <div class="brand-logo is-14ec440f">
+            <img src="{% static 'images/Logo.png' %}" alt="OncoCare Logo" class="is-79348ada">
+        </div>
+        <div class="brand-text-wrapper is-5f93ad3d">
+            <span class="brand-text is-e9d56b6d">OncoCare
+                HIS</span>
+            <span class="brand-tagline is-83a7deb6">Unified
+                Cancer Registry</span>
+        </div>
+    </div>
+
+    <!-- 2. NAVIGATION MENU -->
+    <div class="nav-menu">
+
+
+        <!-- DASHBOARD (Shared Link) -->
+        <div class="nav-label">
+            <span class="label-text">Main Menu</span>
+        </div>
+        {% if request.user.role == 'admin' or request.user.is_superuser %}
+        <a href="{% url 'dashboard:admin_home' %}"
+            class="nav-link-mnc {% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+            <span class="link-text">Dashboard</span>
+        </a>
+        {% elif request.user.role == 'receptionist' %}
+        <a href="{% url 'dashboard:receptionist_dashboard' %}"
+            class="nav-link-mnc {% if request.resolver_match.url_name == 'receptionist_dashboard' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+            <span class="link-text">Dashboard</span>
+        </a>
+        {% else %}
+        <a href="{% url 'dashboard:doctor_dashboard' %}"
+            class="nav-link-mnc {% if request.resolver_match.url_name == 'doctor_dashboard' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+            <span class="link-text">Dashboard</span>
+        </a>
+        {% endif %}
+
+        {% if is_admin or request.user.is_superuser %}
+        <!-- ############################################ -->
+        <!-- ADMIN SECTION -->
+        <!-- ############################################ -->
+        <div class="nav-label mt-4">
+            <span class="label-text">Management</span>
+        </div>
+
+        {% comment %}
+        <a href="{% url 'dashboard:forms_review' %}"
+            class="nav-link-mnc {% if request.resolver_match.url_name == 'forms_review' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-clipboard-check"></i></div>
+            <span class="link-text">Review Panel</span>
+        </a>
+        {% endcomment %}
+
+        <a href="{% url 'dashboard:admin_home' %}"
+            class="nav-link-mnc {% if request.resolver_match.url_name == 'admin_home' or request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-users-gear"></i></div>
+            <span class="link-text">Staff Management</span>
+        </a>
+
+        {% else %}
+        <!-- ############################################ -->
+        <!-- STAFF SECTION -->
+        <!-- ############################################ -->
+        <div class="nav-label mt-4">
+            <span class="label-text">Registry Entry</span>
+        </div>
+
+        <!-- Core Form -->
+        <a href="{% url 'core_from:core_form' %}"
+            class="nav-link-mnc {% if request.resolver_match.url_name == 'core_form' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-file-waveform"></i></div>
+            <span class="link-text">Cancer Registry (1-32)</span>
+        </a>
+        {% endif %}
+
+    </div>
+
+    <!-- 4. SIDEBAR FOOTER -->
+    <div class="sidebar-footer">
+        <a href="{% url 'accounts:logout' %}" class="nav-link-mnc text-danger">
+            <div class="nav-icon"><i class="fas fa-power-off"></i></div>
+            <span class="link-text">Logout System</span>
+        </a>
+    </div>
+</aside>
+
+<link rel="stylesheet" href="{% static 'dashboard/styles/sidebar.css' %}">

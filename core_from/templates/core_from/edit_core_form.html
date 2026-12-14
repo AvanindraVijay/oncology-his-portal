@@ -1,0 +1,2161 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}?v=1.2">
+{% load dict_extras %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/flatpickr.min.css' %}">
+<script src="{% static 'js/flatpickr.min.js' %}"></script>
+
+<!-- ICDO Autocomplete -->
+<link rel="stylesheet" href="{% static 'css/icdo-autocomplete.css' %}">
+<script src="{% static 'js/icdo-autocomplete.js' %}"></script>
+
+<link rel="stylesheet" href="{% static 'core_from/styles/edit_core_form.css' %}">
+
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <span class="badge bg-white border border-dark text-dark mb-1 shadow-sm">CANCER REGISTRY</span>
+            <h4 class="fw-bold mb-0 is-cc706575">Cancer Registration Record</h4>
+            <p class="text-muted small mb-0">
+                <i class="fas fa-id-card me-1"></i>
+                Cancer Registry for <strong>{{ core_form.full_name|default:"Unnamed Patient" }}</strong>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if read_only %}
+            <a href="{% url 'core_from:patient_detail_edit' patient.id %}" class="btn btn-sm rounded-pill px-3 btn-primary" id="edit-mode-btn">
+                <i class="fa-solid fa-pen-to-square me-2"></i>Edit Form
+            </a>
+            {% else %}
+            <a href="{% url 'core_from:patient_detail' patient.id %}" class="btn btn-sm rounded-pill px-3 btn-secondary" id="edit-mode-btn">
+                <i class="fa-solid fa-lock me-2"></i>Read-Only Mode
+            </a>
+            {% endif %}
+            <button class="btn btn-outline-dark btn-sm rounded-pill px-3" onclick="window.print()">
+                <i class="fa-solid fa-print me-2"></i>Print
+            </button>
+            <a href="
+            {% if referrer == 'receptionist' %}
+                {% url 'dashboard:receptionist_dashboard' %}
+            {% endif %}
+
+            {% if referrer == 'resident' %}
+                {% url 'dashboard:resident_home' patient.id %}
+            {% endif %}
+
+            {% if referrer == 'patient' %}
+                {% url 'dashboard:patient_dashboard' patient.id %}
+            {% endif %}
+            
+            {% if referrer == 'doctor' %}
+                {% url 'dashboard:patient_dashboard' patient.id %}
+            {% endif %}
+            " class="btn-premium-back">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- PATIENT IDENTITY STRIP -->
+    <div class="patient-strip">
+        <div>
+            <div class="ps-name">{{ core_form.full_name|default:"Unnamed Patient" }}</div>
+            <div class="ps-meta">
+                <i class="fa-solid fa-id-card me-1"></i>{{ core_form.hbcr_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-venus-mars me-1"></i>{{ core_form.Gender.code|title }}, {{ core_form.age }} yrs
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-calendar me-1"></i>Reg: {{ core_form.date_reg|user_date:request.user|default:"--" }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="ps-tag"><i class="fa-solid fa-lungs me-1"></i>{{ core_form.primary_site_description|default:"Cancer" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-layer-group me-1"></i>Stage {{ core_form.composite_stage|default:"N/A" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-microscope me-1"></i>{{ core_form.primary_histology_morphology_description|default:"--" }}</span>
+        </div>
+    </div>
+
+    <!-- METADATA STRIP -->
+    <div class="d-flex gap-2 flex-wrap mb-4 align-items-center justify-content-start is-89698330">
+        <span class="text-muted"><i class="fa-solid fa-user-plus me-1 text-primary"></i>Created By: <strong class="text-dark">{{ core_form.created_by.first_name|default:"System" }} {{ core_form.created_by.last_name|default:"" }}</strong></span>
+        <span class="text-muted ms-3"><i class="fa-regular fa-clock me-1 text-primary"></i>Created: <strong class="text-dark">{{ core_form.created_at|user_date:request.user }}</strong></span>
+        {% if core_form.updated_by %}
+        <span class="text-muted ms-3"><i class="fa-solid fa-user-pen me-1 text-success"></i>Updated By: <strong class="text-dark">{{ core_form.updated_by.first_name }} {{ core_form.updated_by.last_name }}</strong></span>
+        {% endif %}
+        <span class="text-muted ms-3"><i class="fa-regular fa-clock me-1 text-success"></i>Last Updated: <strong class="text-dark">{{ core_form.updated_at|user_date:request.user }}</strong></span>
+    </div>
+
+    <form method="POST" action="" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- ============================================================ -->
+        <!-- SECTION I: REPORTING INSTITUTION DETAILS                     -->
+        <!-- ============================================================ -->
+        <div class="row">
+            <div class="col-12">
+                <div class="seg-badge"><i class="fa-solid fa-hospital"></i> Section 1 of 5 - Reporting Institution (RI) Details</div>
+                <div class="seg-card">
+                    <div class="seg-ct">RI Details</div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="detail-label">1. NAME OF THE REGISTRATION INSTITUTION (RI)</div>
+                            <input type="text" name="ri_name" class="form-control"
+                                value="{{ core_form.ri_name|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">CENTRE CODE</div>
+                            <input type="text" name="centre_code" class="form-control"
+                                value="{{ core_form.centre_code|default:'' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">2. HBCR REGISTRATION NUMBER</div>
+                            <input type="text" name="hbcr_no" class="form-control"
+                                value="{{ core_form.hbcr_no|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">3(A). NAME OF DEPARTMENT</div>
+                            <input type="text" name="department_name" class="form-control"
+                                value="{{ core_form.department_name|default:'' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">3(B). UNIT NUMBER</div>
+                            <input type="text" name="unit_number" class="form-control"
+                                value="{{ core_form.unit_number|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">4. HOSPITAL REGISTRATION NUMBER (MRD/CR NO.)</div>
+                            <input type="text" name="hospital_reg" class="form-control"
+                                value="{{ core_form.hospital_reg|default:'' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">5. DATE OF REPORTING AT RI</div>
+                            <div class="date-input-wrapper">
+                                <input type="text" name="date_reg" class="form-control date-picker"
+                                    value="{{ core_form.date_reg|user_date:request.user|default:'' }}" autocomplete="off">
+                                <i class="fa-regular fa-calendar date-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">6. CASE REGISTERED THROUGH</div>
+                            <select name="case_reg_through" class="form-select"
+                                onchange="toggleCaseRegOthers(this)">
+                                <option value="">-- Select --</option>
+                                {% for option in case_reg_options %}
+                                    <option value="{{ option.code }}"
+                                        {% if core_form.case_reg_through and core_form.case_reg_through.code == option.code %}selected{% endif %}>
+                                        {{ option.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div id="case_reg_others_box" class="mt-2 is-93b8ea5b">
+                                <input type="text" name="case_reg_through_others" class="form-control"
+                                    placeholder="Please specify..."
+                                    value="{{ core_form.case_reg_through_others|default:'' }}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">7. TYPE OF REFERRAL</div>
+                            <select name="type_of_referral" class="form-select" id="type_of_referral_select"
+                                onchange="toggleReferralDetails(this)">
+                                <option value="">-- Select --</option>
+                                {% for option in referral_options %}
+                                    <option value="{{ option.code }}"
+                                        {% if core_form.type_of_referral and core_form.type_of_referral.code == option.code %}selected{% endif %}>
+                                        {{ option.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div id="referral_facility_details" class="mt-2 p-3 border rounded bg-white is-93b8ea5b">
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="small fw-bold">Name of Facility</label>
+                                        <input type="text" name="referral_facility_name" class="form-control form-control-sm"
+                                            value="{{ core_form.name_of_the_facility|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="small fw-bold">City</label>
+                                        <input type="text" name="referral_city" class="form-control form-control-sm"
+                                            value="{{ core_form.facility_city|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="small fw-bold">District</label>
+                                        <input type="text" name="referral_district" class="form-control form-control-sm"
+                                            value="{{ core_form.facility_district|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="small fw-bold">Pincode</label>
+                                        <input type="text" name="referral_pincode" class="form-control form-control-sm"
+                                            value="{{ core_form.facility_pin_code|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">8. DATE OF FIRST DIAGNOSIS</div>
+                            <div class="date-input-wrapper">
+                                <input type="text" name="date_of_first_diagnosis" class="form-control date-picker"
+                                    value="{{ core_form.date_of_first_diagnosis|user_date:request.user|default:'' }}" autocomplete="off">
+                                <i class="fa-regular fa-calendar date-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SECTION II: PATIENT DEMOGRAPHICS                             -->
+        <!-- ============================================================ -->
+        <div class="row">
+            <div class="col-12">
+                <div class="seg-badge"><i class="fa-solid fa-user-tag"></i> Section 2 of 5 - Patient Demographics</div>
+                <div class="seg-card">
+                    <div class="seg-ct">Patient Demographics</div>
+
+                    <!-- 9. Name -->
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label-styled">First Name</label>
+                            <input type="text" name="first_name" class="form-control"
+                                value="{{ core_form.first_name|default:'' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Middle Name</label>
+                            <input type="text" name="middle_name" class="form-control"
+                                value="{{ core_form.middle_name|default:'' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-styled">Last Name</label>
+                            <input type="text" name="last_name" class="form-control"
+                                value="{{ core_form.last_name|default:'' }}">
+                        </div>
+
+                        <!-- 10. Age -->
+                        <div class="col-md-4">
+                            <div class="detail-label">10. AGE</div>
+                            <input type="number" name="age" class="form-control"
+                                value="{{ core_form.age|default:'' }}">
+                        </div>
+
+                        <!-- 11. DOB -->
+                        <div class="col-md-4">
+                            <div class="detail-label">11. DATE OF BIRTH</div>
+                            <div class="date-input-wrapper">
+                                <input type="text" name="dob" class="form-control date-picker"
+                                    value="{{ core_form.dob|user_date:request.user|default:'' }}" autocomplete="off">
+                                <i class="fa-regular fa-calendar date-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- 12. Sex -->
+                        <div class="col-md-4">
+                            <div class="detail-label">12. SEX</div>
+                            <select name="sex" class="form-select">
+                                <option value="">-- Select --</option>
+                                {% for option in gender_options %}
+                                    <option value="{{ option.code }}"
+                                        {% if core_form.Gender and core_form.Gender.code == option.code %}selected{% endif %}>
+                                        {{ option.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 13. UID -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="detail-label">13. UNIQUE IDENTIFICATION (AADHAAR/ABHA/ID)</div>
+                            <div class="row g-3">
+                                {% for uid_option in uid_options %}
+                                {% with current_uid=core_form.identifications.all %}
+                                <div class="col-md-4">
+                                    <div class="border rounded p-2 bg-light">
+                                        <label class="d-flex align-items-center gap-2 fw-bold small mb-0 is-58aba575">
+                                            <input type="checkbox"
+                                                name="id_type"
+                                                value="{{ uid_option.code }}"
+                                                onchange="toggleUidInput(this, 'edit_uid_{{ uid_option.code }}')"
+                                                {% for uid in current_uid %}
+                                                    {% if uid.id_type.code == uid_option.code %}checked{% endif %}
+                                                {% endfor %}>
+                                            {{ uid_option.label }}
+                                        </label>
+
+                                        {% if uid_option.code != 'unknown' %}
+                                        <div id="edit_uid_{{ uid_option.code }}" class="is-93b8ea5b">
+                                            {% if uid_option.code == 'others' %}
+                                                <div class="row g-1 mt-2">
+                                                    <div class="col-6">
+                                                        <input type="text" name="other_id_name"
+                                                            class="form-control form-control-sm"
+                                                            placeholder="ID Type Name"
+                                                            value="{% for uid in current_uid %}{% if uid.id_type.code == 'others' %}{{ other_data.other_id_name }}{% endif %}{% endfor %}">
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <input type="text" name="other_id_no"
+                                                            class="form-control form-control-sm"
+                                                            placeholder="ID Number"
+                                                            value="{% for uid in current_uid %}{% if uid.id_type.code == 'others' %}{{ other_data.other_id_no }}{% endif %}{% endfor %}">
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <input type="text"
+                                                    name="{{ uid_option.code }}_no"
+                                                    class="form-control form-control-sm mt-2"
+                                                    placeholder="Enter {{ uid_option.label }} No."
+                                                    value="{% for uid in current_uid %}{% if uid.id_type.code == uid_option.code %}{{ uid.id_number }}{% endif %}{% endfor %}">
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endwith %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 14. Relative -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="detail-label">14. RELATIVE / NEXT OF KIN</div>
+                            <div class="row g-2 mt-1">
+                                <div class="col-md-6">
+                                    <select name="name_of_relative_type" class="form-select form-select-sm">
+                                        <option value="">-- Select --</option>
+                                        {% for rel in relative_types %}
+                                            <option value="{{ rel.code }}"
+                                                {% if core_form.name_of_relative_type and core_form.name_of_relative_type.code == rel.code %}selected{% endif %}>
+                                                {{ rel.label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="text" name="name_of_relative" class="form-control form-control-sm"
+                                        placeholder="Name of Person"
+                                        value="{{ core_form.name_of_relative|default:'' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 15. Address -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="detail-label">15. ADDRESS OF USUAL RESIDENCE</div>
+
+                            <!-- 15.1 Urban/Rural -->
+                            <div class="mb-3 mt-2">
+                                <div class="detail-label">15.1 PLACE OF USUAL RESIDENCE</div>
+                                <div class="d-flex gap-3">
+                                    {% for option in residence_options %}
+                                    <label class="d-flex align-items-center gap-2 fw-bold small is-58aba575">
+                                        <input type="radio" name="residence_type" value="{{ option.code }}"
+                                            {% if core_form.residence_type and core_form.residence_type.code == option.code %}checked{% endif %}>
+                                        {{ option.label }}
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Address fields -->
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="form-label-styled small">House No. / Building No.</label>
+                                    <input type="text" name="house_no" class="form-control"
+                                        value="{{ core_form.house_no|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-styled small">Road / Street Name</label>
+                                    <input type="text" name="road_street_name" class="form-control"
+                                        value="{{ core_form.road_street_name|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-styled small">Area / Locality / Panchayat</label>
+                                    <input type="text" name="area_locality_panchayat" class="form-control"
+                                        value="{{ core_form.area_locality_panchayat|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-styled small">Ward / Corporation</label>
+                                    <input type="text" name="ward_corporation" class="form-control"
+                                        value="{{ core_form.ward_corporation|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-styled small">Village / City / Town</label>
+                                    <input type="text" name="village_city_town" class="form-control"
+                                        value="{{ core_form.village_city_town|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-styled small">Sub-Unit of District</label>
+                                    <input type="text" name="sub_unit_district" class="form-control"
+                                        value="{{ core_form.sub_unit_district|default:'' }}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label-styled small">District</label>
+                                    <input type="text" name="district" class="form-control"
+                                        value="{{ core_form.district|default:'' }}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label-styled small">Pin Code</label>
+                                    <input type="text" name="pin_code" class="form-control"
+                                        value="{{ core_form.pin_code|default:'' }}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label-styled small">State / UT</label>
+                                    <select name="state_ut" class="form-select">
+                                        <option value="">-- Select State --</option>
+                                        {% for state in states %}
+                                            <option value="{{ state.code }}"
+                                                {% if core_form.state_ut and core_form.state_ut.code == state.code %}selected{% endif %}>
+                                                {{ state.label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="detail-label">MOBILE NO 1</div>
+                                    <input type="text" name="mobile_no_1" class="form-control"
+                                        maxlength="10"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"
+                                        value="{{ core_form.mobile_no_1|default:'' }}">
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="detail-label">MOBILE NO 2</div>
+                                    <input type="text" name="mobile_no_2" class="form-control"
+                                        maxlength="10"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"
+                                        value="{{ core_form.mobile_no_2|default:'' }}">
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="detail-label">EMAIL ID</div>
+                                    <input type="email" name="email" class="form-control"
+                                        value="{{ core_form.email|default:'' }}">
+                                </div>
+                            </div>
+
+                            <!-- 15.2 Duration -->
+                            <div class="mt-3">
+                                <div class="detail-label">15.2 DURATION OF STAY IN ABOVE ADDRESS (YEARS)</div>
+                                <input type="number" name="duration_of_stay_years" class="form-control w-25"
+                                    value="{{ core_form.duration_of_stay_years|default:'' }}">
+                            </div>
+
+                            <!-- 15.3 & 15.4 -->
+                            <div class="row g-3 mt-3">
+                                <div class="col-md-6">
+                                    <div class="detail-label">15.3 PERMANENT ADDRESS</div>
+                                    <div class="p-3 border rounded bg-white">
+                                        <input type="text" name="permanent_village_town_city"
+                                            class="form-control mb-2 form-control-sm"
+                                            placeholder="Village / Town / City"
+                                            value="{{ core_form.permanent_village_town_city|default:'' }}">
+                                        <input type="text" name="permanent_district"
+                                            class="form-control mb-2 form-control-sm"
+                                            placeholder="District"
+                                            value="{{ core_form.permanent_district|default:'' }}">
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <input type="text" name="permanent_pin_code"
+                                                    class="form-control form-control-sm"
+                                                    placeholder="Pin Code"
+                                                    maxlength="6"
+                                                    oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                                                    value="{{ core_form.permanent_pin_code|default:'' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <select name="permanent_state_ut" class="form-select form-select-sm">
+                                                    <option value="">-- State --</option>
+                                                    {% for state in states %}
+                                                        <option value="{{ state.code }}"
+                                                            {% if core_form.permanent_state_ut and core_form.permanent_state_ut.code == state.code %}selected{% endif %}>
+                                                            {{ state.label }}
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-label">15.4 ANY OTHER ADDRESS</div>
+                                    <div class="p-3 border rounded bg-white">
+                                        <input type="text" name="other_village_town_city"
+                                            class="form-control mb-2 form-control-sm"
+                                            placeholder="Village / Town / City"
+                                            value="{{ core_form.other_village_town_city|default:'' }}">
+                                        <input type="text" name="other_district"
+                                            class="form-control mb-2 form-control-sm"
+                                            placeholder="District"
+                                            value="{{ core_form.other_district|default:'' }}">
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <input type="text" name="other_pin_code"
+                                                    class="form-control form-control-sm"
+                                                    placeholder="Pin Code"
+                                                    maxlength="6"
+                                                    oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                                                    value="{{ core_form.other_pin_code|default:'' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <select name="other_state_ut" class="form-select form-select-sm">
+                                                    <option value="">-- State --</option>
+                                                    {% for state in states %}
+                                                        <option value="{{ state.code }}"
+                                                            {% if core_form.other_state_ut and core_form.other_state_ut.code == state.code %}selected{% endif %}>
+                                                            {{ state.label }}
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 16 & 17 -->
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label class="form-label-styled">16. Marital Status</label>
+                            <select name="marital_status" class="form-select"
+                                onchange="toggleSelectOther(this, 'mar_others')">
+                                <option value="">-- Select Status --</option>
+                                {% for option in marital_options %}
+                                    <option value="{{ option.code }}"
+                                        {% if core_form.marital_status and core_form.marital_status.code == option.code %}selected{% endif %}>
+                                        {{ option.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <input type="text"
+                                id="mar_others"
+                                name="marital_status_others"
+                                class="form-control mt-1 is-93b8ea5b"
+                                placeholder="Specify status..."
+                                value="{{ core_form.marital_status_others|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-styled">17. Education</label>
+                            <select name="education" class="form-select"
+                                onchange="toggleSelectOther(this, 'edu_others')">
+                                <option value="">-- Select Education Level --</option>
+                                {% for option in education_options %}
+                                    <option value="{{ option.code }}"
+                                        {% if core_form.education and core_form.education.code == option.code %}selected{% endif %}>
+                                        {{ option.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <input type="text"
+                                id="edu_others"
+                                name="education_others"
+                                class="form-control mt-1 is-93b8ea5b"
+                                placeholder="Specify education..."
+                                value="{{ core_form.education_others|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SECTION III: DIAGNOSTIC DETAILS                              -->
+        <!-- ============================================================ -->
+        <div class="row">
+            <div class="col-12">
+                <div class="seg-badge"><i class="fa-solid fa-microscope"></i> Section 3 of 5 - Diagnostic Details</div>
+                <div class="seg-card">
+                    <div class="seg-ct">Diagnostic Details</div>
+
+                    <!-- 18.1 Habits & 18.2 Comorbidities -->
+                    <div class="row">
+
+                        <!-- 18.1 Habits -->
+                        <div class="col-md-6">
+                            <div class="detail-label">18.1 HABITS SUMMARY</div>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-tx table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Habit Type</th>
+                                            <th>Status</th>
+                                            <th>Duration (Months)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% with habit=existing_habits|get_item:'smoking' %}
+                                        <tr>
+                                            <td>Smoking</td>
+                                            <td>
+                                                <select name="smoking" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if habit and habit.habit_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="never"   {% if habit and habit.habit_option.code == 'never' %}selected{% endif %}>Never</option>
+                                                    <option value="unknown" {% if habit and habit.habit_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="smoking_duration_months" class="form-control form-control-sm" value="{{ habit.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with habit=existing_habits|get_item:'smokeless' %}
+                                        <tr>
+                                            <td>Smokeless</td>
+                                            <td>
+                                                <select name="smokeless" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if habit and habit.habit_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="never"   {% if habit and habit.habit_option.code == 'never' %}selected{% endif %}>Never</option>
+                                                    <option value="unknown" {% if habit and habit.habit_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="smokeless_duration_months" class="form-control form-control-sm" value="{{ habit.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with habit=existing_habits|get_item:'betel_nut_wit_tobacco' %}
+                                        <tr>
+                                            <td>Betel Nut with Tobacco</td>
+                                            <td>
+                                                <select name="betel_nut_with_tobacco" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if habit and habit.habit_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="never"   {% if habit and habit.habit_option.code == 'never' %}selected{% endif %}>Never</option>
+                                                    <option value="unknown" {% if habit and habit.habit_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="betel_nut_with_tobacco_duration_months" class="form-control form-control-sm" value="{{ habit.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with habit=existing_habits|get_item:'betel_nut_without_tobacco' %}
+                                        <tr>
+                                            <td>Betel Nut without Tobacco</td>
+                                            <td>
+                                                <select name="betel_nut_without_tobacco" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if habit and habit.habit_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="never"   {% if habit and habit.habit_option.code == 'never' %}selected{% endif %}>Never</option>
+                                                    <option value="unknown" {% if habit and habit.habit_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="betel_nut_without_tobacco_duration_months" class="form-control form-control-sm" value="{{ habit.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with habit=existing_habits|get_item:'alcohol_use' %}
+                                        <tr>
+                                            <td>Alcohol Use</td>
+                                            <td>
+                                                <select name="alcohol_use" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if habit and habit.habit_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="never"   {% if habit and habit.habit_option.code == 'never' %}selected{% endif %}>Never</option>
+                                                    <option value="unknown" {% if habit and habit.habit_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="alcohol_use_duration_months" class="form-control form-control-sm" value="{{ habit.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 18.2 Comorbidities -->
+                        <div class="col-md-6">
+                            <div class="detail-label">18.2 COMORBIDITIES SUMMARY</div>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-tx table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Comorbidities Type</th>
+                                            <th>Status</th>
+                                            <th>Duration (Months)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% with comorb=existing_comorbidities|get_item:'tuberculosis' %}
+                                        <tr>
+                                            <td>Tuberculosis</td>
+                                            <td>
+                                                <select name="tuberculosis" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="tuberculosis_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'hypertension' %}
+                                        <tr>
+                                            <td>Hypertension</td>
+                                            <td>
+                                                <select name="hypertension" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="hypertension_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'diabetes' %}
+                                        <tr>
+                                            <td>Diabetes</td>
+                                            <td>
+                                                <select name="diabetes" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="diabetes_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'ischemic_heart_disease' %}
+                                        <tr>
+                                            <td>Ischemic Heart Disease</td>
+                                            <td>
+                                                <select name="ischemic_heart_disease" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="ischemic_heart_disease_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'bronchial_asthma_copd' %}
+                                        <tr>
+                                            <td>Bronchial Asthma/COPD</td>
+                                            <td>
+                                                <select name="bronchial_asthma_copd" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="bronchial_asthma_copd_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'stroke' %}
+                                        <tr>
+                                            <td>Stroke</td>
+                                            <td>
+                                                <select name="stroke" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="stroke_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'depression' %}
+                                        <tr>
+                                            <td>Depression</td>
+                                            <td>
+                                                <select name="depression" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="depression_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'chronic_hepatitis_b' %}
+                                        <tr>
+                                            <td>Chronic Hepatitis B</td>
+                                            <td>
+                                                <select name="chronic_hepatitis_b" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="chronic_hepatitis_b_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'chronic_hepatitis_c' %}
+                                        <tr>
+                                            <td>Chronic Hepatitis C</td>
+                                            <td>
+                                                <select name="chronic_hepatitis_c" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="chronic_hepatitis_c_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'nafld' %}
+                                        <tr>
+                                            <td>NAFLD</td>
+                                            <td>
+                                                <select name="nafld" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="nafld_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'chronic_kidney_diseases' %}
+                                        <tr>
+                                            <td>Chronic Kidney Disease</td>
+                                            <td>
+                                                <select name="chronic_kidney_diseases" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="chronic_kidney_diseases_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'hiv_aids' %}
+                                        <tr>
+                                            <td>HIV/AIDS</td>
+                                            <td>
+                                                <select name="hiv_aids" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="hiv_aids_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'hypothyroidism' %}
+                                        <tr>
+                                            <td>Hypothyroidism</td>
+                                            <td>
+                                                <select name="hypothyroidism" class="form-select form-select-sm">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="hypothyroidism_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+
+                                        {% with comorb=existing_comorbidities|get_item:'other' %}
+                                        <tr>
+                                            <td>Others (specify)</td>
+                                            <td>
+                                                <select name="comorbidities_others" class="form-select form-select-sm"
+                                                    onchange="toggleComorbiditiesOthersSpecify(this)">
+                                                    <option value="">--</option>
+                                                    <option value="yes"     {% if comorb and comorb.co_morbidity_option.code == 'yes' %}selected{% endif %}>Yes</option>
+                                                    <option value="no"      {% if comorb and comorb.co_morbidity_option.code == 'no' %}selected{% endif %}>No</option>
+                                                    <option value="unknown" {% if comorb and comorb.co_morbidity_option.code == 'unknown' %}selected{% endif %}>Unknown</option>
+                                                </select>
+                                                <input type="text"
+                                                    id="comorbidities_others_specify"
+                                                    name="comorbidities_others_specify"
+                                                    class="form-control form-control-sm mt-1 is-93b8ea5b"
+                                                    placeholder="Specify..."
+                                                    value="{{ comorb.specify|default:'' }}">
+                                            </td>
+                                            <td><input type="number" name="comorbidities_others_duration_months" class="form-control form-control-sm" value="{{ comorb.duration_months|default:'' }}"></td>
+                                        </tr>
+                                        {% endwith %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anthropometric -->
+                    <div class="row mt-2">
+                        <div class="col-md-12">
+                            <div class="detail-label">ANTHROPOMETRIC MEASUREMENTS</div>
+                            <div class="row bg-light p-2 rounded border mx-0">
+                                <div class="col-6">
+                                    <div class="detail-label">HEIGHT (cm)</div>
+                                    <input type="text" name="height_cm" class="form-control form-control-sm"
+                                        placeholder="cm" value="{{ core_form.height_cm|default:'' }}">
+                                </div>
+                                <div class="col-6">
+                                    <div class="detail-label">WEIGHT (kg)</div>
+                                    <input type="text" name="weight_kg" class="form-control form-control-sm"
+                                        placeholder="kg" value="{{ core_form.weight_kg|default:'' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 19. Family History -->
+                    <div class="row mt-3 mb-3">
+                        <div class="col-md-12">
+                            <div class="detail-label">19. FAMILY HISTORY OF CANCER</div>
+                            <div class="d-flex gap-3 mb-2 mt-1">
+                                {% for option in comorbidity_options %}
+                                <label class="d-flex align-items-center gap-1 small fw-bold is-58aba575">
+                                    <input type="radio"
+                                        name="has_familial_cancer"
+                                        value="{{ option.code }}"
+                                        onchange="toggleFamilyCancerEdit(this)"
+                                        {% if core_form.has_familial_cancer and core_form.has_familial_cancer.code == option.code %}checked{% endif %}>
+                                    {{ forloop.counter }}. {{ option.label }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <div id="edit_family_details" class="p-2 border rounded bg-white mt-1 is-93b8ea5b">
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="small fw-bold">Cancer Type</label>
+                                        <select name="cancer_type" class="form-select form-select-sm">
+                                            <option value="">-- Select Cancer Type --</option>
+                                            {% for option in cancer_type_options %}
+                                            <option value="{{ option.code }}"
+                                                {% if core_form.cancer_type and core_form.cancer_type.code == option.code %}selected{% endif %}>
+                                                {{ option.label }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="small fw-bold">Degree of Relative</label>
+                                        <select name="relative_degree"
+                                            id="edit_relative_degree_select"
+                                            class="form-select form-select-sm"
+                                            onchange="toggleSelectOther(this, 'edit_relative_degree_others_box')">
+                                            <option value="">-- Select Degree --</option>
+                                            {% for option in relative_degree_options %}
+                                            <option value="{{ option.code }}"
+                                                {% if core_form.relative_degree and core_form.relative_degree.code == option.code %}selected{% endif %}>
+                                                {{ option.label }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="text"
+                                            id="edit_relative_degree_others_box"
+                                            name="relative_degree_others"
+                                            class="form-control form-control-sm mt-1 is-93b8ea5b"
+                                            placeholder="Specify..."
+                                            value="{{ core_form.relative_degree_other|default:'' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="small fw-bold">Primary Tumor Site</label>
+                                        <input type="text" name="primary_tumor_site" class="form-control form-control-sm"
+                                            placeholder="Primary site"
+                                            value="{{ core_form.primary_tumor_site|default:'' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="small fw-bold">Age at Diagnosis</label>
+                                        <input type="number" name="age_at_diagnosis" class="form-control form-control-sm"
+                                            placeholder="Age"
+                                            value="{{ core_form.age_at_diagnosis|default:'' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="small fw-bold">Date of Diagnosis</label>
+                                        <input type="text" name="date_of_diagnosis" class="form-control form-control-sm date-picker"
+                                            value="{{ core_form.date_of_diagnosis|user_date:request.user|default:'' }}"
+                                            autocomplete="off" placeholder="dd/mm/yyyy">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 20. Method of Diagnosis -->
+                    <div class="border-top pt-3">
+                        <div class="col-12 mb-3">
+                            <div class="detail-label">20. METHOD OF DIAGNOSIS</div>
+                        
+                            <div class="d-flex flex-wrap gap-3 mb-3">
+                                {% for method in diagnosis_options %}
+                                <div class="form-check mb-0">
+                                    <input type="checkbox"
+                                        class="form-check-input"
+                                        name="method_of_diagnosis"
+                                        value="{{ method.code }}"
+                                        id="diag_{{ method.code }}"
+                                        onchange="toggleDiagPanel('{{ method.code }}')"
+                                        {% for d in core_form.diagnosis_methods.all %}{% if d.diagnosis_method.code == method.code %}checked{% endif %}{% endfor %}>
+                                    <label class="form-check-label fw-bold small" for="diag_{{ method.code }}">{{ method.label }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        
+                            <!-- Microscopic sub-methods -->
+                            <div id="edit_micro_panel" class="border-start border-4 border-info ps-3 mb-3 is-93b8ea5b">
+                                <small class="fw-bold text-info d-block mb-2">Microscopic Methods</small>
+                                <div class="d-flex flex-wrap gap-3 mb-2">
+                                    {% for option in microscopic_method_options %}
+                                    <div class="form-check mb-0">
+                                        <input type="checkbox" class="form-check-input"
+                                            name="microscopic_method_type"
+                                            value="{{ option.code }}"
+                                            id="micro_{{ option.code }}"
+                                            onchange="toggleMicroDetail('{{ option.code }}')"
+                                            {% if latest_microscopic|get_item:option.code %}checked{% endif %}
+                                            {% if read_only %}disabled{% endif %}>
+                                        <label class="form-check-label small" for="micro_{{ option.code }}">{{ option.label }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="row g-2">
+                                    {% for option in microscopic_method_options %}
+                                    <div id="micro_detail_{{ option.code }}" class="col-md-4 is-93b8ea5b">
+                                        {% with entry=latest_microscopic|get_item:option.code %}
+                                        <div class="p-2 bg-light rounded border">
+                                            <div class="small fw-bold mb-1 text-info">{{ option.label }}</div>
+                                            <input type="text" name="micro_specify_{{ option.code }}"
+                                                class="form-control form-control-sm mb-1"
+                                                placeholder="Specify details..."
+                                                value="{{ entry.details|default:'' }}"
+                                                {% if read_only %}disabled{% endif %}>
+                                            <input type="text" name="micro_date_{{ option.code }}"
+                                                class="form-control form-control-sm mb-2 date-picker"
+                                                placeholder="dd/mm/yyyy" autocomplete="off"
+                                                value="{{ entry.date|user_date:request.user|default:'' }}"
+                                                {% if read_only %}disabled{% endif %}>
+                                         
+                                            <label class="small text-muted d-block">Upload report:</label>
+                                            {% if entry.report_file %}
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <a href="{{ entry.report_file.url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                                    <i class="bi bi-eye"></i> View
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary edit-mode-only"
+                                                    onclick="toggleReplaceFile('micro_replace_{{ option.code }}', this)">
+                                                    <i class="bi bi-pencil"></i> Edit
+                                                </button>
+                                            </div>
+                                            <div id="micro_replace_{{ option.code }}" class="edit-mode-only d-none">
+                                                <input type="file" name="micro_file_{{ option.code }}" class="form-control form-control-sm mb-1">
+                                                <button type="button" class="btn btn-sm btn-link text-danger px-0"
+                                                    onclick="toggleReplaceFile('micro_replace_{{ option.code }}', this)">Cancel</button>
+                                            </div>
+                                            {% else %}
+                                            <input type="file" name="micro_file_{{ option.code }}" class="form-control form-control-sm edit-mode-only">
+                                            <span class="text-muted small read-only-only">No file uploaded</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endwith %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        
+                            <!-- X-Ray sub-methods -->
+                            <div id="edit_xray_panel" class="border-start border-4 border-warning ps-3 mb-3 is-93b8ea5b">
+                                <small class="fw-bold text-warning d-block mb-2">X-Ray / Imaging Methods</small>
+                                <div class="d-flex flex-wrap gap-3 mb-2">
+                                    {% for option in xray_method_options %}
+                                    <div class="form-check mb-0">
+                                        <input type="checkbox" class="form-check-input"
+                                            name="xray_method_type"
+                                            value="{{ option.code }}"
+                                            id="xray_{{ option.code }}"
+                                            onchange="toggleXrayDetail('{{ option.code }}')"
+                                            {% if latest_xray|get_item:option.code %}checked{% endif %}
+                                            {% if read_only %}disabled{% endif %}>
+                                        <label class="form-check-label small" for="xray_{{ option.code }}">{{ option.label }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="row g-2">
+                                    {% for option in xray_method_options %}
+                                    <div id="xray_detail_{{ option.code }}" class="col-md-4 is-93b8ea5b">
+                                        {% with entry=latest_xray|get_item:option.code %}
+                                        <div class="p-2 bg-light rounded border">
+                                            <div class="small fw-bold mb-1 text-warning">{{ option.label }}</div>
+                                            <input type="text" name="xray_specify_{{ option.code }}"
+                                                class="form-control form-control-sm mb-1"
+                                                placeholder="Specify details..."
+                                                value="{{ entry.details|default:'' }}"
+                                                {% if read_only %}disabled{% endif %}>
+                                            <input type="text" name="xray_date_{{ option.code }}"
+                                                class="form-control form-control-sm mb-2 date-picker"
+                                                placeholder="dd/mm/yyyy" autocomplete="off"
+                                                value="{{ entry.date|user_date:request.user|default:'' }}"
+                                                {% if read_only %}disabled{% endif %}>
+                                         
+                                            <label class="small text-muted d-block">Upload scan:</label>
+                                            {% if entry.scan_file %}
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <a href="{{ entry.scan_file.url }}" target="_blank" class="btn btn-sm btn-outline-warning">
+                                                    <i class="bi bi-eye"></i> View
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary edit-mode-only"
+                                                    onclick="toggleReplaceFile('xray_replace_{{ option.code }}', this)">
+                                                    <i class="bi bi-pencil"></i> Edit
+                                                </button>
+                                            </div>
+                                            <div id="xray_replace_{{ option.code }}" class="edit-mode-only d-none">
+                                                <input type="file" name="xray_file_{{ option.code }}" class="form-control form-control-sm mb-1">
+                                                <button type="button" class="btn btn-sm btn-link text-danger px-0"
+                                                    onclick="toggleReplaceFile('xray_replace_{{ option.code }}', this)">Cancel</button>
+                                            </div>
+                                            {% else %}
+                                            <input type="file" name="xray_file_{{ option.code }}" class="form-control form-control-sm edit-mode-only">
+                                            <span class="text-muted small read-only-only">No file uploaded</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endwith %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        
+                            <!-- Others sub-methods -->
+                            <div id="edit_others_panel" class="border-start border-4 border-secondary ps-3 mb-3 is-93b8ea5b">
+                                <small class="fw-bold text-secondary d-block mb-2">Other Diagnostic Methods</small>
+                                <div class="d-flex flex-wrap gap-3 mb-2">
+                                    {% for option in diag_others_method_options %}
+                                    <div class="form-check mb-0">
+                                        <input type="checkbox" class="form-check-input"
+                                            name="diag_others_method_type"
+                                            value="{{ option.code }}"
+                                            id="others_{{ option.code }}"
+                                            onchange="toggleOthersDetail('{{ option.code }}')"
+                                            {% if latest_others|get_item:option.code %}checked{% endif %}
+                                            {% if read_only %}disabled{% endif %}>
+                                        <label class="form-check-label small" for="others_{{ option.code }}">{{ option.label }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="row g-2">
+                                    {% for option in diag_others_method_options %}
+                                    <div id="others_detail_{{ option.code }}" class="col-md-4 is-93b8ea5b">
+                                        {% with entry=latest_others|get_item:option.code %}
+                                        <div class="p-2 bg-light rounded border">
+                                            <div class="small fw-bold mb-1 text-secondary">{{ option.label }}</div>
+                                            <input type="text" name="others_specify_{{ option.code }}"
+                                                class="form-control form-control-sm mb-1"
+                                                placeholder="Specify details..."
+                                                value="{{ entry.details|default:'' }}"
+                                                {% if read_only %}disabled{% endif %}>
+                                            <input type="text" name="others_date_{{ option.code }}"
+                                                class="form-control form-control-sm mb-2 date-picker"
+                                                placeholder="dd/mm/yyyy" autocomplete="off"
+                                                value="{{ entry.date|user_date:request.user|default:'' }}"
+                                                {% if read_only %}disabled{% endif %}>
+                                         
+                                            <label class="small text-muted d-block">Upload document:</label>
+                                            {% if entry.document %}
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <a href="{{ entry.document.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-eye"></i> View
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-dark edit-mode-only"
+                                                    onclick="toggleReplaceFile('others_replace_{{ option.code }}', this)">
+                                                    <i class="bi bi-pencil"></i> Edit
+                                                </button>
+                                            </div>
+                                            <div id="others_replace_{{ option.code }}" class="edit-mode-only d-none">
+                                                <input type="file" name="others_file_{{ option.code }}" class="form-control form-control-sm mb-1">
+                                                <button type="button" class="btn btn-sm btn-link text-danger px-0"
+                                                    onclick="toggleReplaceFile('others_replace_{{ option.code }}', this)">Cancel</button>
+                                            </div>
+                                            {% else %}
+                                            <input type="file" name="others_file_{{ option.code }}" class="form-control form-control-sm edit-mode-only">
+                                            <span class="text-muted small read-only-only">No file uploaded</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endwith %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        
+                        </div>
+                    </div>
+
+                    <!-- Microscopic Confirmation Later -->
+                    <div id="later_micro_confirmation" class="col-12 mb-3 mt-2 is-93b8ea5b">
+                        <label class="fw-bold small d-block mb-1 text-muted">Was microscopic confirmation done at a later date?</label>
+                        <div class="d-flex gap-3">
+                            <label class="custom-check-container">1. Yes 
+                                <input type="radio" name="microscopic_confirmation_later" value="yes" 
+                                    {% if core_form.microscopic_confirmation_later.code == 'yes' %}checked{% endif %} 
+                                    {% if read_only %}disabled{% endif %}>
+                                <span class="checkmark"></span>
+                            </label>
+                            <label class="custom-check-container">2. No 
+                                <input type="radio" name="microscopic_confirmation_later" value="no" 
+                                    {% if core_form.microscopic_confirmation_later.code == 'no' %}checked{% endif %} 
+                                    {% if read_only %}disabled{% endif %}>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 21. Longest Duration -->
+                    <div class="col-12 mb-3">
+                        <div class="detail-label">21. LONGEST DURATION OF SYMPTOM (MONTHS)</div>
+                        <input type="number" name="longest_duration_of_symptoms" class="form-control w-25"
+                            value="{{ core_form.longest_duration_of_symptoms|default:'' }}" {% if read_only %}disabled{% endif %}>
+                    </div>
+
+
+
+                    <!-- 22. Pathological Diagnosis -->
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="detail-label">22.1 ANATOMICAL SITE OF SPECIMEN/BIOPSY</div>
+                            <input type="text" name="anatomical_site_of_specimen" class="form-control"
+                                value="{{ core_form.anatomical_site_of_specimen|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">22.2 SLIDE NO.</div>
+                            <input type="text" name="pathology_slide_no" class="form-control"
+                                value="{{ core_form.pathology_slide_no|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">REPORTING DATE</div>
+                            <div class="date-input-wrapper">
+                                <input type="text" name="date_of_reporting" class="form-control date-picker"
+                                    value="{{ core_form.date_of_reporting|user_date:request.user|default:'' }}" autocomplete="off">
+                                <i class="fa-regular fa-calendar date-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 22.3 – 24 -->
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="detail-label">22.3 PRIMARY SITE OF TUMOUR - TOPOGRAPHY</div>
+                            <input type="text" name="primary_site_description" class="form-control"
+                                value="{{ core_form.primary_site_description|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">22.4 MORPHOLOGY</div>
+                            <input type="text" name="morphology_description" class="form-control"
+                                value="{{ core_form.morphology_description|default:'' }}">
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">23.1 PRI SITE (TOPO)</div>
+                            <div class="icdo-autocomplete-wrapper">
+                                <input type="text" class="form-control icdo-input" id="edit_icdo_primary_site_input" placeholder="Type code or site..." autocomplete="off" value="{{ core_form.icdo3_primary_site_code.icdo_code|default:'' }}">
+                                <div class="icdo-dropdown" id="edit_icdo_primary_site_dropdown"></div>
+                                <input type="hidden" name="icdo3_primary_site" id="edit_icdo3_primary_site" value="{{ core_form.icdo3_primary_site_code.icdo_code|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">23.2 PRI HIST (MORPH)</div>
+                            <div class="icdo-autocomplete-wrapper">
+                                <input type="text" class="form-control icdo-input" id="edit_icdo_primary_histology_input" placeholder="Type code or morphology..." autocomplete="off" value="{{ core_form.icdo3_primary_histology_code.icdo_code|default:'' }}">
+                                <div class="icdo-dropdown" id="edit_icdo_primary_histology_dropdown"></div>
+                                <input type="hidden" name="icdo3_primary_histology" id="edit_icdo3_primary_histology" value="{{ core_form.icdo3_primary_histology_code.icdo_code|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">23.3 SECONDARY SITE OF TUMOUR</div>
+                            <div class="icdo-autocomplete-wrapper">
+                                <input type="text" class="form-control icdo-input" id="edit_icdo_secondary_site_input" placeholder="Type code or site..." autocomplete="off" value="{{ core_form.icdo3_secondary_site_topography_code.icdo_code|default:'' }}">
+                                <div class="icdo-dropdown" id="edit_icdo_secondary_site_dropdown"></div>
+                                <input type="hidden" name="icdo3_secondary_site" id="edit_icdo3_secondary_site" value="{{ core_form.icdo3_secondary_site_topography_code.icdo_code|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">23.4 MORPHOLOGY OF METASTASIS</div>
+                            <div class="icdo-autocomplete-wrapper">
+                                <input type="text" class="form-control icdo-input" id="edit_icdo_metastasis_morphology_input" placeholder="Type code or morphology..." autocomplete="off" value="{{ core_form.icdo3_metastasis_morphology_code.icdo_code|default:'' }}">
+                                <div class="icdo-dropdown" id="edit_icdo_metastasis_morphology_dropdown"></div>
+                                <input type="hidden" name="icdo3_metastasis_morphology" id="edit_icdo3_metastasis_morphology" value="{{ core_form.icdo3_metastasis_morphology_code.icdo_code|default:'' }}">
+                            </div>
+                        </div>
+
+                        <!-- Auto-filled fields -->
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">Topography Description</div>
+                            <input type="text" id="edit_topography_description" name="topography_description" class="form-control bg-light" readonly value="{{ core_form.topography_description|default:'' }}">
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">Morphology Description</div>
+                            <input type="text" id="edit_tumor_morphology_description" name="tumor_morphology_description" class="form-control bg-light" readonly value="{{ core_form.primary_histology_morphology_description|default:'' }}">
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">Secondary Site Description</div>
+                            <input type="text" id="edit_secondary_site_description" name="secondary_site_description" class="form-control bg-light" readonly value="{{ core_form.secondary_site_description|default:'' }}">
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">Metastasis Morphology Description</div>
+                            <input type="text" id="edit_morphology_of_metastasis_description" name="morphology_of_metastasis_description" class="form-control bg-light" readonly value="{{ core_form.morphology_of_metastasis_description|default:'' }}">
+                        </div>
+
+                        <div class="col-md-6 mt-2">
+                            <div class="detail-label">24. SITE OF TUMOUR (ICD-10) <small class="text-muted">(Auto-filled from Topography or Morphology)</small></div>
+                            <input type="text" id="edit_icd10_tumor_site_code" name="icd10_tumor_site_code" class="form-control bg-light" readonly value="{{ core_form.icd10_tumor_site_code|default:'' }}">
+                        </div>
+                    </div>
+
+                    <!-- 25 & 26 -->
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="detail-label">25. LATERALITY</div>
+                            <select name="laterality" id="edit_laterality" class="form-select"
+                                onchange="toggleEditLaterality(this)">
+                                <option value="">-- Select --</option>
+                                {% for option in laterality_options %}
+                                <option value="{{ option.code }}"
+                                    {% if core_form.laterality and core_form.laterality.code == option.code %}selected{% endif %}>
+                                    {{ option.label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div id="edit_laterality_paired_div" class="mt-2 is-93b8ea5b">
+                                <label class="small fw-bold text-muted mb-1">Select Paired Site Detail</label>
+                                <select name="if_laterality_is_paired_site" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    {% for option in laterality_paired_options %}
+                                    <option value="{{ option.code }}"
+                                        {% if core_form.if_laterality_is_paired_site and core_form.if_laterality_is_paired_site.code == option.code %}selected{% endif %}>
+                                        {{ option.label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">26. SEQUENCE</div>
+                            <select name="sequence" class="form-select">
+                                <option value="">-- Select --</option>
+                                {% for option in sequence_options %}
+                                    <option value="{{ option.code }}"
+                                        {% if core_form.sequence and core_form.sequence.code == option.code %}selected{% endif %}>
+                                        {{ option.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SECTION IV: CLINICAL STAGE & TREATMENT                       -->
+        <!-- ============================================================ -->
+        <div class="row">
+            <div class="col-12">
+                <div class="seg-badge"><i class="fa-solid fa-syringe"></i> Section 4 of 5 - Clinical Stage &amp; Cancer Directed Treatment</div>
+                <div class="seg-card">
+                    <div class="seg-ct">Clinical Stage &amp; Cancer Directed Treatment</div>
+
+                    <!-- 27 & 28 -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="detail-label">27. Clinical Extent Before Treatment</div>
+                            <select name="clinical_extent_of_disease_before_cancer_directed_treatment" class="form-select"
+                                onchange="toggleSelectOther(this, 'clinical_extent_of_disease_before_cancer_directed_treatment_others')" {% if read_only %}disabled{% endif %}>
+                                <option value="">-- Select --</option>
+                                {% for option in ceod_options %}
+                                <option value="{{ option.code }}"
+                                    {% if core_form.ceod_before_cancer_treatment and core_form.ceod_before_cancer_treatment.code == option.code %}selected{% endif %}>
+                                    {{ option.label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <input type="text"
+                                id="clinical_extent_of_disease_before_cancer_directed_treatment_others"
+                                name="clinical_extent_of_disease_before_cancer_directed_treatment_others"
+                                class="form-control mt-1 is-93b8ea5b"
+                                placeholder="Please specify..."
+                                value="{{ core_form.ceod_before_cancer_treatment_others|default:'' }}" {% if read_only %}disabled{% endif %}>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">28.1 Staging System</div>
+                            <select name="staging_system" class="form-select"
+                                onchange="toggleSelectOther(this, 'staging_system_others')" {% if read_only %}disabled{% endif %}>
+                                <option value="">-- Select --</option>
+                                {% for option in staging_options %}
+                                <option value="{{ option.code }}"
+                                    {% if core_form.staging_system and core_form.staging_system.code == option.code %}selected{% endif %}>
+                                    {{ option.label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <input type="text"
+                                id="staging_system_others"
+                                name="staging_system_others"
+                                class="form-control mt-1 is-93b8ea5b"
+                                placeholder="Please specify..."
+                                value="{{ core_form.staging_system_others|default:'' }}" {% if read_only %}disabled{% endif %}>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="small fw-bold">28.2 TNM (888 if N/A)</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="t" placeholder="T" value="{{ core_form.tnm_t|default:'' }}" {% if read_only %}disabled{% endif %}>
+                                <input type="text" class="form-control" name="n" placeholder="N" value="{{ core_form.tnm_n|default:'' }}" {% if read_only %}disabled{% endif %}>
+                                <input type="text" class="form-control" name="m" placeholder="M" value="{{ core_form.tnm_m|default:'' }}" {% if read_only %}disabled{% endif %}>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">28.3 Composite Stage</div>
+                            <input type="text" name="composite_stage" class="form-control"
+                                value="{{ core_form.composite_stage|default:'' }}" {% if read_only %}disabled{% endif %}>
+                        </div>
+                    </div>
+                    <!-- 29. Prior Treatment -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="detail-label">29. Treatment Given Prior to RI Registration</div>
+                            <div class="d-flex gap-4 mb-2 mt-1">
+                                <label class="custom-check-container">1. Yes 
+                                    <input type="radio" name="treatment_given_prior_to_registration_at_ri" value="yes" 
+                                        {% if core_form.treatment_given_prior_to_registration_at_ri.code == 'yes' %}checked{% endif %} 
+                                        onchange="togglePriorTx(this)" {% if read_only %}disabled{% endif %}>
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label class="custom-check-container">2. No 
+                                    <input type="radio" name="treatment_given_prior_to_registration_at_ri" value="no" 
+                                        {% if core_form.treatment_given_prior_to_registration_at_ri.code == 'no' %}checked{% endif %} 
+                                        onchange="togglePriorTx(this)" {% if read_only %}disabled{% endif %}>
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label class="custom-check-container">3. Unknown 
+                                    <input type="radio" name="treatment_given_prior_to_registration_at_ri" value="unknown" 
+                                        {% if core_form.treatment_given_prior_to_registration_at_ri.code == 'unknown' %}checked{% endif %} 
+                                        onchange="togglePriorTx(this)" {% if read_only %}disabled{% endif %}>
+                                    <span class="checkmark"></span>
+                                </label>
+                            </div>
+
+                            <div id="prior_tx_details" class="p-3 border rounded mt-2 is-93b8ea5b">
+
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <div class="detail-label">29.1 Type of Treatment Given</div>
+                                        <select name="prior_treatment_type" class="form-select form-select-sm" {% if read_only %}disabled{% endif %}>
+                                            <option value="">Select</option>
+                                            {% for option in treatment_type_options %}
+                                                <option value="{{ option.code }}"
+                                                    {% if core_form.prior_treatment_type and core_form.prior_treatment_type.code == option.code %}selected{% endif %}>
+                                                    {{ option.label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive mt-3">
+                                    <table class="table table-bordered table-sm small is-bafa8f03">
+                                        <colgroup>
+                                            <col class="is-46c7fdd7">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-1c30ab94">
+                                            <col class="is-be4254df">
+                                            <col class="is-be4254df">
+                                        </colgroup>
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th></th>
+                                                <th>Type of Treatment Given</th>
+                                                <th>Intention</th>
+                                                <th>Role</th>
+                                                <th>CDT details</th>
+                                                <th>Date of Treatment</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Surgery -->
+                                            <tr class="{% if not prior_tx_dict.surgery %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="prior_surgery_selected" {% if prior_tx_dict.surgery %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Surgery</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="surgery_prior_intention" {% if read_only or not prior_tx_dict.surgery %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.surgery.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="surgery_prior_role" {% if read_only or not prior_tx_dict.surgery %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.surgery.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="surgery_prior_cdt_details" {% if read_only or not prior_tx_dict.surgery %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in cdt_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.surgery.cdt_details.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_surgery_date" value="{{ prior_tx_dict.surgery.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.surgery %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_surgery_start" value="{{ prior_tx_dict.surgery.start_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.surgery %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_surgery_end" value="{{ prior_tx_dict.surgery.end_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.surgery %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Radiotherapy -->
+                                            <tr class="{% if not prior_tx_dict.radio %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="prior_radio_selected" {% if prior_tx_dict.radio %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Radiotherapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="radiotherapy_prior_intention" {% if read_only or not prior_tx_dict.radio %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.radio.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="radiotherapy_prior_role" {% if read_only or not prior_tx_dict.radio %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.radio.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_radio_date" value="{{ prior_tx_dict.radio.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.radio %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_radio_start" value="{{ prior_tx_dict.radio.start_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.radio %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_radio_end" value="{{ prior_tx_dict.radio.end_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.radio %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Chemotherapy -->
+                                            <tr class="{% if not prior_tx_dict.chemo %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="prior_chemo_selected" {% if prior_tx_dict.chemo %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Chemotherapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="chemotherapy_prior_intention" {% if read_only or not prior_tx_dict.chemo %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.chemo.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="chemotherapy_prior_role" {% if read_only or not prior_tx_dict.chemo %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.chemo.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_chemo_date" value="{{ prior_tx_dict.chemo.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.chemo %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_chemo_start" value="{{ prior_tx_dict.chemo.start_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.chemo %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_chemo_end" value="{{ prior_tx_dict.chemo.end_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.chemo %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Hormone Therapy -->
+                                            <tr class="{% if not prior_tx_dict.hormone %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="prior_hormone_selected" {% if prior_tx_dict.hormone %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Hormone Therapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="hormonetherapy_prior_intention" {% if read_only or not prior_tx_dict.hormone %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.hormone.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="hormonetherapy_prior_role" {% if read_only or not prior_tx_dict.hormone %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.hormone.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_hormone_date" value="{{ prior_tx_dict.hormone.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.hormone %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_hormone_start" value="{{ prior_tx_dict.hormone.start_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.hormone %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_hormone_end" value="{{ prior_tx_dict.hormone.end_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.hormone %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Targeted Therapy -->
+                                            <tr class="{% if not prior_tx_dict.targeted %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="prior_targeted_selected" {% if prior_tx_dict.targeted %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Targeted Therapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="targetedtherapy_prior_intention" {% if read_only or not prior_tx_dict.targeted %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.targeted.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="targetedtherapy_prior_role" {% if read_only or not prior_tx_dict.targeted %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if prior_tx_dict.targeted.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_targeted_date" value="{{ prior_tx_dict.targeted.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.targeted %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_targeted_start" value="{{ prior_tx_dict.targeted.start_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.targeted %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="prior_targeted_end" value="{{ prior_tx_dict.targeted.end_date|user_date:request.user|default:'' }}" {% if read_only or not prior_tx_dict.targeted %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Others -->
+                                            {% if prior_tx_others %}
+                                                {% for tx in prior_tx_others %}
+                                                    <tr {% if not forloop.first %}data-extra-row="prior"{% endif %}>
+                                                        <td class="text-center align-middle">
+                                                            <input type="checkbox" class="tx-select-cb" name="prior_other_selected" checked onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                        </td>
+                                                        <td>
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <span class="fw-bold text-nowrap">Others:</span>
+                                                                <input type="text" class="form-control form-control-sm" name="prior_other_treatment_name" value="{{ tx.other_treatment_name|default:'' }}" required {% if read_only %}disabled{% endif %}>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <select class="form-select form-select-sm" name="others_prior_intention" {% if read_only %}disabled{% endif %}>
+                                                                <option value="">Select</option>
+                                                                {% for option in intention_options %}
+                                                                <option value="{{ option.code }}" {% if tx.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </td>
+                                                        <td>
+                                                            <select class="form-select form-select-sm" name="others_prior_role" {% if read_only %}disabled{% endif %}>
+                                                                <option value="">Select</option>
+                                                                {% for option in role_options %}
+                                                                <option value="{{ option.code }}" {% if tx.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </td>
+                                                        <td>Not Applicable</td>
+                                                        <td><input type="text" class="form-control form-control-sm date-picker" name="prior_other_date" value="{{ tx.treatment_date|user_date:request.user|default:'' }}" {% if read_only %}disabled{% endif %}></td>
+                                                        <td><input type="text" class="form-control form-control-sm date-picker" name="prior_other_start" value="{{ tx.start_date|user_date:request.user|default:'' }}" {% if read_only %}disabled{% endif %}></td>
+                                                        <td><input type="text" class="form-control form-control-sm date-picker" name="prior_other_end" value="{{ tx.end_date|user_date:request.user|default:'' }}" {% if read_only %}disabled{% endif %}></td>
+                                                    </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr class="tx-row-disabled">
+                                                    <td class="text-center align-middle">
+                                                        <input type="checkbox" class="tx-select-cb" name="prior_other_selected" onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span class="fw-bold text-nowrap">Others:</span>
+                                                            <input type="text" class="form-control form-control-sm" name="prior_other_treatment_name" placeholder="Specify..." disabled>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <select class="form-select form-select-sm" name="others_prior_intention" disabled>
+                                                            <option value="">Select</option>
+                                                            {% for option in intention_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <select class="form-select form-select-sm" name="others_prior_role" disabled>
+                                                            <option value="">Select</option>
+                                                            {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                                        </select>
+                                                    </td>
+                                                    <td>Not Applicable</td>
+                                                    <td><input type="text" class="form-control form-control-sm date-picker" name="prior_other_date" disabled></td>
+                                                    <td><input type="text" class="form-control form-control-sm date-picker" name="prior_other_start" disabled></td>
+                                                    <td><input type="text" class="form-control form-control-sm date-picker" name="prior_other_end" disabled></td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="prior_remove_btn" onclick="removeLastOtherRow('prior')" {% if prior_tx_others|length > 1 %}style="display:inline-block;"{% else %}style="display:none;"{% endif %}>
+                                        <i class="fa-solid fa-minus me-1"></i> Remove Last Row
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-secondary" onclick="addOtherTreatmentRow('prior')">
+                                        <i class="fa-solid fa-plus me-1"></i> Add 'Other' Treatment
+                                    </button>
+                                </div>
+
+                                <!-- 29.2 Targeted Therapy -->
+                                <div class="mt-2">
+                                    <div class="detail-label">29.2 Types of Targeted Therapy</div>
+                                    <select name="prior_types_of_targeted_therapy"
+                                        class="form-select form-select-sm"
+                                        onchange="toggleSelectOther(this, 'prior_target_others')" {% if read_only %}disabled{% endif %}>
+                                        <option value="">Select</option>
+                                        {% for option in targeted_therapy_options %}
+                                            <option value="{{ option.code }}"
+                                                {% if core_form.prior_types_of_targeted_therapy and core_form.prior_types_of_targeted_therapy.code == option.code %}selected{% endif %}>
+                                                {{ option.label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="text"
+                                        id="prior_target_others"
+                                        name="prior_target_therapy_others"
+                                        class="form-control form-control-sm mt-1 is-93b8ea5b"
+                                        placeholder="Specify..."
+                                        value="{{ core_form.prior_types_of_targeted_therapy_others|default:'' }}" {% if read_only %}disabled{% endif %}>
+                                </div>
+
+                                <!-- 29.3 ECOG -->
+                                <div class="mt-2">
+                                    <div class="detail-label">29.3 Performance Status (ECOG)</div>
+                                    <select name="ecog_known"
+                                        class="form-select form-select-sm"
+                                        id="ecog_known_select"
+                                        onchange="toggleEcog(this)" {% if read_only %}disabled{% endif %}>
+                                        <option value="">-- Select --</option>
+                                        <option value="known"   {% if core_form.ecog_status_known == True %}selected{% endif %}>Known</option>
+                                        <option value="unknown" {% if core_form.ecog_status_known == False %}selected{% endif %}>Unknown</option>
+                                    </select>
+
+                                    <div id="ecog_details" class="mt-2 is-93b8ea5b">
+                                        <select name="ecog_status"
+                                            class="form-select form-select-sm"
+                                            onchange="toggleDeathDate(this)" {% if read_only %}disabled{% endif %}>
+                                            <option value="">-- Select --</option>
+                                            {% for option in ecog_options %}
+                                                <option value="{{ option.code }}"
+                                                    {% if core_form.ecog_status and core_form.ecog_status.code == option.code %}selected{% endif %}>
+                                                    {{ option.label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <div id="death_date_container" class="mt-2 is-93b8ea5b">
+                                            <div class="detail-label">Date of Death</div>
+                                            <input type="text"
+                                                name="date_of_death"
+                                                id="date_of_death_input"
+                                                class="form-control form-control-sm date-picker"
+                                                value="{{ core_form.date_of_death|user_date:request.user|default:'' }}"
+                                                autocomplete="off"
+                                                placeholder="DD/MM/YYYY" {% if read_only %}disabled{% endif %}>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div><!-- /prior_tx_details -->
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- 30. Treatment at RI -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="detail-label">30. Treatment at RI Summary</div>
+
+                            <div class="p-3 border rounded mt-2">
+
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <div class="detail-label">30.1 Type of Treatment Given</div>
+                                        <select name="ri_treatment_type" class="form-select form-select-sm" {% if read_only %}disabled{% endif %}>
+                                            <option value="">Select</option>
+                                            {% for option in treatment_type_options %}
+                                                <option value="{{ option.code }}"
+                                                    {% if core_form.ri_treatment_type and core_form.ri_treatment_type.code == option.code %}selected{% endif %}>
+                                                    {{ option.label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive mt-3">
+                                    <table class="table table-bordered table-sm small is-bafa8f03">
+                                        <colgroup>
+                                            <col class="is-46c7fdd7">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-f2dc7de8">
+                                            <col class="is-1c30ab94">
+                                            <col class="is-be4254df">
+                                            <col class="is-be4254df">
+                                        </colgroup>
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th></th>
+                                                <th>Type of Treatment Given</th>
+                                                <th>Intention</th>
+                                                <th>Role</th>
+                                                <th>CDT details</th>
+                                                <th>Date of Treatment</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Surgery -->
+                                            <tr class="{% if not ri_tx_dict.surgery %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="ri_surgery_selected" {% if ri_tx_dict.surgery %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Surgery</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="surgery_ri_intention" {% if read_only or not ri_tx_dict.surgery %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.surgery.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="surgery_ri_role" {% if read_only or not ri_tx_dict.surgery %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.surgery.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="surgery_ri_cdt_details" {% if read_only or not ri_tx_dict.surgery %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in cdt_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.surgery.cdt_details.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_surgery_date" value="{{ ri_tx_dict.surgery.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.surgery %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_surgery_start" value="{{ ri_tx_dict.surgery.start_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.surgery %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_surgery_end" value="{{ ri_tx_dict.surgery.end_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.surgery %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Radiotherapy -->
+                                            <tr class="{% if not ri_tx_dict.radio %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="ri_radio_selected" {% if ri_tx_dict.radio %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Radiotherapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="radiotherapy_ri_intention" {% if read_only or not ri_tx_dict.radio %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.radio.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="radiotherapy_ri_role" {% if read_only or not ri_tx_dict.radio %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.radio.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_radio_date" value="{{ ri_tx_dict.radio.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.radio %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_radio_start" value="{{ ri_tx_dict.radio.start_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.radio %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_radio_end" value="{{ ri_tx_dict.radio.end_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.radio %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Chemotherapy -->
+                                            <tr class="{% if not ri_tx_dict.chemo %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="ri_chemo_selected" {% if ri_tx_dict.chemo %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Chemotherapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="chemotherapy_ri_intention" {% if read_only or not ri_tx_dict.chemo %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.chemo.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="chemotherapy_ri_role" {% if read_only or not ri_tx_dict.chemo %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.chemo.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_chemo_date" value="{{ ri_tx_dict.chemo.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.chemo %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_chemo_start" value="{{ ri_tx_dict.chemo.start_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.chemo %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_chemo_end" value="{{ ri_tx_dict.chemo.end_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.chemo %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Hormone Therapy -->
+                                            <tr class="{% if not ri_tx_dict.hormone %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="ri_hormone_selected" {% if ri_tx_dict.hormone %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Hormone Therapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="hormonetherapy_ri_intention" {% if read_only or not ri_tx_dict.hormone %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.hormone.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="hormonetherapy_ri_role" {% if read_only or not ri_tx_dict.hormone %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.hormone.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_hormone_date" value="{{ ri_tx_dict.hormone.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.hormone %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_hormone_start" value="{{ ri_tx_dict.hormone.start_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.hormone %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_hormone_end" value="{{ ri_tx_dict.hormone.end_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.hormone %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Targeted Therapy -->
+                                            <tr class="{% if not ri_tx_dict.targeted %}tx-row-disabled{% endif %}">
+                                                <td class="text-center align-middle">
+                                                    <input type="checkbox" class="tx-select-cb" name="ri_targeted_selected" {% if ri_tx_dict.targeted %}checked{% endif %} onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                </td>
+                                                <td class="fw-bold align-middle">Targeted Therapy</td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="targetedtherapy_ri_intention" {% if read_only or not ri_tx_dict.targeted %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in intention_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.targeted.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" name="targetedtherapy_ri_role" {% if read_only or not ri_tx_dict.targeted %}disabled{% endif %}>
+                                                        <option value="">Select</option>
+                                                        {% for option in role_options %}
+                                                        <option value="{{ option.code }}" {% if ri_tx_dict.targeted.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>Not Applicable</td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_targeted_date" value="{{ ri_tx_dict.targeted.treatment_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.targeted %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_targeted_start" value="{{ ri_tx_dict.targeted.start_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.targeted %}disabled{% endif %} autocomplete="off"></td>
+                                                <td><input type="text" class="form-control form-control-sm date-picker" name="ri_targeted_end" value="{{ ri_tx_dict.targeted.end_date|user_date:request.user|default:'' }}" {% if read_only or not ri_tx_dict.targeted %}disabled{% endif %} autocomplete="off"></td>
+                                            </tr>
+
+                                            <!-- Others -->
+                                            {% if ri_tx_others %}
+                                                {% for tx in ri_tx_others %}
+                                                    <tr {% if not forloop.first %}data-extra-row="ri"{% endif %}>
+                                                        <td class="text-center align-middle">
+                                                            <input type="checkbox" class="tx-select-cb" name="ri_other_selected" checked onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                        </td>
+                                                        <td>
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <span class="fw-bold text-nowrap">Others:</span>
+                                                                <input type="text" class="form-control form-control-sm" name="ri_other_treatment_name" value="{{ tx.other_treatment_name|default:'' }}" required {% if read_only %}disabled{% endif %}>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <select class="form-select form-select-sm" name="others_ri_intention" {% if read_only %}disabled{% endif %}>
+                                                                <option value="">Select</option>
+                                                                {% for option in intention_options %}
+                                                                <option value="{{ option.code }}" {% if tx.intention.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </td>
+                                                        <td>
+                                                            <select class="form-select form-select-sm" name="others_ri_role" {% if read_only %}disabled{% endif %}>
+                                                                <option value="">Select</option>
+                                                                {% for option in role_options %}
+                                                                <option value="{{ option.code }}" {% if tx.role.code == option.code %}selected{% endif %}>{{ option.label }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </td>
+                                                        <td>Not Applicable</td>
+                                                        <td><input type="text" class="form-control form-control-sm date-picker" name="ri_other_date" value="{{ tx.treatment_date|user_date:request.user|default:'' }}" {% if read_only %}disabled{% endif %}></td>
+                                                        <td><input type="text" class="form-control form-control-sm date-picker" name="ri_other_start" value="{{ tx.start_date|user_date:request.user|default:'' }}" {% if read_only %}disabled{% endif %}></td>
+                                                        <td><input type="text" class="form-control form-control-sm date-picker" name="ri_other_end" value="{{ tx.end_date|user_date:request.user|default:'' }}" {% if read_only %}disabled{% endif %}></td>
+                                                    </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr class="tx-row-disabled">
+                                                    <td class="text-center align-middle">
+                                                        <input type="checkbox" class="tx-select-cb" name="ri_other_selected" onchange="toggleTxRow(this)" {% if read_only %}disabled{% endif %}>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span class="fw-bold text-nowrap">Others:</span>
+                                                            <input type="text" class="form-control form-control-sm" name="ri_other_treatment_name" placeholder="Specify..." disabled>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <select class="form-select form-select-sm" name="others_ri_intention" disabled>
+                                                            <option value="">Select</option>
+                                                            {% for option in intention_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <select class="form-select form-select-sm" name="others_ri_role" disabled>
+                                                            <option value="">Select</option>
+                                                            {% for option in role_options %}<option value="{{ option.code }}">{{ option.label }}</option>{% endfor %}
+                                                        </select>
+                                                    </td>
+                                                    <td>Not Applicable</td>
+                                                    <td><input type="text" class="form-control form-control-sm date-picker" name="ri_other_date" disabled></td>
+                                                    <td><input type="text" class="form-control form-control-sm date-picker" name="ri_other_start" disabled></td>
+                                                    <td><input type="text" class="form-control form-control-sm date-picker" name="ri_other_end" disabled></td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="ri_remove_btn" onclick="removeLastOtherRow('ri')" {% if ri_tx_others|length > 1 %}style="display:inline-block;"{% else %}style="display:none;"{% endif %}>
+                                        <i class="fa-solid fa-minus me-1"></i> Remove Last Row
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-secondary" onclick="addOtherTreatmentRow('ri')">
+                                        <i class="fa-solid fa-plus me-1"></i> Add 'Other' Treatment
+                                    </button>
+                                </div>
+
+                                <!-- 30.2 Types of Targeted Therapy -->
+                                <div class="mt-2">
+                                    <div class="detail-label">30.2 Types of Targeted Therapy</div>
+                                    <select name="ri_types_of_targeted_therapy"
+                                        class="form-select form-select-sm"
+                                        onchange="toggleSelectOther(this, 'ri_target_others')" {% if read_only %}disabled{% endif %}>
+                                        <option value="">Select</option>
+                                        {% for option in targeted_therapy_options %}
+                                            <option value="{{ option.code }}"
+                                                {% if core_form.ri_types_of_targeted_therapy and core_form.ri_types_of_targeted_therapy.code == option.code %}selected{% endif %}>
+                                                {{ option.label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="text"
+                                        id="ri_target_others"
+                                        name="ri_target_therapy_others"
+                                        class="form-control form-control-sm mt-1 is-93b8ea5b"
+                                        placeholder="Specify..."
+                                        value="{{ core_form.ri_types_of_targeted_therapy_others|default:'' }}" {% if read_only %}disabled{% endif %}>
+                                </div>
+
+                            </div><!-- /ri_tx_details -->
+                        </div>
+                    </div>
+                        </div>
+                    </div>
+
+        <!-- ============================================================ -->
+        <!-- SECTION V: ADMINISTRATIVE DETAILS                            -->
+        <!-- ============================================================ -->
+        <div class="row">
+            <div class="col-12">
+                <div class="seg-badge"><i class="fa-solid fa-file-signature"></i> Section 5 of 5 - Administrative Details</div>
+                <div class="seg-card">
+                    <div class="seg-ct">Administrative Details</div>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <div class="detail-label">31. NAME OF PERSON COMPLETING FORM</div>
+                            <input type="text" name="name_of_person_completing_form" class="form-control text-uppercase"
+                                value="{{ core_form.name_of_person_completing_form|default:request.user.username }}" {% if read_only %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">32. DATE OF COMPLETION OF THIS FORM</div>
+                            <div class="date-input-wrapper">
+                                <input type="text" name="date_of_completion_of_this_form" class="form-control date-picker"
+                                    value="{{ core_form.date_of_completion_of_this_form|user_date:request.user|default:'' }}" autocomplete="off" {% if read_only %}disabled{% endif %}>
+                                <i class="fa-regular fa-calendar date-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mt-3">
+                            <div class="detail-label">MTDC REGISTRATION NUMBER</div>
+                            <input type="text" name="mtdc_registration_number" class="form-control"
+                                value="{{ core_form.mtdc_registration_number|default:'' }}" {% if read_only %}disabled{% endif %}>
+                        </div>
+                        <div class="col-md-6 mt-3">
+                            <div class="detail-label">MTDC PATIENT ID</div>
+                            <input type="text" name="mtdc_patient_id" class="form-control"
+                                value="{{ core_form.mtdc_patient_id|default:'' }}" {% if read_only %}disabled{% endif %}>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label d-flex align-items-center justify-content-between">
+                                    <span><i class="fa-solid fa-comment-medical me-2 text-icmr-blue"></i>Remarks</span>
+                                </label>
+                                <textarea id="remarks-textarea" name="remarks" class="form-control" rows="4" placeholder="Enter remarks" {% if read_only %}disabled{% endif %}>{{ core_form.remarks|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM ACTION BUTTONS (Save / Cancel) -->
+        <div id="form-actions-container" class="d-flex justify-content-end gap-2 mt-3 mb-2 is-aed2b9c4">
+            <a href="{% url 'core_from:patient_detail' patient.id %}" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="fa-solid fa-xmark me-2"></i>Cancel
+            </a>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                <i class="fa-solid fa-floppy-disk me-2"></i>Save Changes
+            </button>
+        </div>
+
+    </form>
+</div>
+
+
+<script id="edit-core-form-script" src="{% static 'core_from/scripts/edit_core_form.js' %}" data-read-only="{% if read_only %}true{% else %}false{% endif %}"></script>
+
+{% endblock %}

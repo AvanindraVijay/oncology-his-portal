@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OncoCare HIS | Secure Login</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+
+    <link href="{% static 'css/inter.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/font-awesome-6.4.0.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animate.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+    <link rel="stylesheet" href="{% static 'accounts/styles/login.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/login_extracted.css' %}">
+</head>
+
+<body>
+
+    <!-- LEFT: Visual Immersion -->
+    <div class="brand-panel animate__animated animate__fadeInLeft">
+        <div class="brand-content">
+            <div class="brand-logo">
+                <img src="{% static 'images/logos/main_logo.png' %}" alt="OncoCare HIS Logo" style="height: 40px; width: auto;">
+            </div>
+
+            <h1 class="brand-heading">
+                Welcome Back
+            </h1>
+
+            <ul class="feature-list">
+                <li><i class="fa-solid fa-check"></i> Access Patient Registry</li>
+                <li><i class="fa-solid fa-check"></i> Real-time Analytics Dashboard</li>
+                <li><i class="fa-solid fa-check"></i> 256-bit Encrypted Connection</li>
+            </ul>
+        </div>
+
+        <div class="brand-footer">
+            &copy; {% now "Y" %} OncoCare HIS. All Rights Reserved.
+        </div>
+    </div>
+
+    <!-- RIGHT: Functional Form -->
+    <div class="form-panel">
+        <div class="form-wrapper">
+
+            <a href="{% url 'dashboard:landing' %}" class="auth-back-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </a>
+
+            <div class="form-header">
+                <h2>Sign In</h2>
+                <p>Please enter your credentials to proceed.</p>
+            </div>
+
+            <!-- Login Error Banners — same style as logout message -->
+            {% if login_error == 'email_not_found' %}
+            <div class="alert-box animate__animated animate__shakeX">
+                <i class="fa-solid fa-circle-xmark is-06d09796"></i>
+                <span class="is-49cdf874"><strong>Account doesn't exist.</strong> No account found for <strong>{{ submitted_email }}</strong>. <a href="{% url 'accounts:signup' %}" class="is-cf05edce">Create one?</a></span>
+            </div>
+            {% elif login_error == 'wrong_password' %}
+            <div class="alert-box animate__animated animate__shakeX">
+                <i class="fa-solid fa-triangle-exclamation is-06d09796"></i>
+                <span class="is-49cdf874"><strong>Incorrect password</strong> for <strong>{{ submitted_email }}</strong>. Please try again.</span>
+            </div>
+            {% elif login_error == 'pending_approval' %}
+            <div class="alert-box animate__animated animate__shakeX is-676ffe6f">
+                <i class="fa-solid fa-clock is-06d09796"></i>
+                <span class="is-49cdf874"><strong>Account pending approval.</strong> An admin must approve your account before you can sign in.</span>
+            </div>
+            {% elif login_error == 'invalid_captcha' %}
+            <div class="alert-box animate__animated animate__shakeX">
+                <i class="fa-solid fa-robot is-06d09796"></i>
+                <span class="is-49cdf874"><strong>Invalid Captcha.</strong> Please verify you are human and try again.</span>
+            </div>
+            {% endif %}
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert-box animate__animated animate__shakeX">
+                <i class="fa-solid fa-circle-exclamation is-06d09796"></i>
+                <span class="is-49cdf874">{{ message }}</span>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="id_email">Email or Mobile Number</label>
+                    <div class="input-wrapper">
+                        <input type="text" name="username" id="id_email" class="form-control" placeholder="Enter Email or Mobile Number" data-prefill="{{ submitted_email|escapejs }}" required>
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" name="password" id="id_password" class="form-control has-toggle" placeholder="••••••••" required>
+                        <i class="fa-solid fa-lock"></i>
+                        <button type="button" class="pwd-toggle-btn" data-target="id_password" aria-label="Show password" title="Show / Hide Password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group captcha-block">
+                    <label>Human Verification</label>
+                    <div class="captcha-render-container" style="display:none;">
+                        {{ captcha_form.captcha }}
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 12px;">
+                        <div class="captcha-image-dest" style="border: 1px solid #d1d5db; border-radius: 6px; padding: 2px; background: #fff; line-height: 0;"></div>
+                        <button type="button" class="refresh-captcha-btn" style="background: #fff; border: 1px solid #d1d5db; padding: 8px 12px; border-radius: 6px; cursor: pointer; color: #4b5563; display: flex; align-items: center; gap: 6px; font-size: 14px; transition: 0.2s;">
+                            <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="input-wrapper">
+                        <span class="captcha-input-dest"></span>
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    {% if captcha_form.captcha.errors %}
+                        <div class="is-626c163e" style="margin-top: 8px;">
+                            {{ captcha_form.captcha.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Hidden Next Redirect -->
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <button type="submit" class="btn-submit">
+                    Access Portal <i class="fa-solid fa-arrow-right-to-bracket is-43ae80ab"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <a href="{% url 'accounts:forgot_password' %}" class="text-muted-link">Forgot Password?</a>
+                <span>New here? <a href="{% url 'accounts:signup' %}">Create Account</a></span>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="{% static 'accounts/scripts/login.js' %}"></script>
+    <script src="{% static 'accounts/scripts/captcha_refresh.js' %}"></script>
+
+</body>
+
+</html>

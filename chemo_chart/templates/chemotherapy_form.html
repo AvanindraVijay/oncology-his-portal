@@ -1,0 +1,318 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+
+<!-- Flatpickr -->
+<link rel="stylesheet" href="{% static 'css/flatpickr.min.css' %}">
+<script src="{% static 'js/flatpickr.min.js' %}"></script>
+
+<link rel="stylesheet" href="{% static 'chemo_chart/styles/chemotherapy_form.css' %}">
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Print Header -->
+    <div class="print-hd">
+        <h1>OncoCare HIS — Chemotherapy Administration Chart</h1>
+        <p class="fw-bold" id="cc-print-date-display">Date: </p>
+    </div>
+
+    <!-- ══ HEADER ══ -->
+    <div class="d-flex justify-content-between align-items-end mb-4 no-print">
+        <div>
+            <span class="badge bg-white text-icmr-blue border border-icmr-blue mb-2 shadow-sm">💉 ONCOLOGY MODULE</span>
+            <h3 class="fw-bold text-icmr-blue mb-0">Chemotherapy Administration Chart</h3>
+            <p class="text-muted small mb-0 fw-semibold">Day care instructions and patient-wise chemotherapy charts</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="print-chemotherapy-form" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="fa-solid fa-print me-1"></i> Print Chart
+            </button>
+            <button id="clear-chemotherapy-form" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="fa-solid fa-eraser me-1"></i> Clear Chart
+            </button>
+            <a href="{% url 'dashboard:patient_dashboard' patient.id %}" class="btn-premium-back text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ PATIENT STRIP ══ -->
+    <div class="patient-strip animate-down">
+        <div>
+            <div class="ps-name">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+            <div class="ps-meta">
+                <i class="fa-solid fa-id-card me-1"></i>{{ patient.hbcr_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-venus-mars me-1"></i>{{ patient.Gender.code|title }}, {{ patient.age }} yrs
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-calendar me-1"></i>Reg: {{ patient.date_reg|user_date:request.user|default:"--" }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="ps-tag"><i class="fa-solid fa-lungs me-1"></i>{{ patient.primary_site_description|default:"Cancer" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-layer-group me-1"></i>Stage {{ patient.composite_stage|default:"N/A" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-weight-scale me-1"></i>BSA: {{ patient_bsa|default:"--" }} m²</span>
+        </div>
+    </div>
+
+    <!-- ══ MAIN FORM ══ -->
+    <form
+        id="chemotherapyForm"
+        method="POST"
+        novalidate
+        data-selected-protocol="{{ selected_protocol|default:'' }}"
+        data-protocol-detail-url="{% url 'chemo_chart:protocol_detail_json' 0 %}"
+        data-loaded-drugs="[]"
+    >
+        {% csrf_token %}
+
+        <!-- ── SECTION 1: PROTOCOL LIBRARY ── -->
+        <div class="card card-banger no-print protocol-library-card">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-cubes"></i> Protocol Library — 100+ Chemotherapy Templates
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label-styled">Tumour Type</label>
+                    <select id="protocol_tumour" name="protocol_tumour" class="form-select">
+                        <option value="">All Tumour Types</option>
+                        {% for tumour in tumour_types %}
+                            <option value="{{ tumour }}" {% if tumour == selected_tumour %}selected{% endif %}>{{ tumour }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label-styled">Select Protocol Template</label>
+                    <select id="protocol_select" name="protocol_name" class="form-select">
+                        <option value="">— Choose protocol —</option>
+                        {% for protocol in protocols %}
+                            <option value="{{ protocol.id }}" data-tumours="{{ protocol.tumour_label }}" {% if protocol.id|stringformat:"s" == selected_protocol|stringformat:"s" %}selected{% endif %}>
+                                {{ protocol.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" id="load-protocol-button" class="btn btn-teal text-white w-100 fw-bold rounded-pill load-protocol-button">
+                        <i class="fa-solid fa-download me-1"></i> Load Protocol
+                    </button>
+                </div>
+            </div>
+
+            <!-- Protocol Preview Box -->
+            <div id="protocol_preview" class="mt-3 p-3 rounded border border-info border-opacity-25 bg-info bg-opacity-10 text-info fw-semibold protocol-preview is-hidden">
+            </div>
+        </div>
+
+        <div id="protocol_load_prompt" class="alert alert-info border-info text-center fw-semibold">
+            <i class="fa-solid fa-circle-info me-2"></i>
+            Select a protocol and click <strong>Load Protocol</strong> to open the chemotherapy form.
+        </div>
+
+        <div id="protocol_loaded_content" class="is-hidden">
+
+        <!-- ── SECTION 2: PATIENT & REGIMEN DETAILS ── -->
+        <div class="card card-banger">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-hospital-user"></i> Patient & Regimen Details
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-3 col-6">
+                    <label class="form-label-styled">Body Weight (kg) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.1" name="weight" id="cc_wt" class="form-control" placeholder="e.g. 65"
+                           value="{{ chemo_data.weight|default:patient.weight_kg|default:'' }}" required>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label-styled">BSA (m²) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" name="bsa" id="cc_bsa" class="form-control" placeholder="e.g. 1.7"
+                           value="{{ chemo_data.bsa|default:patient_bsa|default:'' }}" required>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label-styled">Cycle No. <span class="text-danger">*</span></label>
+                    <input type="number" name="cycle_number" id="cc_cycle" class="form-control" placeholder="e.g. 3"
+                           value="{{ chemo_data.cycle_number|default:'' }}" required>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label-styled">Date of Administration <span class="text-danger">*</span></label>
+                    <div class="date-input-wrapper">
+                        <input type="text" name="administration_date" id="cc_date" class="form-control date-picker" placeholder="DD/MM/YYYY"
+                               value="{{ chemo_data.administration_date|default:'' }}" required>
+                        <i class="fa-regular fa-calendar date-icon"></i>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-12">
+                    <label class="form-label-styled">Treating Physician <span class="text-danger">*</span></label>
+                    <input type="text" name="treating_physician" id="cc_dr" class="form-control" placeholder="Dr. Name"
+                           value="{{ chemo_data.treating_physician|default:request.user.username|upper }}" required>
+                </div>
+                <div class="col-md-3 col-12">
+                    <label class="form-label-styled">Ward / Unit <span class="text-danger">*</span></label>
+                    <input type="text" name="ward" id="cc_ward" class="form-control" placeholder="e.g. Day Care, Oncology OPD"
+                           value="{{ chemo_data.ward|default:'Day Care' }}" required>
+                </div>
+                <div class="col-md-3 col-12">
+                    <label class="form-label-styled">Known Allergies <span class="text-danger">*</span></label>
+                    <input type="text" name="allergies" id="cc_allergy" class="form-control" placeholder="e.g. NKDA or penicillin"
+                           value="{{ chemo_data.allergies|default:'NKDA' }}" required>
+                </div>
+                <div class="col-md-3 col-12">
+                    <label class="form-label-styled">Last Cycle Date</label>
+                    <div class="date-input-wrapper">
+                        <input type="text" name="last_cycle_date" id="cc_last" class="form-control date-picker" placeholder="DD/MM/YYYY"
+                               value="{{ chemo_data.last_cycle_date|default:'' }}">
+                        <i class="fa-regular fa-calendar date-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 3: DRUG SCHEDULE TABLE ── -->
+        <div class="card card-banger">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-header-strip mb-0 flex-grow-1">
+                    <i class="fa-solid fa-syringe"></i> Prescribed Drug Schedule
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4 no-print ms-3 add-chemo-row">
+                    <i class="fa-solid fa-plus me-1"></i> Add Drug Row
+                </button>
+            </div>
+
+            <p class="text-muted small mb-3">
+                Specify prescribed doses. For dynamic auto-calculation, enter dose values followed by <strong>mg/m²</strong> (multiplies by BSA) or <strong>mg/kg</strong> (multiplies by Weight). Otherwise, enter a flat amount.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-custom" id="chemoTable">
+                    <thead>
+                        <tr>
+                            <th class="column-5">#</th>
+                            <th class="column-25">Drug Name <span class="text-danger">*</span></th>
+                            <th class="column-15">Dose/m² or flat <span class="text-danger">*</span></th>
+                            <th class="column-15">Calculated Dose <span class="text-danger">*</span></th>
+                            <th class="column-15">Diluent & Volume <span class="text-danger">*</span></th>
+                            <th class="column-10">Route <span class="text-danger">*</span></th>
+                            <th class="column-10">Duration / Rate <span class="text-danger">*</span></th>
+                            <th class="column-5 text-center no-print">✕</th>
+                        </tr>
+                    </thead>
+                    <tbody id="chemoRows">
+                        <!-- Dynamic Rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3 no-print">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4 add-chemo-row">
+                    <i class="fa-solid fa-plus me-1"></i> Add Drug Row
+                </button>
+            </div>
+        </div>
+
+        <!-- ── SECTION 4: SUPPORTIVE CARE & NURSING INSTRUCTIONS ── -->
+        <div class="card card-banger">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-heart-pulse"></i> Supportive Care & Nursing Instructions
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6 col-12">
+                    <label class="form-label-styled">Pre-hydration</label>
+                    <textarea name="pre_hydration" id="cc_prehydr" class="form-control" rows="3" placeholder="e.g. 1L NS over 1hr before Cisplatin">{{ chemo_data.pre_hydration|default:'' }}</textarea>
+                </div>
+                <div class="col-md-6 col-12">
+                    <label class="form-label-styled">Post-hydration</label>
+                    <textarea name="post_hydration" id="cc_posthydr" class="form-control" rows="3" placeholder="e.g. 500mL DNS over 2hrs after chemo">{{ chemo_data.post_hydration|default:'' }}</textarea>
+                </div>
+                <div class="col-md-6 col-12">
+                    <label class="form-label-styled">Antiemetic Protocol</label>
+                    <textarea name="antiemetic_protocol" id="cc_antiemetic" class="form-control" rows="3" placeholder="e.g. Ondansetron 8mg IV + Dexamethasone 8mg IV">{{ chemo_data.antiemetic_protocol|default:'' }}</textarea>
+                </div>
+                <div class="col-md-6 col-12">
+                    <label class="form-label-styled">G-CSF / Growth Factors</label>
+                    <textarea name="gcsf" id="cc_gcsf" class="form-control" rows="3" placeholder="e.g. Filgrastim 300mcg SC D3-D7">{{ chemo_data.gcsf|default:'' }}</textarea>
+                </div>
+                <div class="col-md-6 col-12">
+                    <label class="form-label-styled">Monitoring During Infusion</label>
+                    <textarea name="monitoring" id="cc_monitor" class="form-control" rows="3" placeholder="e.g. BP, HR, SpO2 every 30 mins; watch for hypersensitivity">{{ chemo_data.monitoring|default:'' }}</textarea>
+                </div>
+                <div class="col-md-6 col-12">
+                    <label class="form-label-styled">Additional Nursing Instructions</label>
+                    <textarea name="additional_nursing" id="cc_extra" class="form-control" rows="3" placeholder="Precautions, extravasation protocol, emergency contacts…">{{ chemo_data.additional_nursing|default:'' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 5: EMERGENCY CONTACTS ── -->
+        <div class="card card-banger">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-phone-flip"></i> Emergency Contacts
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label-styled">Patient Emergency Contact <span class="text-danger">*</span></label>
+                    <input type="text" name="emergency_contact" id="cc_emcontact" class="form-control" placeholder="Contact number or relative name"
+                           value="{{ chemo_data.emergency_contact|default:'' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-styled">On-call Oncologist <span class="text-danger">*</span></label>
+                    <input type="text" name="oncall_oncologist" id="cc_oncall" class="form-control" placeholder="Dr. Name / Mobile number"
+                           value="{{ chemo_data.oncall_oncologist|default:'' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-styled">Pharmacy Contact <span class="text-danger">*</span></label>
+                    <input type="text" name="pharmacy_contact" id="cc_pharmacy" class="form-control" placeholder="Pharmacy extension or number"
+                           value="{{ chemo_data.pharmacy_contact|default:'' }}" required>
+                </div>
+            </div>
+        </div>
+        </div>
+
+    </form>
+
+    <!-- ══ STICKY FOOTER ══ -->
+    <div id="chemotherapy_form_footer" class="sticky-medical-footer no-print">
+        <a href="{% url 'dashboard:patient_dashboard' patient.id %}" class="btn-premium-footer-back text-decoration-none">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Cancel / Back</span>
+        </a>
+
+        <button type="submit" form="chemotherapyForm" id="save_chemotherapy_btn" class="save-chemotherapy-button">
+            <span>Save Chemotherapy Record</span>
+            <i class="fa-solid fa-floppy-disk"></i>
+        </button>
+    </div>
+
+</div>
+
+<!-- ══ CUSTOM MODAL FOR PROTOCOL ACTIONS ══ -->
+<div class="modal fade fade-scale no-print is-63d3f2c7" id="protocolModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg is-d850e378">
+            <div class="modal-header text-white is-998e649b" id="protocolModalHeader">
+                <h6 class="modal-title fw-bold is-15fe0dac" id="protocolModalTitle">
+                    <i class="fa-solid fa-circle-info me-2"></i>Protocol Template
+                </h6>
+                <button type="button" class="btn-close btn-close-white is-43701771" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 is-c576444e" id="protocolModalBody">
+                <!-- Dynamically populated -->
+            </div>
+            <div class="modal-footer border-0 p-3 is-80e07db1" id="protocolModalFooter">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ SCRIPT LIBRARY & BUSINESS LOGIC ══ -->
+<script src="{% static 'chemo_chart/scripts/chemotherapy_form.js' %}"></script>
+
+{% endblock %}

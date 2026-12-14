@@ -1,0 +1,332 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OncoCare HIS | Unified Oncology Information System</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    
+    <!-- Modern Fonts -->
+    <link href="{% static 'css/outfit_inter.css' %}" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="{% static 'css/bootstrap-5.3.8.min.css' %}" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="{% static 'css/font-awesome-6.4.0.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+    <!-- Landing Page Custom Styling -->
+    <link rel="stylesheet" href="{% static 'dashboard/styles/landing.css' %}">
+</head>
+<body>
+
+    <!-- 1. GLASS NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-glass">
+        <div class="container-fluid px-lg-5">
+            <a class="navbar-brand d-flex align-items-center gap-3" href="#">
+                <img src="{% static 'images/Logo.png' %}" alt="OncoCare Logo" height="46" class="is-48e07660">
+                <div class="d-flex flex-column is-2f1ff499">
+                    <span class="brand-font fw-bold text-icmr-navy is-14fa8787">OncoCare HIS</span>
+                    <span class="small text-muted is-bd1b19ff">Unified Oncology Registry & Clinical System</span>
+                </div>
+            </a>
+            
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-4">
+                    <li class="nav-item"><a class="nav-link" href="#modules">Clinical Modules</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#stats">System Metrics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About System</a></li>
+                    <li class="nav-item">
+                        <a href="{% url 'accounts:login' %}" class="btn-login shadow-sm">
+                            Staff Login <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. HERO SECTION -->
+    <section class="hero-section">
+        <div class="container px-lg-4">
+            <div class="row align-items-center g-5">
+                
+                <!-- Left Text Content -->
+                <div class="col-lg-6 hero-text-col">
+                    <div class="stats-pill animate-up">
+                        <div class="live-dot"></div>
+                        <span class="fw-bold text-dark small is-39ece075">LIVE: Clinical Oncology Network Active</span>
+                    </div>
+
+                    <h1 class="hero-title animate-up">
+                        Unified Oncology<br>
+                        <span class="hero-gradient-text">Information System</span>
+                    </h1>
+                    
+                    <p class="hero-desc animate-up">
+                        A dedicated clinical workspace for patient registration, chemotherapy scheduling, radiotherapy logging, and longitudinal care tracking.
+                    </p>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 animate-up">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-hero-primary btn-lg rounded-pill px-5 py-3 shadow-lg fw-bold">
+                            Staff Login <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i>
+                        </a>
+                        <a href="#modules" class="btn btn-outline-secondary btn-lg rounded-pill px-4 py-3 fw-semibold">
+                            Explore Modules <i class="fa-solid fa-chevron-down ms-2 small"></i>
+                        </a>
+                    </div>
+
+                    <div class="hero-subtext mt-4 animate-up text-muted small d-flex align-items-center gap-3">
+                        <span><i class="fa-solid fa-shield-halved text-teal me-1"></i> Secure Role-Based Portal</span>
+                        <span>•</span>
+                        <span><i class="fa-solid fa-lock text-navy me-1"></i> Authorized Medical Staff Only</span>
+                    </div>
+                </div>
+
+                <!-- Right 3D Visual (Custom Three.js DNA Helix) -->
+                <div class="col-lg-6 position-relative">
+                    <div class="model-container animate-fade" id="modelContainer">
+                        <!-- Loading Overlay / Fallback -->
+                        <div class="model-loader d-flex flex-column align-items-center justify-content-center" id="splineLoader">
+                            <div class="spinner-border text-teal mb-3 is-395758cb" role="status">
+                                <span class="visually-hidden">Loading 3D Visual...</span>
+                            </div>
+                            <div class="small fw-semibold text-muted font-monospace">Initializing 3D Model...</div>
+                        </div>
+
+                        <!-- Three.js DNA Canvas -->
+                        <div id="dnaCanvas" class="is-3c845803"></div>
+                    </div>
+                    
+                    <!-- Floating Glass Badge Overlay -->
+                    <div class="floating-glass-badge animate-up d-none d-lg-flex">
+                        <div class="bg-teal-subtle text-teal rounded-circle d-flex align-items-center justify-content-center shadow-sm icon-circle">
+                            <i class="fa-solid fa-notes-medical"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold brand-font text-navy">Comprehensive Care</h5>
+                            <small class="text-muted fw-semibold">Chemotherapy & Radiation Logs</small>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. DYNAMIC STATS BANNER -->
+    <section class="stats-banner py-4" id="stats">
+        <div class="container px-lg-4">
+            <div class="stats-wrapper p-4 rounded-4 shadow-sm animate-card">
+                <div class="row g-4 text-center text-md-start align-items-center">
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item ps-md-3 border-start-highlight">
+                            <h2 class="fw-bold brand-font text-navy mb-0">1,500+</h2>
+                            <span class="small text-muted fw-semibold">Registered Patients</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item ps-md-3 border-start-highlight">
+                            <h2 class="fw-bold brand-font text-teal mb-0">400+</h2>
+                            <span class="small text-muted fw-semibold">Active Chemotherapy Regimens</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item ps-md-3 border-start-highlight">
+                            <h2 class="fw-bold brand-font text-navy mb-0">98%</h2>
+                            <span class="small text-muted fw-semibold">Follow-up Audit Completion</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item ps-md-3 border-start-highlight">
+                            <h2 class="fw-bold brand-font text-teal mb-0">24/7</h2>
+                            <span class="small text-muted fw-semibold">Clinical Data Availability</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. BENTO GRID CLINICAL MODULES -->
+    <section class="py-5" id="modules">
+        <div class="container px-lg-4">
+            
+            <div class="text-center mb-5 animate-up">
+                <span class="badge bg-teal-subtle text-teal fw-bold px-3 py-2 rounded-pill mb-2">Integrated Oncology Suite</span>
+                <h2 class="fw-bold brand-font text-navy display-6">Core Clinical Workflows</h2>
+                <p class="text-muted mx-auto is-4d1e5c7d">Streamlined digital tools designed specifically for oncologists, residents, and hospital reception staff.</p>
+            </div>
+
+            <div class="bento-container">
+                
+                <!-- Card 1: Large (Patient Registry) -->
+                <div class="bento-card bento-large animate-card">
+                    <div>
+                        <div class="card-icon"><i class="fa-solid fa-hospital-user"></i></div>
+                        <h3 class="brand-font text-navy">Patient Registry & Intake</h3>
+                        <p class="text-muted mt-2">Centralized demographic profiling, HBCR identifier assignment, and streamlined OPD registration.</p>
+                    </div>
+                    <div class="bento-preview-box">
+                        <div class="d-flex align-items-center justify-content-between w-100 px-3 py-2 bg-white rounded-3 shadow-sm border">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary text-white rounded-circle">P</span>
+                                <span class="fw-semibold small">HBCR Patient Intake & Indexing</span>
+                            </div>
+                            <span class="badge bg-success-subtle text-success small fw-bold">Active Registry</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Chemotherapy Charting -->
+                <div class="bento-card animate-card">
+                    <div class="card-icon"><i class="fa-solid fa-vial-circle-check"></i></div>
+                    <h5 class="brand-font text-navy">Chemotherapy Charting</h5>
+                    <p class="small text-muted mt-2">Precise drug regimen logs, cycle planning, and toxicities monitoring.</p>
+                </div>
+
+                <!-- Card 3: Radiation Therapy -->
+                <div class="bento-card animate-card">
+                    <div class="card-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                    <h5 class="brand-font text-navy">Radiation Therapy</h5>
+                    <p class="small text-muted mt-2">Fractionation dosage planning, beam parameters, and site-wise logs.</p>
+                </div>
+
+                <!-- Card 4: Tall (Follow-up & Survival) -->
+                <div class="bento-card bento-tall animate-card bento-dark-card">
+                    <div>
+                        <div class="card-icon card-icon-dark"><i class="fa-solid fa-chart-line"></i></div>
+                        <h3 class="brand-font">Longitudinal Follow-up</h3>
+                        <p class="text-white-50 mt-2">Comprehensive recurrence tracking, disease-free survival metrics, and patient visit logs.</p>
+                    </div>
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                            <span class="text-white-50">Active Follow-ups</span> <span class="fw-bold">850+</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                            <span class="text-white-50">Remission Audits</span> <span class="fw-bold">420+</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                            <span class="text-white-50">Recurrence Alerts</span> <span class="fw-bold text-warning">Scheduled</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-white-50">Status Sync</span> <span class="fw-bold text-success">Real-time</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5: Surgical Oncology -->
+                <div class="bento-card animate-card">
+                    <div class="card-icon"><i class="fa-solid fa-scalpel"></i></div>
+                    <h5 class="brand-font text-navy">Surgical Procedures</h5>
+                    <p class="small text-muted mt-2">Detailed surgical intent logs, histopathology findings, and outcome tracking.</p>
+                </div>
+
+                <!-- Card 6: Day Care Management -->
+                <div class="bento-card animate-card">
+                    <div class="card-icon"><i class="fa-solid fa-bed-pulse"></i></div>
+                    <h5 class="brand-font text-navy">Day Care Queue</h5>
+                    <p class="small text-muted mt-2">Short-stay bed management and ambulatory procedure tracking.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. SYSTEM ABOUT / COMPLIANCE BANNER -->
+    <section class="py-5 bg-light-subtle border-top" id="about">
+        <div class="container px-lg-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8 animate-up">
+                    <span class="badge bg-navy-subtle text-navy fw-bold px-3 py-2 rounded-pill mb-2">High Security & Standardization</span>
+                    <h3 class="fw-bold brand-font text-navy">Built for Clinical Accuracy & Data Standards</h3>
+                    <p class="text-muted mb-0">Adhering to standardized clinical oncology registry protocols. Encrypted multi-tier access control for doctors, resident physicians, and reception administrators.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end animate-up">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-hero-primary btn-lg rounded-pill px-4 py-3 fw-bold shadow-sm">
+                        Access Clinical Portal <i class="fa-solid fa-lock ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. LANDING PAGE FOOTER -->
+    <footer class="landing-footer pt-5 pb-4 border-top">
+        <div class="container px-lg-4">
+            <div class="row g-4 pb-4 border-bottom">
+                <!-- Col 1: Brand info & Warning -->
+                <div class="col-lg-5">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="{% static 'images/Logo.png' %}" alt="OncoCare Logo" height="42">
+                        <div>
+                            <h5 class="fw-bold brand-font text-navy mb-0">OncoCare HIS</h5>
+                            <span class="small text-muted">Unified Cancer Registry & Clinical System</span>
+                        </div>
+                    </div>
+                    <p class="small text-muted pe-lg-4">
+                        A specialized hospital information system supporting oncological care delivery, chemotherapy protocol management, and cancer registry documentation.
+                    </p>
+                    <div class="p-3 bg-light rounded-3 border d-inline-block">
+                        <span class="small fw-semibold text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Authorized Medical Access Only</span>
+                        <div class="small text-muted mt-1 is-af89d6d6">Unauthorized access or data extraction is strictly prohibited.</div>
+                    </div>
+                </div>
+
+                <!-- Col 2: Institutional Development & Maintenance Credits -->
+                <div class="col-lg-4">
+                    <h6 class="fw-bold brand-font text-navy mb-3">Development & Maintenance</h6>
+                    <div class="d-flex flex-column gap-2 small">
+                        <div>
+                            <span class="text-muted">Designed & Developed by:</span><br>
+                            <strong class="text-dark">Avanindra Vijay</strong>
+                        </div>
+                        <div class="mt-2">
+                            <span class="text-muted">Maintained by:</span><br>
+                            <strong class="text-dark">Hospital Administration</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 3: Institutional Credits -->
+                <div class="col-lg-3">
+                    <h6 class="fw-bold brand-font text-navy mb-3">System Credits</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="logo-placeholder-box" title="Avanindra Vijay">
+                            <span class="fw-bold text-teal small">Avanindra Vijay</span>
+                            <span class="nano-text text-muted">Developer</span>
+                        </div>
+                        <div class="logo-placeholder-box" title="Hospital Admin">
+                            <span class="fw-bold text-navy small">Hospital Admin</span>
+                            <span class="nano-text text-muted">Maintainer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Credits Bar -->
+            <div class="pt-3 d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 small text-muted">
+                <div>
+                    Designed and developed by <strong>Avanindra Vijay</strong> and maintained by <strong>Hospital Admin</strong>.
+                </div>
+                <div class="font-monospace">
+                    &copy; {% now "Y" %} OncoCare HIS. All Rights Reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Three.js (for 3D DNA Helix) -->
+    <script src="{% static 'js/three.min.js' %}"></script>
+    <!-- GSAP Animations -->
+    <script src="{% static 'js/gsap.min.js' %}"></script>
+    <!-- DNA Helix Renderer (must load after Three.js) -->
+    <script src="{% static 'dashboard/scripts/dna-helix.js' %}"></script>
+    <!-- Landing Page Animations -->
+    <script src="{% static 'dashboard/scripts/landing.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+/* ========================================================================
+   ICMR NCDIR - Responsive Layout Overrides
+   ======================================================================== */
+
+/* ------------------------------------------------------------------------
+   1. Form Grid Overrides (For Laptops and Tablets)
+   ------------------------------------------------------------------------ */
+
+/* Target laptop viewports with sidebar expanded */
+@media (max-width: 1399.98px) {
+    /* If the sidebar is open, squash standard 3 and 4 column form grids to 2 columns */
+    body:not(.sidebar-collapsed) .reg-page .fg3,
+    body:not(.sidebar-collapsed) .reg-page .fg4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body:not(.sidebar-collapsed) .reg-page .comorbidity-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    /* Adjust Bootstrap flex columns inside cards to prevent squashing */
+    body:not(.sidebar-collapsed) .card-banger .row > [class*="col-md-3"],
+    body:not(.sidebar-collapsed) .card-banger .row > [class*="col-md-4"] {
+        flex: 0 0 auto !important;
+        width: 50% !important;
+    }
+}
+
+/* Tablet portrait and mobile viewports (sidebar hidden) */
+@media (max-width: 991.98px) {
+    /* Collapse all multi-column layout grids into a single-column layout */
+    .reg-page .fg2,
+    .reg-page .fg3,
+    .reg-page .fg4 {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .reg-page .fl.s2 {
+        grid-column: auto !important;
+    }
+
+    .reg-page .comorbidity-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Stack Bootstrap grid columns in cards to full-width */
+    .card-banger .row > [class*="col-md-3"],
+    .card-banger .row > [class*="col-md-4"],
+    .card-banger .row > [class*="col-md-6"] {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+    }
+}
+
+/* ------------------------------------------------------------------------
+   2. Sticky Footer Alignment (Alignment with Sidebar States)
+   ------------------------------------------------------------------------ */
+
+/* Center sticky footer in the main content area rather than the viewport */
+body:not(.sidebar-collapsed) .sticky-medical-footer {
+    left: calc(50% + 130px) !important;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.sidebar-collapsed .sticky-medical-footer {
+    left: calc(50% + 35px) !important;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 991.98px) {
+    body .sticky-medical-footer,
+    body.sidebar-collapsed .sticky-medical-footer {
+        left: 50% !important;
+        width: 95% !important;
+    }
+}
+
+/* ------------------------------------------------------------------------
+   3. Patient Context Ribbon & Quick Action Grid Overrides
+   ------------------------------------------------------------------------ */
+
+/* Allow patient ribbon details to wrap on medium/tablet viewports instead of clipping */
+@media (max-width: 1199.98px) {
+    .patient-ribbon {
+        height: auto !important;
+        min-height: 50px !important;
+        padding: 10px 15px !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+
+    .patient-ribbon .d-flex {
+        flex-wrap: wrap !important;
+        gap: 8px 12px !important;
+    }
+
+    .patient-ribbon .vr {
+        display: none !important; /* Hide separator lines when wrapped */
+    }
+}
+
+/* Convert the vital cards strip on patient dashboard from uneven flex rows to a clean grid */
+@media (max-width: 991.98px) {
+    .vitals-container > .d-flex {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+        gap: 12px !important;
+    }
+    
+    .vitals-container > .d-flex > .flex-fill {
+        flex: none !important;
+        width: 100% !important;
+    }
+}
+
+/* ------------------------------------------------------------------------
+   4. Table & Bento Grid Responsiveness Adjustments
+   ------------------------------------------------------------------------ */
+
+/* Force high-density tables without responsive wrappers to scroll horizontally on small screens */
+@media (max-width: 1199.98px) {
+    .table-custom,
+    #chemoTable,
+    #prescription_table,
+    #dc_drugs_table,
+    #dc_day_register_table,
+    #brachytherapy_table,
+    .table-medical,
+    .table-clinical {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+}
+
+/* Stack the Patient Dashboard Bento Grid on laptops when the sidebar is expanded */
+@media (max-width: 1399.98px) {
+    body:not(.sidebar-collapsed) .bento-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Tighten padding inside dashboard cards and timelines on small screens */
+@media (max-width: 767.98px) {
+    .dashboard-card {
+        padding: 15px !important;
+    }
+    
+    .timeline-scroll-container {
+        padding: 15px 5px 10px 20px !important;
+    }
+}
+
+

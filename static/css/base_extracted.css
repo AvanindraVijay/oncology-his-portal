@@ -1,0 +1,92 @@
+.smart-search-container {
+            position: relative;
+        }
+        .autocomplete-search-dropdown {
+            position: absolute;
+            background: var(--bs-body-bg, #ffffff);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            z-index: 9999;
+            max-height: 350px;
+            overflow-y: auto;
+            display: none;
+            padding: 8px 0;
+        }
+        [data-bs-theme="dark"] .autocomplete-search-dropdown {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .autocomplete-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0,0,0,0.02);
+            text-decoration: none;
+        }
+        [data-bs-theme="dark"] .autocomplete-item {
+            border-bottom-color: rgba(255,255,255,0.02);
+        }
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+        .autocomplete-item:hover, .autocomplete-item.active {
+            background-color: rgba(23, 162, 184, 0.08);
+            text-decoration: none;
+        }
+        .autocomplete-item .pat-info {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        .autocomplete-item .pat-name {
+            font-weight: 600;
+            color: var(--bs-body-color, #2d3748);
+            font-size: 0.9rem;
+        }
+        .autocomplete-item .pat-uhid {
+            font-size: 0.75rem;
+            color: var(--icmr-teal, #17a2b8);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .autocomplete-item .pat-meta {
+            font-size: 0.75rem;
+            color: #718096;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        [data-bs-theme="dark"] .autocomplete-item .pat-meta {
+            background: rgba(255, 255, 255, 0.08);
+            color: #a0aec0;
+        }
+        .autocomplete-no-results {
+            padding: 16px;
+            text-align: center;
+            color: #718096;
+            font-size: 0.85rem;
+        }
+        .autocomplete-spinner {
+            padding: 12px;
+            text-align: center;
+            color: var(--icmr-teal, #17a2b8);
+        }
+        [data-bs-theme="dark"] #globalPatientSearchInput {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+            color: #fff !important;
+        }
+        [data-bs-theme="dark"] #globalPatientSearchInput::placeholder {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+        #globalPatientSearchInput:focus {
+            border-color: var(--icmr-teal, #17a2b8) !important;
+            box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25) !important;
+            background-color: var(--bs-body-bg, #ffffff) !important;
+        }
+

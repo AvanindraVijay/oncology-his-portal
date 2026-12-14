@@ -1,0 +1,197 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'accounts/styles/user_edit.css' %}">
+
+<div class="registry-container py-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small">
+                        <a href="{% url 'dashboard:admin_home' %}" class="text-decoration-none text-muted">User Management</a>
+                    </li>
+                    <li class="breadcrumb-item small active text-icmr-blue fw-bold">Create Staff Account</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold text-icmr-blue mb-0">
+                <i class="fas fa-user-plus me-2"></i>Create Staff Account
+            </h3>
+            <p class="text-muted small mb-0 mt-1">
+                Account will be created in this tenant's schema and immediately approved.
+            </p>
+        </div>
+    </div>
+
+    <div class="edit-personnel-wrapper">
+        <div class="edit-card animate__animated animate__fadeInUp">
+
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+                        {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" id="create-staff-form" novalidate>
+                {% csrf_token %}
+
+                {# ── Name row ── #}
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <label class="form-label fw-semibold" for="id_first_name">
+                            First Name <span class="text-danger">*</span>
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="id_last_name">
+                            Last Name <span class="text-danger">*</span>
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# ── Contact row ── #}
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <label class="form-label fw-semibold" for="id_email">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="id_mobile_number">
+                            Mobile Number <span class="text-danger">*</span>
+                        </label>
+                        {{ form.mobile_number }}
+                        {% if form.mobile_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.mobile_number.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# ── Role & Department row ── #}
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <label class="form-label fw-semibold" for="id_staff_role">
+                            Role <span class="text-danger">*</span>
+                        </label>
+                        {{ form.role }}
+                        {% if form.role.errors %}
+                            <div class="text-danger small mt-1">{{ form.role.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="id_staff_department">
+                            Department <span class="text-muted small">(optional)</span>
+                        </label>
+                        {{ form.department }}
+                        {% if form.department.errors %}
+                            <div class="text-danger small mt-1">{{ form.department.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# ── Password row ── #}
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <label class="form-label fw-semibold" for="id_password">
+                            Password <span class="text-danger">*</span>
+                        </label>
+                        {{ form.password }}
+                        <div class="text-muted small mt-1">
+                            Min 8 chars · uppercase · lowercase · digit · special character
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="id_confirm_password">
+                            Confirm Password <span class="text-danger">*</span>
+                        </label>
+                        {{ form.confirm_password }}
+                        {% if form.confirm_password.errors %}
+                            <div class="text-danger small mt-1">{{ form.confirm_password.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# ── Profile Image ── #}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="id_profile_image">
+                        Profile Image <span class="text-muted small">(optional)</span>
+                    </label>
+                    {{ form.profile_image }}
+                    {% if form.profile_image.errors %}
+                        <div class="text-danger small mt-1">{{ form.profile_image.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                {# ── Info notice ── #}
+                <div class="alert alert-info d-flex align-items-center gap-2 py-2 px-3 mb-4 small" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    <span>
+                        This account will be <strong>immediately approved</strong> and assigned to the
+                        <strong>current tenant</strong>. The user can log in right away.
+                    </span>
+                </div>
+
+                {# ── Actions ── #}
+                <div class="d-flex align-items-center justify-content-between pt-3 border-top">
+                    <a href="{% url 'dashboard:admin_home' %}" class="btn-cancel">
+                        <i class="fas fa-arrow-left me-1"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-save w-50" id="create-staff-submit">
+                        <i class="fas fa-user-plus me-1"></i> Create Staff Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Dynamic department loading based on selected role
+    const roleSelect = document.getElementById('id_staff_role');
+    const deptSelect = document.getElementById('id_staff_department');
+
+    if (roleSelect && deptSelect) {
+        roleSelect.addEventListener('change', function () {
+            const roleId = this.value;
+            if (!roleId) {
+                deptSelect.innerHTML = '<option value="">-- Select Department (optional) --</option>';
+                return;
+            }
+            fetch(`/accounts/api/departments-for-role/${roleId}/`)
+                .then(r => r.json())
+                .then(depts => {
+                    deptSelect.innerHTML = '<option value="">-- Select Department (optional) --</option>';
+                    depts.forEach(d => {
+                        const opt = document.createElement('option');
+                        opt.value = d.id;
+                        opt.textContent = d.name;
+                        deptSelect.appendChild(opt);
+                    });
+                })
+                .catch(() => {
+                    deptSelect.innerHTML = '<option value="">-- Select Department (optional) --</option>';
+                });
+        });
+    }
+</script>
+
+{% endblock %}

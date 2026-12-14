@@ -1,0 +1,210 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/styles/doctor_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- HERO BANNER -->
+    <div class="hero-banner animate-down mb-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-white">Access Control</h2>
+                        <p class="mb-0 text-white-50 small">Assign one role to many screens.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="doctor-header-search ms-auto">
+                    <i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+                    <input type="text" id="commonSearchInput" class="form-control-plaintext text-white border-0 shadow-none" style="outline: none;" placeholder="Search access control...">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="content-area mt-4 px-3">
+
+<div class="row">
+    <!-- Form Side -->
+    <div class="col-lg-5 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <form method="get" class="mb-3">
+                    <label class="form-label fw-semibold" for="role-filter">Load Role</label>
+                    <div class="d-flex gap-2">
+                        <select id="role-filter" name="role" class="form-select">
+                            <option value="">Select role</option>
+                            {% for role in form.fields.role.queryset %}
+                                <option value="{{ role.id }}" {% if selected_role.id == role.id %}selected{% endif %}>{{ role.role }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-outline-primary" type="submit">Load</button>
+                    </div>
+                </form>
+
+                <form method="post" action="{% url 'rbac:access_control' %}{% if selected_role %}?role={{ selected_role.id }}{% endif %}">
+                    {% csrf_token %}
+                    {{ form.role.as_hidden }}
+                    {% if not selected_role and form.role.value %}
+                        <input type="hidden" name="role" value="{{ form.role.value }}">
+                    {% endif %}
+                    <div class="mb-3">
+                        <div class="form-label fw-semibold">Screens</div>
+                        <div class="border rounded p-3 is-108f85f1">
+                            {% if grouped_screens %}
+                                <ul class="list-unstyled mb-0" id="access-tree">
+                                {% for module, submodules in grouped_screens.items %}
+                                    <li class="mb-3 border-bottom pb-2">
+                                        <div class="d-flex align-items-center is-24b531c6" data-bs-toggle="collapse" data-bs-target="#collapse-mod-{% if module %}{{ module.id }}{% else %}none{% endif %}" aria-expanded="{% if selected_role %}true{% else %}false{% endif %}">
+                                            <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 me-2" tabindex="-1">
+                                                <i class="fas {% if selected_role %}fa-chevron-down{% else %}fa-chevron-right{% endif %} text-muted"></i>
+                                            </button>
+                                            <div class="fw-bold mb-0 text-dark is-89da9f28 d-flex align-items-center">
+                                                <input class="form-check-input me-2 module-check" type="checkbox" onclick="event.stopPropagation();" title="Select all screens in this module">
+                                                {% if module %}{{ module.module }}{% else %}Others (No Module){% endif %}
+                                            </div>
+                                        </div>
+                                            <div class="d-flex flex-wrap gap-3 mt-2">
+                                            {% for submodule, screens in submodules.items %}
+                                                {% for screen in screens %}
+                                                    <div class="form-check">
+                                                        <input class="form-check-input screen-check" type="checkbox" name="screens" value="{{ screen.id }}" id="screen-{{ screen.id }}" data-module="mod-{% if module %}{{ module.id }}{% else %}none{% endif %}" {% if screen.id in selected_screen_ids %}checked{% endif %}>
+                                                        <label class="form-check-label font-weight-normal text-dark" for="screen-{{ screen.id }}">
+                                                            {{ screen.screen_name }}
+                                                        </label>
+                                                    </div>
+                                                {% endfor %}
+                                            {% endfor %}
+                                            </div>
+                                    </li>
+                                {% endfor %}
+                                </ul>
+                            {% else %}
+                                <div class="text-muted small">Select a role to manage access, or ensure screens are defined.</div>
+                            {% endif %}
+                        </div>
+                        {% for error in form.screens.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-2">
+                        <i class="fas fa-save me-1"></i>Save Access
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Side -->
+    <div class="col-lg-7 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="table-responsive is-d31d3882">
+                <div class="rbac-toolbar">
+                    <div class="input-group rbac-search"><span class="input-group-text bg-transparent"><i class="fas fa-search"></i></span><input type="search" id="rbacScreenSearch" class="form-control" placeholder="Search screens or modules"></div>
+                    <span class="rbac-change-count" id="rbacChangeCount">0 changes</span>
+                </div>
+                <table class="table align-middle mb-0">
+                    <thead class="table-light sticky-top is-587f4606">
+                        <tr>
+                            <th>SNo.</th>
+                            <th>Role</th>
+                            <th>Module</th>
+                            <th>Sub Module(s)</th>
+                            <th>Screen(s)</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in access_rows %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ row.role.role }}</td>
+                                <td>{{ row.module.module|default:"Unassigned" }}</td>
+                                <td>{{ row.sub_modules_str }}</td>
+                                <td>
+                                    <div style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ row.screens_str }}">
+                                        {{ row.screens_str }}
+                                    </div>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a href="?role={{ row.role.id }}" class="btn btn-outline-primary btn-sm" title="Edit">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                    <form action="{% url 'rbac:access_control_delete' %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete access for this role and module?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="role_id" value="{{ row.role.id }}">
+                                        {% if row.module %}
+                                        <input type="hidden" name="module_id" value="{{ row.module.id }}">
+                                        {% endif %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No access configured.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+</div>
+<script src="{% static 'rbac/js/access_control_extracted.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const search = document.getElementById('rbacScreenSearch');
+    const checks = Array.from(document.querySelectorAll('.screen-check'));
+    const count = document.getElementById('rbacChangeCount');
+    const initial = new Set(checks.filter(c => c.checked).map(c => c.value));
+
+    function updateCount() {
+        const current = new Set(checks.filter(c => c.checked).map(c => c.value));
+        let changes = 0;
+        const ids = new Set([...initial, ...current]);
+        ids.forEach(id => { if (initial.has(id) !== current.has(id)) changes++; });
+        if (count) count.textContent = changes + (changes === 1 ? ' change' : ' changes');
+    }
+
+    if (search) search.addEventListener('input', function () {
+        const query = this.value.toLowerCase().trim();
+        document.querySelectorAll('[data-rbac-module]').forEach(module => {
+            let visible = false;
+            module.querySelectorAll('.screen-check').forEach(check => {
+                const match = !query || module.textContent.toLowerCase().includes(query) || check.nextElementSibling.textContent.toLowerCase();
+                const label = check.nextElementSibling;
+                const rowMatch = !query || module.textContent.toLowerCase().includes(query) || (label && label.textContent.toLowerCase().includes(query));
+                check.closest('.form-check').style.display = rowMatch ? '' : 'none';
+                visible = visible || rowMatch;
+            });
+            module.style.display = visible ? '' : 'none';
+        });
+    });
+
+    checks.forEach(check => check.addEventListener('change', updateCount));
+
+    document.querySelectorAll('.module-check').forEach(master => {
+        master.addEventListener('change', function () {
+            const item = this.closest('[data-rbac-module]');
+            if (!item) return;
+            item.querySelectorAll('.screen-check').forEach(check => { check.checked = master.checked; check.dispatchEvent(new Event('change')); });
+        });
+    });
+    updateCount();
+});
+</script>
+{% endblock content %}

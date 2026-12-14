@@ -1,0 +1,1493 @@
+{% extends 'layouts/base.html' %}
+
+{% load user_formats %}
+
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+
+
+{% block content %}
+
+
+
+<!-- GSAP for Smooth Entry -->
+
+<script src="{% static 'js/gsap.min.js' %}"></script>
+
+<!-- ApexCharts -->
+
+<script src="{% static 'js/apexcharts.min.js' %}"></script>
+
+
+
+
+
+<link rel="stylesheet" href="{% static 'dashboard/styles/resident_home.css' %}">
+
+
+
+<div class="container-fluid p-0">
+
+
+
+    <!-- HERO BANNER -->
+
+    <div class="hero-banner animate-down">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+
+                <div class="d-flex align-items-center mb-3">
+
+                    {% if request.user.avatar_url %}
+
+                        <img src="{{ request.user.avatar_url }}" alt="Profile" class="rounded-circle me-3 shadow-sm is-dea72f63">
+
+                    {% else %}
+
+                        <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm is-442f4e88">
+
+                            {{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+
+                        </div>
+
+                    {% endif %}
+
+                    <div>
+
+                        <h2 class="fw-bold mb-0 is-f6234f9f">{{ request.user.first_name }} {{ request.user.last_name }}</h2>
+
+                        <p class="mb-0 text-white-50 small">
+
+                            {{request.user.department}} • 
+
+                            <span class="text-success fw-bold">Online</span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- <div class="col-lg-6">
+
+                <div class="smart-search-container ms-auto">
+
+                    <i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+
+                    <input type="text" placeholder="Search Patient (UHID / Name)...">
+
+                    <a href="{% url 'dashboard:registration' %}" class="btn-add-patient shadow-sm">
+
+                        <i class="fa-solid fa-plus"></i> New Patient
+
+                    </a>
+
+                </div>
+
+            </div> -->
+
+            <div class="col-lg-6">
+
+                <div class="resident-header-search ms-auto">
+
+                    <i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+
+                    <input type="text" id="residentDashboardPatientSearchInput" class="global-autocomplete-search" placeholder="Search Patient (UHID / Name)...">
+
+                    <a href="{% url 'dashboard:registration' %}" class="btn-add-patient shadow-sm">
+
+                        <i class="fa-solid fa-plus"></i> New Patient
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- STATS TILES -->
+
+    <div class="stats-container animate-up">
+
+        <div class="row g-4">
+
+
+
+            <div class="col-md-4">
+
+                <div class="stat-card border-bottom border-4 border-primary">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <h6 class="text-muted small text-uppercase fw-bold">Today's Schedule</h6>
+
+                            <h2 class="fw-bold text-primary mb-0" id="opd-stat-count">{{ opd_count|default:"0" }}</h2>
+
+                        </div>
+
+                        <div class="icon-box bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-calendar-check"></i></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="col-md-4">
+
+                <div class="stat-card border-bottom border-4 border-success">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <h6 class="text-muted small text-uppercase fw-bold">Appointed Patients</h6>
+
+                            <h2 class="fw-bold text-success mb-0">{{ total_appointed_patients }}</h2>
+
+                        </div>
+
+                        <div class="icon-box bg-success bg-opacity-10 text-success"><i class="fa-solid fa-user-clock"></i></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="col-md-4">
+
+                <div class="stat-card border-bottom border-4 border-info">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <h6 class="text-muted small text-uppercase fw-bold">Total Registry</h6>
+
+                            <h2 class="fw-bold text-info mb-0">{{ total_patients }}</h2>
+
+                        </div>
+
+                        <div class="icon-box bg-info bg-opacity-10 text-info"><i class="fa-solid fa-database"></i></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+<div class="content-area">
+
+    <div class="row g-4">
+
+        
+
+        <div class="col-lg-8 animate-up is-99f8dc7d d-flex flex-column">
+
+            <div class="widget-card">
+
+                <div class="widget-header">
+
+                    <div>
+
+                        <h5 class="widget-title">Appointed Patients</h5>
+
+                        <small class="text-muted">Latest admissions (Showing {{ appointed_patients|length }} of {{ total_appointed_patients }})</small>
+
+                    </div>
+
+                    <a href="{% url 'dashboard:all_appointed_patients' %}" class="btn btn-sm btn-light border fw-bold text-muted">View All</a>
+
+                </div>
+
+                
+
+                <div class="table-responsive">
+
+                    <table class="table-custom">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Patient</th>
+
+                                <th>UHID</th>
+
+                                <th>Contact No.</th>
+
+                                <th>Diagnosis</th>
+
+                                <th>Clinical Form</th>
+
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="patientTableBody">
+
+                            {% for patient in appointed_patients %}
+
+                            <tr data-href="{% url 'dashboard:patient_dashboard' patient.id %}">
+
+                                <td>
+
+                                    <div class="d-flex align-items-center">
+
+                                        <!-- Avatar Circle -->
+
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold is-e63c6b5c">
+
+                                            <!-- We check first_name. If None, we use a default string "P" before calling |first -->
+
+                                            {{ patient.first_name|default:"Patient"|first|upper }}
+
+                                        </div>
+
+
+
+                                        <div>
+
+                                            <!-- Display the new full_name field -->
+
+                                            <div class="fw-bold text-dark">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+
+                                            <small class="text-muted">
+
+                                                <!-- Access Gender ForeignKey safely -->
+
+                                                {% if patient.Gender %}
+
+                                                    {{ patient.Gender.label|slice:":1"|upper }}
+
+                                                {% else %}
+
+                                                    U
+
+                                                {% endif %}
+
+                                                / {{ patient.age|default:"--" }}
+
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td class="fw-bold text-primary">
+
+                                    {{ patient.hbcr_no|default:"N/A" }}
+
+                                </td>
+
+                                <td>
+
+                                    {# Logic: If field exists and is not the word 'None' #}
+
+                                    {% if patient.mobile_no_1 and patient.mobile_no_1 != "None" %}
+
+                                        {{ patient.mobile_no_1 }}
+
+                                    {% elif patient.mobile_no_2 and patient.mobile_no_2 != "None" %}
+
+                                        {{ patient.mobile_no_2 }}
+
+
+
+                                    {% else %}
+
+                                        <span class="text-muted small">No Contact</span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {{ patient.tumor_primary_site|default:"Not specified" }}
+
+                                    <small class="d-block text-muted">
+
+                                        {% if patient.staging_system.code == "other" %}
+
+                                            {{ patient.staging_system_others|default:"N/A" }}
+
+                                        {% else %}
+
+                                            {{ patient.staging_system|default:"N/A" }}
+
+                                        {% endif %}
+
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{% url 'core_from:treatment_details' patient.id %}" class="btn-review-icon">
+
+                                        <i class="fa-solid fa-file-signature"></i>
+
+                                    </a>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{% url 'dashboard:patient_dashboard' patient.id %}" class="btn-action-icon">
+
+                                        <i class="fa-solid fa-chevron-right"></i>
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="6" class="text-center py-5">
+
+                                    <p class="text-muted">No patients assigned to you yet.</p>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+
+            
+
+            <div class="widget-card">
+
+                <div class="widget-header">
+
+                    <div>
+
+                        <h5 class="widget-title">Patient Registry</h5>
+
+                        <small class="text-muted">Latest admissions (Showing {{ all_patients|length }} of {{ total_patients }})</small>
+
+                    </div>
+
+                    <a href="{% url 'dashboard:all_patients' %}" class="btn btn-sm btn-light border fw-bold text-muted">View All</a>
+
+                </div>
+
+                
+
+                <div class="table-responsive">
+
+                    <table class="table-custom">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Patient</th>
+
+                                <th>UHID</th>
+
+                                <th>Contact No.</th>
+
+                                <th>Diagnosis</th>
+
+                                <th>Follow Up</th>
+
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="patientTableBody">
+
+                            {% for patient in all_patients %}
+
+                            <tr data-href="{% url 'dashboard:patient_dashboard' patient.id %}">
+
+                                <td>
+
+                                    <div class="d-flex align-items-center">
+
+                                        <!-- Avatar Circle -->
+
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold is-e63c6b5c">
+
+                                            <!-- We check first_name. If None, we use a default string "P" before calling |first -->
+
+                                            {{ patient.first_name|default:"Patient"|first|upper }}
+
+                                        </div>
+
+                                        
+
+                                        <div>
+
+                                            <!-- Display the new full_name field -->
+
+                                            <div class="fw-bold text-dark">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+
+                                            
+
+                                            <small class="text-muted">
+
+                                                <!-- Access Gender ForeignKey safely -->
+
+                                                {% if patient.Gender %}
+
+                                                    {{ patient.Gender.label|slice:":1"|upper }}
+
+                                                {% else %}
+
+                                                    U
+
+                                                {% endif %}
+
+                                                / {{ patient.age|default:"--" }}
+
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td class="fw-bold text-primary">
+
+                                    {{ patient.hbcr_no|default:"N/A" }}
+
+                                </td>
+
+                                <td>
+
+                                    {# Logic: If field exists and is not the word 'None' #}
+
+                                    {% if patient.mobile_no_1 and patient.mobile_no_1 != "None" %}
+
+                                        {{ patient.mobile_no_1 }}
+
+                                    
+
+                                    {% elif patient.mobile_no_2 and patient.mobile_no_2 != "None" %}
+
+                                        {{ patient.mobile_no_2 }}
+
+                                    
+
+                                    {% else %}
+
+                                        <span class="text-muted small">No Contact</span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+
+                                <td>
+
+                                    {{ patient.tumor_primary_site|default:"Not specified" }}
+
+                                    <small class="d-block text-muted">
+
+                                        {% if patient.staging_system.code == "other" %}
+
+                                            {{ patient.staging_system_others|default:"N/A" }}
+
+                                        {% else %}
+
+                                            {{ patient.staging_system|default:"N/A" }}
+
+                                        {% endif %}
+
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{% url 'FollowUp:followup_form' patient.id %}" class="btn-review-icon">
+
+                                        <i class="fa-solid fa-file-signature"></i>
+
+                                    </a>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{% url 'dashboard:patient_dashboard' patient.id %}" class="btn-action-icon">
+
+                                        <i class="fa-solid fa-chevron-right"></i>
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="6" class="text-center py-5">
+
+                                    <p class="text-muted">No patients registered yet.</p>
+
+                                    <a href="{% url 'dashboard:registration' %}" class="btn btn-sm btn-primary">
+
+                                        + Register First Patient
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="widget-card flex-grow-1 d-flex flex-column">
+
+                <div class="widget-header">
+
+                    <!-- 1. Dynamic Title (e.g., Schedule for Monday) -->
+
+                    <h5 class="widget-title" id="schedule-title">Schedule for {{ selected_date|user_date:request.user }}</h5>
+
+                    
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <!-- 2. FIXED: "New Schedule" now opens the Modal (No more 404 error) -->
+
+                        <button type="button" class="btn-add-patient shadow-sm border-0" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+
+                            <i class="fa-solid fa-plus me-1"></i> New Schedule
+
+                        </button>
+
+
+
+                        <!-- 3. FIXED: Date Pill with working Next/Previous Arrows -->
+
+                        <div class="d-flex align-items-center bg-light rounded-pill px-3 py-1 border shadow-sm">
+
+                            <!-- Arrow to go to Previous Day -->
+
+                            <button onclick="changeDay(-1)" class="btn btn-sm text-muted p-1 border-0 bg-transparent" type="button">
+
+                                <i class="fa-solid fa-chevron-left"></i>
+
+                            </button>
+
+                            
+
+                            <!-- Shows the currently selected date -->
+
+                            <span class="mx-2 fw-bold text-icmr-blue is-e7992da2" id="selected-date-display">
+
+                                {{ selected_date|user_date:request.user }}
+
+                            </span>
+
+                            
+
+                            <!-- Arrow to go to Next Day -->
+
+                            <button onclick="changeDay(1)" class="btn btn-sm text-muted p-1 border-0 bg-transparent" type="button">
+
+                                <i class="fa-solid fa-chevron-right"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                
+
+                <div class="schedule-wrapper flex-grow-1 overflow-auto" id="schedule-container">
+
+                    <div class="time-grid" id="schedule-grid">
+
+                        <!-- 1. FIXED HEADERS (Always 12A to 11P) -->
+
+                        <!-- Empty top-left cell for Avatar column -->
+
+                        <div class="time-label-spacer" style="grid-column: 1; grid-row: 1;"></div>
+
+                        <!-- Exactly 24 Time Labels -->
+
+                        <div class="time-label is-20201624">12A</div>
+
+                        <div class="time-label is-0a4d27f6">1A</div>
+
+                        <div class="time-label is-9e5610c3">2A</div>
+
+                        <div class="time-label is-f7c76f4c">3A</div>
+
+                        <div class="time-label is-5d6cfa93">4A</div>
+
+                        <div class="time-label is-49821b5d">5A</div>
+
+                        <div class="time-label is-88510c09">6A</div>
+
+                        <div class="time-label is-07acba39">7A</div>
+
+                        <div class="time-label is-f91c8102">8A</div>
+
+                        <div class="time-label is-dd1b74cb">9A</div>
+
+                        <div class="time-label is-8c45e685">10A</div>
+
+                        <div class="time-label is-36ff70ba">11A</div>
+
+                        <div class="time-label is-9ad80772">12P</div>
+
+                        <div class="time-label is-570aee43">1P</div>
+
+                        <div class="time-label is-320fd7f9">2P</div>
+
+                        <div class="time-label is-695c31c9">3P</div>
+
+                        <div class="time-label is-341c989a">4P</div>
+
+                        <div class="time-label is-f036676c">5P</div>
+
+                        <div class="time-label is-7f750938">6P</div>
+
+                        <div class="time-label is-7285815f">7P</div>
+
+                        <div class="time-label is-27d7a7db">8P</div>
+
+                        <div class="time-label is-389e39e6">9P</div>
+
+                        <div class="time-label is-89428fe3">10P</div>
+
+                        <div class="time-label is-a0b21dd5">11P</div>
+
+
+
+                        <!-- 2. DATA ROW -->
+
+                        <!-- 2. DATA ROW -->
+
+                        <div class="row-label d-flex flex-column align-items-center justify-content-center gap-1 py-2">
+
+                            {% if request.user.avatar_url %}
+
+                                <img src="{{ request.user.avatar_url }}" alt="Dr. {{ request.user.first_name }} {{ request.user.last_name }}" class="rounded-circle shadow-sm is-35954f3d">
+
+                            {% else %}
+
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold shadow-sm is-d073e1bf">
+
+                                    {{ request.user.first_name|slice:":1"|upper }}
+
+                                </div>
+
+                            {% endif %}
+
+                            <span class="is-9e3d1330 text-truncate px-1" style="max-width: 100%; display: block; font-size: 0.75rem;" title="Dr. {{ request.user.first_name }} {{ request.user.last_name }}">
+
+                                Dr. {{ request.user.first_name|default:"User" }}
+
+                            </span>
+
+                        </div>
+
+
+
+                        <!-- This container is for JavaScript, 'display: contents' tells the Grid to ignore it -->
+
+                        <div id="schedule-events-container" class="is-886e55e7" style="display: contents;">
+
+                            {% if schedules_today %}
+
+                                {% for item in schedules_today %}
+
+                                    <div class="event-block evt-{{ item.urgency }} is-c19dd272" 
+
+                                        data-bs-toggle="modal" 
+
+                                        data-bs-target="#editScheduleModal"
+
+                                        data-id="{{ item.id }}"
+
+                                        data-title="{{ item.title }}"
+
+                                        data-patient="{{ item.patient_id|default:'' }}"
+
+                                        data-date="{{ item.date|user_date:request.user }}"
+
+                                        data-time="{{ item.start_time|user_date:request.user }}"
+
+                                        data-urgency="{{ item.urgency }}"
+
+                                        data-duration="{{ item.duration_hours }}"
+
+                                        /* grid-row: 2 forces it to stay on the same line as Dr. S */>
+
+
+
+                                        <span class="fw-bold d-block text-truncate is-12e5feb7">{{ item.title }}</span>
+
+                                        <small class="fw-bold is-b742eb72">{{ item.start_time|user_date:request.user }}</small>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <!-- No Schedule Message -->
+
+                                <div class="no-schedule-msg text-muted">
+
+                                    <i class="fa-solid fa-calendar-day mb-3 fa-2x"></i>
+
+                                    <p class="mb-0">
+
+                                        No schedules for {{ selected_date|user_date:request.user }}
+
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div> 
+
+        </div>
+
+
+
+
+
+        <!-- RIGHT COLUMN (4 Cols) -->
+
+        <div class="col-lg-4 animate-up is-c58e9569">
+
+            
+
+            <!-- 1. DEPARTMENT OVERVIEW (Chart) -->
+
+            <div class="widget-card">
+
+                <div class="widget-header">
+
+                    <h6 class="widget-title">Dept Overview</h6>
+
+                </div>
+
+                <div id="deptChart" class="is-aef05d13"></div>
+
+            </div>
+
+
+
+            <!-- 2. CALENDAR (With Dots) -->
+
+            <div class="widget-card">
+
+                <div class="p-4 pb-2">
+
+                    <div class="mini-calendar-header">
+
+                            <span class="fw-bold text-icmr-blue">{{ cal_month_name }} {{ cal_year }}</span>
+                        <div id="digital-clock" class="fw-bold text-primary mx-auto" style="font-size: 1.2rem; font-variant-numeric: tabular-nums;">--:--:--</div>
+
+                            <div class="d-flex gap-1">
+
+                                <!-- Arrow to go to Previous Month -->
+
+                                <button onclick="changeMonth({{ prev_month }}, {{ prev_month_year }})" 
+
+                                class="btn btn-sm btn-light border p-0 px-2 shadow-sm" type="button">
+
+                                    <i class="fa-solid fa-chevron-left"></i>
+
+                                </button>
+
+                                
+
+                                <!-- Arrow to go to Next Month -->
+
+                                <button onclick="changeMonth({{ next_month }}, {{ next_month_year }})" 
+
+                                class="btn btn-sm btn-light border p-0 px-2 shadow-sm" type="button">
+
+                                    <i class="fa-solid fa-chevron-right"></i>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="calendar-grid">
+
+                            <!-- Headers (Mo, Tu, etc) -->
+
+                            <div class="cal-day-head">Mo</div>
+
+                            <div class="cal-day-head">Tu</div>
+
+                            <div class="cal-day-head">We</div>
+
+                            <div class="cal-day-head">Th</div>
+
+                            <div class="cal-day-head">Fr</div>
+
+                            <div class="cal-day-head">Sa</div>
+
+                            <div class="cal-day-head">Su</div>
+
+
+
+                            {% for week in month_days %}
+
+                                {% for day in week %}
+
+                                    {% if day == 0 %}
+
+                                        <div class="cal-day opacity-25"></div>
+
+                                    {% else %}
+
+                                        <div class="cal-day 
+
+                                            {% if selected_date.day == day and selected_date.month == cal_month and selected_date.year == cal_year %}active{% endif %}
+
+                                            {% if today.day == day and today.month == cal_month and today.year == cal_year %}is-today{% endif %}"
+
+                                            onclick="selectCalendarDate('{{ cal_year }}-{{ cal_month|stringformat:'02d' }}-{{ day|stringformat:'02d' }}', {{ cal_month }}, {{ cal_year }}, event)" class="is-24b531c6">
+
+                                            
+
+                                            {{ day }}
+
+                                            
+
+                                            <div class="cal-dots">
+
+                                                {% for sch in schedules_month %}
+
+                                                    {% if sch.date.day == day %}
+
+                                                        <span class="dot {{ sch.urgency }}"></span>
+
+                                                    {% endif %}
+
+                                                {% endfor %}
+
+                                            </div>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    <div class="p-3 border-top text-center bg-light">
+
+                        <small class="text-muted">
+
+                            <span class="text-primary fw-bold" id="footer-count">{{ schedules_today|length }}</span> 
+
+                            <span id="footer-date">Appointments on {{ selected_date|user_date:request.user }}</span>
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                </div>
+
+            </div>
+
+
+
+                <!-- 2.5. CHAT WIDGET -->
+
+                <div class="widget-card mt-4 mb-4 border-0 shadow-sm" style="height: 450px; overflow: hidden; border-radius: 12px;">
+
+                    <div class="d-flex h-100 w-100">
+
+                        <!-- Left Side: List -->
+
+                        <div id="chat-sidebar" class="d-flex flex-column bg-white" style="width: 40%; border-right: 1px solid #e9edef;">
+
+                            <div class="p-2" style="background-color: #f0f2f5;">
+
+                                <h6 class="mb-2 fw-bold text-dark d-flex align-items-center" style="font-size: 0.9rem;">
+
+                                    <i class="fa-solid fa-comments me-2 text-secondary"></i>Chats
+
+                                </h6>
+
+                                <div class="position-relative">
+
+                                    <i class="fa-solid fa-magnifying-glass position-absolute text-muted" style="left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem;"></i>
+
+                                    <input type="text" id="chat-search" class="form-control form-control-sm rounded-pill border-0 shadow-none py-1" placeholder="Search..." style="background-color: #ffffff; font-size: 0.8rem; padding-left: 28px;">
+
+                                </div>
+
+                            </div>
+
+                            <div id="chat-users-list" class="flex-grow-1 overflow-auto bg-white">
+
+                                <div class="text-muted text-center p-3 mt-2" style="font-size: 0.75rem;">Search to chat.</div>
+
+                            </div>
+
+                        </div>
+
+                        
+
+                        <!-- Right Side: Chat Window -->
+
+                        <div id="chat-window-container" class="h-100 d-flex flex-column" style="width: 60%; background-color: #efeae2;">
+
+                            <!-- Empty State -->
+
+                            <div id="chat-empty-state" class="h-100 d-flex flex-column align-items-center justify-content-center text-center p-3">
+
+                                <i class="fa-solid fa-message mb-3 text-muted" style="font-size: 2.5rem; opacity: 0.3;"></i>
+
+                                <h6 class="text-muted fw-bold" style="font-size: 0.9rem;">Select a chat</h6>
+
+                            </div>
+
+                            
+
+                            <!-- Active Chat -->
+
+                            <div id="chat-active-state" class="h-100 d-none flex-column">
+
+                                <div class="p-2 d-flex align-items-center" style="background-color: #f0f2f5; border-bottom: 1px solid #e9edef; min-height: 48px;">
+
+                                    <div id="chat-user-avatar" class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width:28px; height:28px; font-weight:bold; font-size: 0.75rem;">
+
+                                        U
+
+                                    </div>
+
+                                    <div id="chat-user-name" class="fw-bold text-dark flex-grow-1 text-truncate" style="font-size: 0.85rem;">User Name</div>
+
+                                </div>
+
+                                <div id="chat-messages" class="flex-grow-1 overflow-auto p-2 position-relative" style="background-color: #efeae2;">
+
+                                    <!-- Messages will appear here -->
+
+                                </div>
+
+                                <div class="p-2 d-flex align-items-center position-relative" style="background-color: #f0f2f5; gap: 5px;">
+
+                                    <button id="chat-emoji-btn" class="btn text-muted border-0 bg-transparent p-0 flex-shrink-0" type="button" style="width: 32px; height: 32px;">
+
+                                        <i class="fa-regular fa-face-smile fa-lg"></i>
+
+                                    </button>
+
+                                    <input type="text" id="chat-input" class="form-control form-control-sm border-0 shadow-none rounded-pill px-3 py-2" placeholder="Type a message" style="background-color: #ffffff; font-size: 0.85rem;">
+
+                                    <button id="chat-send-btn" class="btn text-muted border-0 bg-transparent p-0 flex-shrink-0" type="button" style="width: 32px; height: 32px;">
+
+                                        <i class="fa-solid fa-paper-plane fa-lg"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Emoji Picker Script -->
+
+                <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.js"></script>
+
+
+
+                <!-- 3. RECENT LABS -->
+
+                <div class="widget-card">
+
+                    <div class="widget-header">
+
+                        <h6 class="widget-title">Recent Labs</h6>
+
+                        <a href="#" class="text-decoration-none small fw-bold">All</a>
+
+                    </div>
+
+                    
+
+                    <div class="lab-item">
+
+                        <div class="lab-icon"><i class="fa-solid fa-file-pdf"></i></div>
+
+                        <div class="flex-grow-1">
+
+                            <div class="d-flex justify-content-between">
+
+                                <span class="fw-bold small text-dark">Biopsy Report</span>
+
+                                <span class="badge bg-success bg-opacity-10 text-success is-b742eb72">Ready</span>
+
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-1">
+
+                                <small class="text-muted">NCDIR-002</small>
+
+                                <small class="text-muted">10:30 AM</small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="lab-item">
+
+                        <div class="lab-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-vial"></i></div>
+
+                        <div class="flex-grow-1">
+
+                            <div class="d-flex justify-content-between">
+
+                                <span class="fw-bold small text-dark">Blood Panel</span>
+
+                                <span class="badge bg-warning bg-opacity-10 text-warning is-b742eb72">Pending</span>
+
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-1">
+
+                                <small class="text-muted">NCDIR-001</small>
+
+                                <small class="text-muted">09:15 AM</small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- NEW SCHEDULE MODAL (The Popup Form) -->
+
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg is-010cdaba">
+
+            <div class="modal-header bg-light border-0 py-3">
+
+                <h5 class="modal-title fw-bold text-icmr-blue" id="scheduleModalLabel">
+
+                    <i class="fa-solid fa-calendar-plus me-2 text-icmr-teal"></i>Create New Schedule
+
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+            </div>
+
+            
+
+            <form method="POST" action="" id="createScheduleForm" onsubmit="handleCreateSchedule(event)">
+
+                {% csrf_token %}
+
+                <div class="modal-body p-4">
+
+                    <div class="mb-3">
+
+                        <label class="form-label small fw-bold text-muted">Activity / Title</label>
+
+                        <input type="text" name="title" class="form-control border-light shadow-sm bg-light" placeholder="e.g. Surgery, Ward Round, Patient Review" required>
+
+                    </div>
+
+
+
+                    <!-- Patient ID Field (Optional) -->
+
+                    <div class="mb-3">
+
+                        <label class="form-label small fw-bold text-muted">Patient UHID / ID</label>
+
+                            <!-- No 'required' attribute here -->
+
+                            <input type="text" name="patient_id" class="form-control border-light shadow-sm bg-light border-start-0 ps-0" 
+
+                                placeholder="e.g. NCDIR-1024 (Optional)">
+
+                    </div>
+
+
+
+                    <div class="row g-3 mb-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Date</label>
+
+                            <input type="date" 
+
+                                name="date" 
+
+                                id="scheduleDateInput"
+
+                                class="form-control border-light shadow-sm bg-light" 
+
+                                value="{{ today|user_date:request.user }}" 
+
+                                min="{{ today|user_date:request.user }}" 
+
+                                required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Start Time</label>
+
+                            <input type="time" name="start_time" class="form-control border-light shadow-sm bg-light" required>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Duration (Hours)</label>
+
+                            <select name="duration" class="form-select border-light shadow-sm bg-light">
+
+                                <option value="1">1 Hour</option>
+
+                                <option value="2">2 Hours</option>
+
+                                <option value="3">3 Hours</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Urgency Level</label>
+
+                            <select name="urgency" class="form-select border-light shadow-sm bg-light">
+
+                                <option value="low">Low (Green)</option>
+
+                                <option value="medium">Medium (Blue)</option>
+
+                                <option value="high">High (Red)</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0 p-4 pt-0">
+
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+
+                    <button type="submit" class="btn rounded-pill px-4 fw-bold text-white shadow-sm is-829131ce" id="createScheduleBtn">
+
+                        Save to Schedule
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EDIT SCHEDULE MODAL -->
+
+<div class="modal fade" id="editScheduleModal" tabindex="-1" aria-labelledby="editScheduleModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg is-010cdaba">
+
+            <div class="modal-header bg-light border-0 py-3">
+
+                <h5 class="modal-title fw-bold text-icmr-blue" id="editScheduleModalLabel">
+
+                    <i class="fa-solid fa-pen-to-square me-2 text-icmr-teal"></i>Edit Schedule
+
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+            </div>
+
+            
+
+            <form method="POST" action="{% url 'dashboard:edit_schedule' %}" id="editScheduleForm" onsubmit="handleEditSchedule(event)">
+
+                {% csrf_token %}
+
+                <!-- Hidden input to store the ID of the schedule we are editing -->
+
+                <input type="hidden" name="schedule_id" id="edit_schedule_id">
+
+
+
+                <div class="modal-body p-4">
+
+                    <div class="mb-3">
+
+                        <label class="form-label small fw-bold text-muted">Activity / Title</label>
+
+                        <input type="text" name="title" id="edit_title" class="form-control border-light shadow-sm bg-light" required>
+
+                    </div>
+
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label small fw-bold text-muted">Patient UHID / ID</label>
+
+                        <input type="text" name="patient_id" id="edit_patient_id" class="form-control border-light shadow-sm bg-light">
+
+                    </div>
+
+
+
+                    <div class="row g-3 mb-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Date</label>
+
+                            <input type="date" name="date" id="edit_date" class="form-control border-light shadow-sm bg-light" required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Start Time</label>
+
+                            <input type="time" name="start_time" id="edit_start_time" class="form-control border-light shadow-sm bg-light" required>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Duration (Hours)</label>
+
+                            <select name="duration" id="edit_duration" class="form-select border-light shadow-sm bg-light">
+
+                                <option value="1">1 Hour</option>
+
+                                <option value="2">2 Hours</option>
+
+                                <option value="3">3 Hours</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label small fw-bold text-muted">Urgency Level</label>
+
+                            <select name="urgency" id="edit_urgency" class="form-select border-light shadow-sm bg-light">
+
+                                <option value="low">Low (Green)</option>
+
+                                <option value="medium">Medium (Blue)</option>
+
+                                <option value="high">High (Red)</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-between">
+
+                    <!-- DELETE BUTTON -->
+
+                    <button type="button" id="delete_schedule_btn" class="btn btn-outline-danger rounded-pill px-4 fw-bold" onclick="handleDeleteSchedule(event)">
+
+                        <i class="fa-solid fa-trash me-1"></i> Delete
+
+                    </button>
+
+                    
+
+                    <button type="submit" class="btn rounded-pill px-4 fw-bold text-white shadow-sm is-829131ce" id="updateScheduleBtn">
+
+                        Update Schedule
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+<script id="resident-config" type="application/json">
+{
+    "todayDate": "{{ today|date:'Y-m-d' }}",
+    "calMonth": {{ cal_month }},
+    "calYear": {{ cal_year }},
+    "getSchedulesUrl": "{% url 'dashboard:get_schedules_api' %}",
+    "getCalendarUrl": "{% url 'dashboard:get_calendar_api' %}",
+    "createScheduleUrl": "{% url 'dashboard:create_schedule' %}",
+    "editScheduleUrl": "{% url 'dashboard:edit_schedule' %}",
+    "deleteScheduleUrlTemplate": "{% url 'dashboard:delete_schedule' 0 %}"
+}
+</script>
+<script src="{% static 'dashboard/scripts/resident_home.js' %}"></script>
+<script src="{% static 'dashboard/scripts/chat_widget.js' %}"></script>
+<script>
+    function updateDigitalClock() {
+        const clockEl = document.getElementById('digital-clock');
+        if (clockEl) {
+            const now = new Date();
+            let h = now.getHours();
+            let m = now.getMinutes();
+            let s = now.getSeconds();
+            h = h < 10 ? '0'+h : h;
+            m = m < 10 ? '0'+m : m;
+            s = s < 10 ? '0'+s : s;
+            clockEl.textContent = h + ":" + m + ":" + s;
+        }
+    }
+    setInterval(updateDigitalClock, 1000);
+    updateDigitalClock();
+</script>
+{% endblock %}

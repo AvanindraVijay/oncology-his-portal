@@ -1,0 +1,228 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'dashboard/styles/all_appointed_patients.css' %}">
+
+<div class="container-fluid p-0">
+
+	<!-- HERO BANNER -->
+	<div class="hero-banner">
+		<div class="row align-items-center">
+			<div class="col-lg-6 mb-3 mb-lg-0">
+				<div class="d-flex align-items-center">
+					{% if request.user.avatar_url %}
+					<img src="{{ request.user.avatar_url }}" alt="Profile" class="rounded-circle me-3 shadow-sm is-9db66ffc">
+					{% else %}
+					<div class="bg-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm is-44d3487c">
+						{{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+					</div>
+					{% endif %}
+					<div>
+						<h2 class="fw-bold mb-0 is-6a5e8cb9">{{ request.user.first_name }} {{ request.user.last_name }}</h2>
+						<p class="mb-0 text-white-50 small">{{ request.user.department|default:"ICMR" }} &bull;
+							<span class="text-success fw-bold">Online</span>
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-6">
+				<div class="appointed-header-search ms-lg-auto">
+					<i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+					<input type="text" id="patientSearchInput" placeholder="Search Patient (UHID / Name)..." />
+					<a href="{% url 'core_from:core_form' %}" class="btn-add-patient shadow-sm">
+						<i class="fa-solid fa-plus"></i> New Patient
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- STAT CARDS -->
+	<div class="stats-container">
+		<div class="row g-4">
+
+			<div class="col-md-6">
+				<div class="stat-card border-bottom border-4 border-info">
+					<div class="d-flex justify-content-between">
+						<div>
+							<h6 class="text-muted small text-uppercase fw-bold">Total Patients</h6>
+							<h2 class="fw-bold text-info mb-0">{{ patients.paginator.count }}</h2>
+						</div>
+						<div class="icon-box bg-info bg-opacity-10 text-info">
+							<i class="fa-solid fa-users"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+
+			<div class="col-md-6">
+				<div class="stat-card border-bottom border-4 border-primary">
+					<div class="d-flex justify-content-between">
+						<div>
+							<h6 class="text-muted small text-uppercase fw-bold">This Month</h6>
+							<h2 class="fw-bold text-primary mb-0">{{ month_count|default:0 }}</h2>
+						</div>
+						<div class="icon-box bg-primary bg-opacity-10 text-primary">
+							<i class="fa-solid fa-calendar-day"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- MAIN CONTENT -->
+	<div class="content-area">
+		<div class="col-12">
+			<div class="widget-card">
+				<div class="widget-header">
+					<div>
+						<h5 class="widget-title">
+							<i class="fa-solid fa-table-list me-2 is-61a5cb27"></i>
+							Appointed Patient(s)
+						</h5>
+						<small class="text-muted">
+							Showing {{ patients.start_index }}-{{ patients.end_index }} of {{ patients.paginator.count }} patient(s)
+							{% if search_query %}for "<strong>{{ search_query }}</strong>"{% endif %}
+						</small>
+					</div>
+				</div>
+
+				<div class="table-responsive">
+					<table class="table-custom">
+						<colgroup>
+							<col class="is-03d93c8f">
+							<col class="is-0f9efaed">
+							<col class="is-adbe3ed4">
+							<col class="is-55d8fd9d">
+							<col class="is-c7ee8088">
+							<col class="is-f6f6b116">
+						</colgroup>
+						<thead>
+							<tr>
+								<th>Patient</th>
+								<th>UHID</th>
+								<th>Contact No.</th>
+								<th>Diagnosis</th>
+								<th>Clinical Form</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="patientTableBody">
+							{% for patient in patients %}
+							<tr data-href="{% url 'dashboard:patient_dashboard' patient.id %}">
+								<td>
+									<div class="d-flex align-items-center">
+										<!-- Avatar Circle -->
+										<div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold is-e63c6b5c">
+											<!-- We check first_name. If None, we use a default string "P" before calling |first -->
+											{{ patient.first_name|default:"Patient"|first|upper }}
+										</div>
+
+										<div>
+											<!-- Display the new full_name field -->
+											<div class="fw-bold text-dark">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+
+											<small class="text-muted">
+												<!-- Access Gender ForeignKey safely -->
+												{% if patient.Gender %}
+												{{ patient.Gender.label|slice:":1"|upper }}
+												{% else %}
+												U
+												{% endif %}
+												/ {{ patient.age|default:"--" }}
+											</small>
+										</div>
+									</div>
+								</td>
+								<td class="fw-bold text-primary">
+									{{ patient.hbcr_no|default:"N/A" }}
+								</td>
+								<td>
+									{# Logic: If field exists and is not the word 'None' #}
+									{% if patient.mobile_no_1 and patient.mobile_no_1 != "None" %}
+									{{ patient.mobile_no_1 }}
+
+									{% elif patient.mobile_no_2 and patient.mobile_no_2 != "None" %}
+									{{ patient.mobile_no_2 }}
+
+									{% else %}
+									<span class="text-muted small">No Contact</span>
+									{% endif %}
+								</td>
+
+								<td>
+									{{ patient.primary_site_description|default:"Not specified" }}
+									<small class="d-block text-muted">
+										{% if patient.staging_system.code == "other" %}
+										{{ patient.staging_system_others|default:"N/A" }}
+										{% else %}
+										{{ patient.staging_system|default:"N/A" }}
+										{% endif %}
+									</small>
+								</td>
+								<td>
+									<a href="{% url 'patient-registry:edit_registration' patient.id %}" class="btn-review-icon">
+										<i class="fa-solid fa-file-signature"></i>
+									</a>
+								</td>
+								<td>
+									<div class="d-flex gap-2 justify-content-center">
+										<a href="{% url 'dashboard:patient_dashboard' patient.id %}" class="action-btn icon" title="Patient Dashboard">
+											<i class="fa-solid fa-chevron-right"></i>
+										</a>
+									</div>
+								</td>
+							</tr>
+							{% empty %}
+							<tr>
+								<td colspan="6" class="text-center py-5">
+									<p class="text-muted">No patients assigned to you yet.</p>
+								</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+	<div class="modal-dialog modal-dialog-centered modal-sm">
+		<div class="modal-content modal-confirm">
+			<div class="modal-header">
+				<h6 class="modal-title">
+					<i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Patient?
+				</h6>
+			</div>
+			<div class="modal-body text-center py-3">
+				<p class="mb-1 text-muted is-ffac44ef">
+					You are about to permanently delete:
+				</p>
+				<p class="fw-bold text-dark mb-0" id="deletePatientName">—</p>
+			</div>
+			<div class="modal-footer justify-content-center gap-2">
+				<button type="button" class="btn btn-sm btn-outline-secondary px-4"
+					data-bs-dismiss="modal">Cancel</button>
+				<form id="deleteForm" method="POST" class="is-5f8f4af2">
+					{% csrf_token %}
+					<button type="submit" class="btn btn-sm btn-danger px-4">
+						<i class="fa-solid fa-trash me-1"></i>Delete
+					</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="{% static 'dashboard/scripts/all_appointed_patients.js' %}"></script>
+
+{% endblock %}

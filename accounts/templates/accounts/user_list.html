@@ -1,0 +1,121 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'accounts/styles/user_list.css' %}">
+
+<div class="registry-container py-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small"><a href="{% url 'dashboard:admin_home' %}" class="text-decoration-none text-muted">Dashboard</a></li>
+                    <li class="breadcrumb-item small active text-icmr-blue fw-bold">User Registry</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold text-icmr-blue mb-0">Authorized Personnel</h3>
+            <p class="text-muted small mb-0">Manage clinical credentials and administrative access levels.</p>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <div class="input-group input-group-sm shadow-sm is-7ad3246d">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" id="userSearch" placeholder="Search by name, role or ID...">
+            </div>
+        </div>
+    </div>
+
+    <div class="medical-card">
+        <div class="table-responsive">
+            <table class="table table-clinical align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Staff Identity</th>
+                        <th>Role / Designation</th>
+                        <th>Status</th>
+                        <th>Action Center</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="avatar-init">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</div>
+                                <div>
+                                    <div class="fw-bold text-icmr-blue">{{ user.first_name }} {{ user.last_name }}</div>
+                                    <div class="text-muted x-small is-af89d6d6">{{ user.email|default:"no-email@ncdir.res.in" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if user.is_superuser %}
+                                <span class="badge-status badge-admitted"><i class="fas fa-shield-check"></i> Super User</span>
+                            {% elif user.role == 'admin' %}
+                                <span class="badge-status text-primary border-primary border bg-light-subtle"><i class="fas fa-user-shield"></i> Dept Admin</span>
+                            {% else %}
+                                <span class="badge-status text-secondary border-secondary border bg-light"><i class="fas fa-user-doctor"></i> Clinical Staff</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="text-success small fw-bold"><i class="fas fa-circle-check me-1"></i> Authorized</span>
+                            {% else %}
+                                <span class="text-danger small fw-bold"><i class="fas fa-circle-xmark me-1"></i> Disabled</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                {# Check if the row belongs to a user OTHER than the one logged in #}
+                                {% if user.id != request.user.id %}
+                                    
+                                    {# 1. APPROVAL BUTTON: Show if not approved #}
+                                    {% if not user.is_approved %}
+                                        <a href="{% url 'accounts:approve_user' user.id %}" class="btn btn-sm btn-icmr-teal rounded-pill px-3 shadow-sm">
+                                            <i class="fas fa-check me-1"></i> Approve
+                                        </a>
+                                    {% endif %}
+
+                                    {# 2. ACCESS CONTROL: Only allow editing if not an admin, OR if logged in as superuser #}
+                                    {% if user.role != 'admin' or request.user.is_superuser %}
+                                        <a href="{% url 'accounts:edit_user' user_id=user.id %}" class="btn btn-sm btn-icmr-primary rounded-pill" title="Edit Access">
+                                            <i class="fas fa-user-pen"></i>
+                                        </a>
+                                        <a href="{% url 'accounts:delete_user' user.id %}" 
+                                        class="btn btn-sm btn-outline-danger rounded-pill" 
+                                        onclick="return confirm('WARNING: Permanently delete {{ user.first_name }} {{ user.last_name }}?')">
+                                            <i class="fas fa-trash-can"></i>
+                                        </a>
+                                    {% else %}
+                                        {# If a standard Superadmin tries to edit another Admin, show locked #}
+                                        <span class="badge-status badge-pending opacity-75">
+                                            <i class="fas fa-lock me-1"></i> Protected
+                                        </span>
+                                    {% endif %}
+
+                                {% else %}
+                                    {# This part triggers for the logged-in user's own row #}
+                                    <span class="badge-status badge-admitted shadow-sm is-c76698ab">
+                                        <i class="fas fa-user-circle me-1"></i> Current User
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="fas fa-users-slash d-block mb-2 fa-2x"></i>
+                            No users found in the registry.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'accounts/scripts/user_list.js' %}"></script>
+{% endblock %}

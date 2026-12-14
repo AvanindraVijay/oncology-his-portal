@@ -1,0 +1,458 @@
+{% extends 'layouts/base.html' %}
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+
+<!-- Flatpickr -->
+<link rel="stylesheet" href="{% static 'css/flatpickr.min.css' %}">
+<script src="{% static 'js/flatpickr.min.js' %}"></script>
+
+<link rel="stylesheet" href="{% static 'radiation_therapy/styles/radiation_therapy_form.css' %}">
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- ══ HEADER ══ -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge bg-white text-icmr-blue border border-icmr-blue mb-2 shadow-sm">BISAG-RT-2026</span>
+            <h3 class="fw-bold text-icmr-blue mb-0">Radiation Therapy Registry Form</h3>
+            <p class="text-muted small mb-0 fw-semibold">Patient Radiotherapy Details & Weekly Toxicities (Clinical Registry)</p>
+        </div>
+        <div class="text-end d-flex gap-2 align-items-center">
+            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger shadow-sm is-22d1bc9b">
+                <i class="fa-solid fa-circle-radiation me-1"></i> RT REGISTRY
+            </span>
+            <a href="
+                {% if request.user.role_code == 'receptionist' %}{% url 'dashboard:receptionist_dashboard' %}
+                {% elif request.user.role_code == 'resident' %}{% url 'radiation_therapy:list' patient.id %}
+                {% else %}{% url 'radiation_therapy:list' patient.id %}
+                {% endif %}" class="btn-premium-back text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ PATIENT STRIP ══ -->
+    <div class="patient-strip animate-down">
+        <div>
+            <div class="ps-name">{{ patient.full_name|default:"Unnamed Patient" }}</div>
+            <div class="ps-meta">
+                <i class="fa-solid fa-id-card me-1"></i>{{ patient.hbcr_no|default:"N/A" }}
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-venus-mars me-1"></i>{{ patient.Gender.code|title }}, {{ patient.age }} yrs
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-calendar me-1"></i>Reg: {{ patient.date_reg|user_date:request.user|default:"--" }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="ps-tag"><i class="fa-solid fa-lungs me-1"></i>{{ patient.primary_site_description|default:"Cancer" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-layer-group me-1"></i>Stage {{ patient.composite_stage|default:"N/A" }}</span>
+            <span class="ps-tag"><i class="fa-solid fa-microscope me-1"></i>{{ patient.primary_histology_morphology_description|default:"--" }}</span>
+        </div>
+    </div>
+
+    <!-- ══ MAIN FORM ══ -->
+    <form id="radiationTherapyForm" method="POST" novalidate
+      action="{% if rt_instance %}{% url 'radiation_therapy:edit' patient.id rt_instance.id %}{% else %}{% url 'radiation_therapy:create' patient.id %}{% endif %}">
+        {% csrf_token %}
+
+        <!-- ── SECTION 1: CORE THERAPY DETAILS ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-calculator"></i> Core Therapy Parameters
+            </div>
+            
+            <div class="row g-4">
+                <!-- 1. RT Number -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">1. RT Number <span class="text-danger">*</span></label>
+                    <input type="text" name="rt_number" class="form-control" placeholder="Enter RT Registry Number" 
+                           value="{{ rt_data.rt_number|default:'' }}" required>
+                </div>
+
+                <!-- 2. Protocol -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">2. Protocol <span class="text-danger">*</span></label>
+                    <select name="protocol" class="form-select" required>
+                        <option value="">-- Select Protocol --</option>
+                        <option value="definitive" {% if rt_data.protocol == 'definitive' %}selected{% endif %}>Definitive</option>
+                        <option value="palliative" {% if rt_data.protocol == 'palliative' %}selected{% endif %}>Palliative</option>
+                        <option value="neo_adj" {% if rt_data.protocol == 'neo_adj' %}selected{% endif %}>Neo Adj</option>
+                        <option value="adj" {% if rt_data.protocol == 'adj' %}selected{% endif %}>Adj</option>
+                        <option value="re_rt" {% if rt_data.protocol == 're_rt' %}selected{% endif %}>Re-RT</option>
+                    </select>
+                </div>
+
+                <!-- 3. Concurrent Chemo -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">3. Concurrent Chemo <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-4 align-items-center h-100 is-70dcba75">
+                        <label class="custom-check-container">Yes
+                            <input type="radio" name="concurrent_chemo_radio" value="Yes" onclick="toggleChemoProtocol(true)"
+                                   {% if rt_data.concurrent_chemo and rt_data.concurrent_chemo != 'No' %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="custom-check-container">No
+                            <input type="radio" name="concurrent_chemo_radio" value="No" onclick="toggleChemoProtocol(false)"
+                                   {% if rt_data.concurrent_chemo == 'No' or not rt_data.concurrent_chemo %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Concurrent Chemo Protocol (Dynamic Input) -->
+                <div class="col-12 is-087b9974" id="chemo_protocol_wrapper">
+                    <div class="p-3 border rounded bg-light border-start border-3 border-teal">
+                        <label class="form-label-styled">Chemo Protocol Name / Details <span class="text-danger">*</span></label>
+                        <input type="text" name="concurrent_chemo" id="concurrent_chemo" class="form-control bg-white" placeholder="Enter chemotherapy protocol details..."
+                               value="{% if rt_data.concurrent_chemo and rt_data.concurrent_chemo != 'No' %}{{ rt_data.concurrent_chemo }}{% endif %}">
+                    </div>
+                </div>
+
+                <!-- 4. Energy -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">4. Energy <span class="text-danger">*</span></label>
+                    <input type="text" name="energy" class="form-control" placeholder="e.g. 6 MV, 15 MV, Cobalt-60" 
+                           value="{{ rt_data.energy|default:'' }}" required>
+                </div>
+
+                <!-- 5. Technique -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">5. Technique <span class="text-danger">*</span></label>
+                    <input type="text" name="technique" class="form-control" placeholder="e.g. 3DCRT, IMRT, VMAT, SRS, SBRT" 
+                           value="{{ rt_data.technique|default:'' }}" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 2: SCHEDULE & DOSAGE ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-calendar-check"></i> Treatment Dates & Dose Schedule
+            </div>
+            
+            <div class="row g-4">
+                <!-- 5. Treatment Start Date -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">5. Treatment Start Date <span class="text-danger">*</span></label>
+                    <div class="date-input-wrapper">
+                        <input type="text" name="treatment_start_date" class="form-control date-picker" placeholder="DD/MM/YYYY"
+                               value="{{ rt_data.treatment_start_date|default:'' }}" required>
+                        <i class="fa-regular fa-calendar date-icon"></i>
+                    </div>
+                </div>
+
+                <!-- 6. Treatment End Date -->
+                <div class="col-md-6">
+                    <label class="form-label-styled">6. Treatment End Date <span class="text-danger">*</span></label>
+                    <div class="date-input-wrapper">
+                        <input type="text" name="treatment_end_date" class="form-control date-picker" placeholder="DD/MM/YYYY"
+                               value="{{ rt_data.treatment_end_date|default:'' }}" required>
+                        <i class="fa-regular fa-calendar date-icon"></i>
+                    </div>
+                </div>
+
+                <!-- 7. Total Dose -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">7. Total Dose (Gy) <span class="text-danger">*</span></label>
+                    <input type="text" name="total_dose" class="form-control" placeholder="e.g. 60 Gy" 
+                           value="{{ rt_data.total_dose|default:'' }}" required>
+                </div>
+
+                <!-- 8. Fractions -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">8. Fractions <span class="text-danger">*</span></label>
+                    <input type="number" name="fractions" class="form-control" placeholder="e.g. 30" 
+                           value="{{ rt_data.fractions|default:'' }}" required>
+                </div>
+
+                <!-- 9. Fraction Size -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">9. Fraction Size (Gy) <span class="text-danger">*</span></label>
+                    <input type="text" name="fraction_size" class="form-control" placeholder="e.g. 2.0 Gy" 
+                           value="{{ rt_data.fraction_size|default:'' }}" required>
+                </div>
+
+                <!-- 10. Immobilization Used -->
+                <div class="col-12">
+                    <label class="form-label-styled">10. Immobilization Used <span class="text-danger">*</span></label>
+                    <input type="text" name="immobilization_used" class="form-control" placeholder="e.g. Thermoplastic Mask, Vac-Lok, Breast Board" 
+                           value="{{ rt_data.immobilization_used|default:'' }}" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 3: PRESCRIPTION DETAILS ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-hospital-user"></i> 10. Prescription Details (Target Volumes & OARs)
+            </div>
+            
+            <p class="text-muted small">Specify prescribed doses for target volumes and Organs at Risk (OARs).</p>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered table-custom" id="prescription_table">
+                    <thead>
+                        <tr>
+                            <th class="is-4ebf8b8b">Target Volume / Organ at Risk (OAR)</th>
+                            <th class="is-5172a7c4">Prescribed Dose (Gy)</th>
+                            <th class="text-center is-1c30ab94">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Core Targets (Default Rows) -->
+                        <tr>
+                            <td class="fw-bold">GTV (Gross Tumor Volume)</td>
+                            <td>
+                                <input type="text" name="prescription_gtv" class="form-control form-control-sm" placeholder="e.g. 60 Gy"
+                                       value="{{ rt_data.prescription_details.gtv|default:'' }}">
+                            </td>
+                            <td class="text-center text-muted small">Default</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">CTV (Clinical Target Volume)</td>
+                            <td>
+                                <input type="text" name="prescription_ctv" class="form-control form-control-sm" placeholder="e.g. 54 Gy"
+                                       value="{{ rt_data.prescription_details.ctv|default:'' }}">
+                            </td>
+                            <td class="text-center text-muted small">Default</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">PTV (Planning Target Volume)</td>
+                            <td>
+                                <input type="text" name="prescription_ptv" class="form-control form-control-sm" placeholder="e.g. 50 Gy"
+                                       value="{{ rt_data.prescription_details.ptv|default:'' }}">
+                            </td>
+                            <td class="text-center text-muted small">Default</td>
+                        </tr>
+
+                        <!-- Existing OAR rows from session -->
+                        {% if rt_data.prescription_details.oars %}
+                            {% for oar in rt_data.prescription_details.oars %}
+                            <tr class="oar-row">
+                                <td>
+                                    <input type="text" name="oar_name" class="form-control form-control-sm font-semibold" placeholder="Enter OAR name (e.g. Spinal Cord, Heart)"
+                                           value="{{ oar.name }}">
+                                </td>
+                                <td>
+                                    <input type="text" name="oar_dose" class="form-control form-control-sm" placeholder="e.g. < 45 Gy"
+                                           value="{{ oar.dose }}">
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle" onclick="removeRow(this)">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <!-- Minimum default rows for OARs (At least 1 to start, they can add more) -->
+                            <tr class="oar-row">
+                                <td>
+                                    <input type="text" name="oar_name" class="form-control form-control-sm font-semibold" placeholder="e.g. Spinal Cord, Brainstem, Optic Chiasm"
+                                           value="">
+                                </td>
+                                <td>
+                                    <input type="text" name="oar_dose" class="form-control form-control-sm" placeholder="e.g. Max 45 Gy"
+                                           value="">
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle" onclick="removeRow(this)">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-2 d-flex justify-content-start">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4" id="add_oar_btn">
+                    <i class="fa-solid fa-plus me-1"></i> Add Organ at Risk (OAR) Row
+                </button>
+            </div>
+        </div>
+
+        <!-- ── SECTION 4: TOXICITIES (WEEK 1 TILL 8) ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-triangle-exclamation"></i> 11-12. Weekly Toxicity Assessment (Week 1 to 8)
+            </div>
+            
+            <p class="text-muted small">Select a week tab below to record or update toxicity details (RTOG/CTCAE criteria).</p>
+            
+            <!-- Toxicity Horizontal Tabs -->
+            <div class="toxicity-tabs mb-4">
+                {% for w in "12345678" %}
+                <button type="button" class="toxicity-tab-btn {% if forloop.first %}active{% endif %}" data-week="{{ w }}">
+                    <i class="fa-solid fa-clipboard-list me-1"></i> Week {{ w }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <!-- Tab Content Panes -->
+            {% for w in "12345678" %}
+            {% with val_key="week_"|add:w %}
+            <div class="toxicity-pane {% if forloop.first %}active{% endif %}" id="toxicity_pane_week_{{ w }}">
+                <div class="p-3 border rounded-3 bg-light border-start border-4 border-info">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-icmr-blue mb-0">Toxicity Details — Week {{ w }}</h6>
+                        <span class="badge bg-info bg-opacity-10 text-info">Week {{ w }} assessment</span>
+                    </div>
+                    
+                    <textarea name="toxicity_week_{{ w }}" class="form-control bg-white" rows="4" 
+                              placeholder="Describe skin toxicities, mucosal reaction, blood counts, dysphagia, or other system toxicities for Week {{ w }}..."></textarea>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+
+        <!-- ── SECTION 5: BRACHYTHERAPY DETAILS ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-circle-radiation"></i> Brachytherapy Module (ICBT / Luminal / Interstitial)
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <!-- 13. Type of Brachytherapy -->
+                <div class="col-12">
+                    <label class="form-label-styled">13. Type of Brachytherapy</label>
+                    <select name="brachytherapy_type" id="brachytherapy_type" class="form-select" onchange="toggleBrachyTable(this.value)">
+                        <option value="">-- No Brachytherapy Planned/Given --</option>
+                        <option value="intracavitary" {% if rt_data.brachytherapy_type == 'intracavitary' %}selected{% endif %}>Intracavitary</option>
+                        <option value="intra_luminal" {% if rt_data.brachytherapy_type == 'intra_luminal' %}selected{% endif %}>Intra luminal</option>
+                        <option value="interstitial" {% if rt_data.brachytherapy_type == 'interstitial' %}selected{% endif %}>Interstitial</option>
+                        <option value="surface_mould" {% if rt_data.brachytherapy_type == 'surface_mould' %}selected{% endif %}>Surface mould</option>
+                        <option value="vault" {% if rt_data.brachytherapy_type == 'vault' %}selected{% endif %}>Vault</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Fractions Table (Dynamic Entries) -->
+            <div id="brachytherapy_fraction_wrapper" class="is-9b44e755">
+                <label class="form-label-styled mb-2">14-15. Brachytherapy Fractions List</label>
+                <p class="text-muted small">Allow multiple entries for fraction dates, fraction numbers, doses, and prescription details.</p>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered table-custom" id="brachytherapy_table">
+                        <thead>
+                            <tr>
+                                <th class="is-a294a435">Fraction Date</th>
+                                <th class="is-c7ee8088">Fraction No.</th>
+                                <th class="is-f6f6b116">ICBT/Fraction Dose (Gy)</th>
+                                <th class="is-fcb9f755">Prescription details (Dose to CTV/OARs)</th>
+                                <th class="text-center is-1c30ab94">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if rt_data.brachytherapy_fractions %}
+                                {% for frac in rt_data.brachytherapy_fractions %}
+                                <tr class="brachy-row">
+                                    <td>
+                                        <div class="date-input-wrapper">
+                                            <input type="text" name="brachy_date[]" class="form-control form-control-sm date-picker" placeholder="DD/MM/YYYY"
+                                                   value="{{ frac.date }}">
+                                            <i class="fa-regular fa-calendar date-icon is-ae3a41ba"></i>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="brachy_fraction[]" class="form-control form-control-sm" placeholder="e.g. 1"
+                                               value="{{ frac.fraction_number }}">
+                                    </td>
+                                    <td>
+                                        <input type="text" name="brachy_dose[]" class="form-control form-control-sm" placeholder="e.g. 6.0 Gy"
+                                               value="{{ frac.dose }}">
+                                    </td>
+                                    <td>
+                                        <input type="text" name="brachy_prescription[]" class="form-control form-control-sm" placeholder="e.g. Point A, HR-CTV D90"
+                                               value="{{ frac.prescription_details }}">
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle" onclick="removeRow(this)">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr class="brachy-row">
+                                    <td>
+                                        <div class="date-input-wrapper">
+                                            <input type="text" name="brachy_date[]" class="form-control form-control-sm date-picker" placeholder="DD/MM/YYYY" value="">
+                                            <i class="fa-regular fa-calendar date-icon is-ae3a41ba"></i>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="brachy_fraction[]" class="form-control form-control-sm" placeholder="e.g. 1" value="">
+                                    </td>
+                                    <td>
+                                        <input type="text" name="brachy_dose[]" class="form-control form-control-sm" placeholder="e.g. 7.0 Gy" value="">
+                                    </td>
+                                    <td>
+                                        <input type="text" name="brachy_prescription[]" class="form-control form-control-sm" placeholder="e.g. Point A: 7Gy, Bladder < 4.5Gy" value="">
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle" onclick="removeRow(this)">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4" id="add_brachy_btn">
+                        <i class="fa-solid fa-plus me-1"></i> Add Fraction Entry
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 6: FOLLOW UP & CLINICAL NOTES ── -->
+        <div class="card card-banger p-4 mb-4">
+            <div class="form-header-strip">
+                <i class="fa-solid fa-notes-medical"></i> Follow Up & Clinical Observations
+            </div>
+            
+            <div class="row g-4">
+                <!-- 16. Follow up date -->
+                <div class="col-md-4">
+                    <label class="form-label-styled">16. Follow Up Date <span class="text-danger">*</span></label>
+                    <div class="date-input-wrapper">
+                        <input type="text" name="follow_up_date" class="form-control date-picker" placeholder="DD/MM/YYYY"
+                               value="{{ rt_data.follow_up_date|default:'' }}" required>
+                        <i class="fa-regular fa-calendar date-icon"></i>
+                    </div>
+                </div>
+
+                <!-- 17. follow up notes including clinical and imaging -->
+                <div class="col-md-8">
+                    <label class="form-label-styled">17. Follow Up Notes (including Clinical & Imaging) <span class="text-danger">*</span></label>
+                    <textarea name="follow_up_notes" class="form-control" rows="4" placeholder="Enter follow up notes, including clinical response, toxicity resolution, PET/CT scan, or MRI imaging findings..." required>{{ rt_data.follow_up_notes|default:'' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+    </form>
+
+    <div class="sticky-medical-footer d-flex justify-content-end">
+        <button type="submit" form="radiationTherapyForm" class="btn btn-primary text-white rounded-pill px-5 shadow-lg fw-bold is-9cbe11cb">
+            {% if rt_instance %}Update Radiotherapy Record{% else %}Save Radiotherapy Record{% endif %}
+            <i class="fa-solid fa-floppy-disk ms-2"></i>
+        </button>
+    </div>
+
+</div>
+
+<!-- Interactive UI & Script Logic -->
+{{ rt_data.toxicities|json_script:"toxicity-data" }}
+<script src="{% static 'radiation_therapy/scripts/radiation_therapy_form.js' %}"></script>
+
+{% endblock %}

@@ -1,0 +1,234 @@
+/* === 1. GLOBAL VARIABLES & OVERRIDES === */
+    :root {
+        --icmr-blue: #003366;
+        --icmr-teal: #17a2b8;
+        --icmr-teal-light: rgba(23, 162, 184, 0.1);
+        --text-label: #003366; 
+        --bg-light: #f8fafc;
+        --border-color: #e2e8f0;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        padding-bottom: 140px !important;
+    }
+
+    /* === 2. PATIENT STRIP === */
+    .patient-strip {
+        background: linear-gradient(135deg, var(--icmr-blue) 0%, #005599 100%);
+        border-radius: 12px; padding: 14px 20px; margin-bottom: 25px;
+        display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,51,102,0.18);
+    }
+    .ps-name { font-size: 1.15rem; font-weight: 700; color: #fff; letter-spacing: 0.3px; }
+    .ps-meta { font-size: 0.8rem; color: rgba(255,255,255,0.75); margin-top: 3px; }
+    .ps-tag {
+        background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+        color: #fff; font-size: 0.78rem; font-weight: 600; padding: 4px 10px;
+        border-radius: 20px; backdrop-filter: blur(4px);
+    }
+
+    /* === 3. HEADER STRIP === */
+    .form-header-strip {
+        background: linear-gradient(90deg, rgba(23, 162, 184, 0.1) 0%, transparent 100%);
+        border-left: 4px solid var(--icmr-teal);
+        padding: 10px 15px; margin: 0 0 20px 0; color: var(--icmr-blue);
+        font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        font-size: 0.85rem; border-radius: 0 4px 4px 0; display: flex; align-items: center;
+    }
+    .form-header-strip i { margin-right: 10px; color: var(--icmr-teal); }
+
+    /* === 4. INPUTS & LABELS === */
+    .form-label-styled {
+        color: var(--text-label); font-weight: 700; font-size: 0.9rem;
+        margin-bottom: 0.5rem; display: flex; align-items: center;
+    }
+    .form-control, .form-select {
+        border: 1px solid var(--border-color); border-radius: 8px;
+        padding: 10px 12px; font-size: 0.95rem; color: #334155; background-color: #fff;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--icmr-teal); box-shadow: 0 0 0 4px var(--icmr-teal-light); outline: none;
+    }
+
+    /* === 5. CARDS & SECTIONS === */
+    .card-banger {
+        background: #fff; border: 1px solid var(--border-color);
+        border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        padding: 24px; margin-bottom: 24px;
+    }
+
+    /* === 6. DATE PICKER === */
+    .date-input-wrapper { position: relative; }
+    .date-input-wrapper input { background-color: #fff; cursor: text; }
+    .date-icon {
+        position: absolute; right: 15px; top: 15px;
+        color: var(--icmr-teal); pointer-events: none;
+    }
+
+    /* === 7. STICKY FOOTER === */
+    .sticky-medical-footer {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        width: 95%; max-width: 1200px;
+        background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 14px 28px; border-radius: 20px;
+        border: 1px solid rgba(0, 51, 102, 0.08); border-bottom: 4px solid var(--icmr-blue);
+        display: flex; justify-content: space-between; align-items: center;
+        z-index: 1050; box-shadow: 0 15px 35px rgba(0, 51, 102, 0.12), 0 5px 15px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s ease;
+    }
+
+    /* Premium Back/Cancel button for footer */
+    .btn-premium-footer-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        border-radius: 50px;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        color: #475569;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+    }
+
+    .btn-premium-footer-back:hover {
+        background: #f8fafc;
+        border-color: #64748b;
+        color: #1e293b;
+        transform: translateX(-5px);
+        box-shadow: 0 8px 16px rgba(100, 116, 139, 0.15);
+    }
+
+    .btn-premium-footer-back i {
+        font-size: 0.95rem;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-premium-footer-back:hover i {
+        transform: translateX(-3px);
+    }
+
+    /* Premium Save button with fade-scale entry animation */
+    .save-chemotherapy-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 32px;
+        border-radius: 50px;
+        background: linear-gradient(135deg, var(--icmr-blue) 0%, #004488 100%);
+        border: none;
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 14px rgba(0, 51, 102, 0.25);
+        cursor: pointer;
+
+        /* Hidden initial state for exit/entrance transition */
+        opacity: 0;
+        transform: scale(0.9) translateY(5px);
+        pointer-events: none;
+        transition: 
+            opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+            background 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    .save-chemotherapy-button.show-save-btn {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        pointer-events: auto;
+    }
+
+    .save-chemotherapy-button.show-save-btn:hover {
+        background: linear-gradient(135deg, #004488 0%, #0055aa 100%);
+        transform: scale(1.02) translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 51, 102, 0.4);
+    }
+
+    .save-chemotherapy-button.show-save-btn:active {
+        transform: scale(0.98) translateY(0);
+    }
+
+    .save-chemotherapy-button i {
+        font-size: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .save-chemotherapy-button.show-save-btn:hover i {
+        transform: scale(1.15) rotate(15deg);
+    }
+
+    /* === 8. VOICE MIC DICTATION BUTTON === */
+    .v-mic-btn {
+        background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 30px;
+        color: #475569; padding: 4px 12px; font-size: 0.82rem; font-weight: 700;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+        transition: all 0.2s; margin-top: 6px;
+    }
+    .v-mic-btn:hover { background: #e2e8f0; color: var(--icmr-blue); border-color: #94a3b8; }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); background-color: #fee2e2; }
+        100% { transform: scale(1); }
+    }
+
+    /* === 9. VALIDATION & ERROR TOKENS === */
+    .is-invalid { border: 2px solid #dc3545 !important; background-color: #fff8f8 !important; }
+    .ncrp-field-error {
+        font-size: 0.78rem; color: #dc3545; margin-top: 4px;
+        display: flex; align-items: center; gap: 4px;
+    }
+    .ncrp-field-error::before { content: "⚠"; font-size: 0.75rem; }
+
+    /* === 10. PRINT OVERRIDES === */
+    @media print {
+        body { background: #fff; color: #000; padding: 0 !important; }
+        .no-print, .sticky-medical-footer, header, .sidebar, .btn-premium-back, .main-content-header {
+            display: none !important;
+        }
+        .main-content { padding: 0 !important; margin: 0 !important; }
+        .card-banger { border: none !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 15px !important; }
+        .print-hd { display: block !important; text-align: center; margin-bottom: 25px; }
+        .print-hd h1 { font-size: 1.6rem; font-weight: 800; color: #000; }
+        .table-custom th { background: #f1f5f9 !important; color: #000 !important; }
+    }
+    .print-hd { display: none; }
+
+    /* Custom high density table style */
+    .table-custom th { font-weight: 700; color: var(--icmr-blue); background: #f8fafc; font-size: 0.85rem; }
+    .table-custom td { vertical-align: middle; }
+
+    .protocol-library-card {
+        border-color: var(--icmr-teal);
+        background: rgba(23, 162, 184, 0.02);
+    }
+    .load-protocol-button { background: var(--icmr-teal); border: none; }
+    .protocol-preview { font-size: 0.85rem; line-height: 1.6; }
+    .is-hidden { display: none !important; }
+    .column-5 { width: 5%; }
+    .column-10 { width: 10%; }
+    .column-15 { width: 15%; }
+    .column-25 { width: 25%; }
+
+    /* Fade-Scale Modal Animation */
+    .modal.fade-scale .modal-dialog {
+        opacity: 0;
+        transform: scale(0.85);
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal.fade-scale.show .modal-dialog {
+        opacity: 1;
+        transform: scale(1);
+    }

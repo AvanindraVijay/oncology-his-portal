@@ -1,0 +1,618 @@
+{% load user_formats %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+<!-- 4. PATIENT REGISTRY FORM DETAILS (BASELINE) -->
+<div class="container-fluid px-4 pb-5" id="patient-registry-wrapper">
+    <link rel="stylesheet" href="{% static 'dashboard/styles/patient_registry_baseline.css' %}">
+    <div class="dashboard-card" id="patient-registry-card">
+        <!-- HEADER STRIP -->
+        <div class="card-title d-flex justify-content-between align-items-center mb-0 pb-3 border-bottom">
+            <span class="fs-5 fw-bold text-icmr-blue">
+                <i class="fa-solid fa-clipboard-list me-2 text-icmr-teal"></i>Patient Registry baseline details
+            </span>
+            {% if request.user.role_code != 'receptionist' %}
+                <a class="btn btn-primary btn-sm rounded-pill px-4"
+                   id="toggleEditRegistryBtn"
+                   href="{% url 'patient-registry:edit_registration_edit' patient_id=patient.id %}">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit Registry baseline
+                </a>
+                {% endif %}
+            </div>
+            <!-- 1. PREVIEW CONTAINER (DEFAULT STATE) -->
+            <div id="registryPreviewContainer" class="mt-4">
+                <!-- Inner Tabs Nav for Preview -->
+                <ul class="nav nav-pills mb-4 p-1 bg-light rounded-pill border d-inline-flex"
+                    id="registryPreviewTabs"
+                    role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill x-small fw-bold text-uppercase py-2 px-3"
+                                id="prev-tab-1"
+                                data-bs-toggle="tab"
+                                data-bs-target="#prev-pane-1"
+                                type="button"
+                                role="tab">
+                            1.
+                            Demographics & RI
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill x-small fw-bold text-uppercase py-2 px-3"
+                                id="prev-tab-2"
+                                data-bs-toggle="tab"
+                                data-bs-target="#prev-pane-2"
+                                type="button"
+                                role="tab">
+                            2. Clinical
+                            Details
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill x-small fw-bold text-uppercase py-2 px-3"
+                                id="prev-tab-3"
+                                data-bs-toggle="tab"
+                                data-bs-target="#prev-pane-3"
+                                type="button"
+                                role="tab">
+                            3. Labs &
+                            Pathology
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill x-small fw-bold text-uppercase py-2 px-3"
+                                id="prev-tab-4"
+                                data-bs-toggle="tab"
+                                data-bs-target="#prev-pane-4"
+                                type="button"
+                                role="tab">
+                            4.
+                            Treatments
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill x-small fw-bold text-uppercase py-2 px-3"
+                                id="prev-tab-5"
+                                data-bs-toggle="tab"
+                                data-bs-target="#prev-pane-5"
+                                type="button"
+                                role="tab">
+                            5. Follow-Up &
+                            Consent
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="registryPreviewTabContent">
+                    <!-- Segment 1 Preview -->
+                    <div class="tab-pane fade show active" id="prev-pane-1" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">RI Name / Hospital</div>
+                                    <div class="preview-field-value" id="p_ri_name">{{ patient.ri_name|default:"--" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">MDT Case No</div>
+                                    <div class="preview-field-value" id="p_mdt_no">
+                                        {{patient.demographics.mdt_case_no|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Hospital Reg. No</div>
+                                    <div class="preview-field-value" id="p_hospital_reg">
+                                        {{patient.hospital_reg|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Patient Full Name</div>
+                                    <div class="preview-field-value" id="p_fullname">{{ patient.full_name|default:"--" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Aadhaar Card No.</div>
+                                    <div class="preview-field-value" id="p_aadhaar">
+                                        {{patient.demographics.aadhaar_no|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Date of Birth / Age</div>
+                                    <div class="preview-field-value" id="p_dob_age">
+                                        {{ patient.dob|user_date:request.user|default:"--"}} / {{ patient.age|default:"--" }} Yrs
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Sex / Marital Status</div>
+                                    <div class="preview-field-value" id="p_sex_marital">
+                                        {{ patient.Gender.label|default:"--"}} / {{ patient.marital_status.label|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Anthropometrics</div>
+                                    <div class="preview-field-value" id="p_anthro">
+                                        Ht: {{ patient.height_cm|default:"--" }}cm | Wt: {{ patient.weight_kg|default:"--" }} kg | BSA: {{patient.demographics.bsa|default:"--" }} m²
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Mobile 1 / Mobile 2</div>
+                                    <div class="preview-field-value" id="p_mobiles">
+                                        {{ patient.mobile_no_1|default:"--" }} / {{ patient.mobile_no_2|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Relation (Contact Person)</div>
+                                    <div class="preview-field-value" id="p_relation">
+                                        {{ patient.demographics.relation_contact|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Current Medications at Registration</div>
+                                    <div class="preview-field-value" id="p_medications">
+                                        {{ patient.demographics.medications|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Resident Address</div>
+                                    <div class="preview-field-value" id="p_address">
+                                        {{ patient.demographics.address|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Occupation &amp; Serology</div>
+                                    <div class="preview-field-value" id="p_occupation_sero">
+                                        Occ: {{ patient.demographics.occupation|default:"--" }} | HIV: {{ patient.demographics.hiv.label|default:"--" }} | HBsAg: {{patient.demographics.hbsag.label|default:"--" }} | HCV: {{patient.demographics.anti_hcv.label|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Habits & Co-morbidities Preview -->
+                            <div class="col-12 mt-3">
+                                <div class="card shadow-none border bg-light rounded-3 p-3">
+                                    <h6 class="text-icmr-blue fw-bold mb-3">
+                                        <i class="fa-solid fa-heart-pulse me-2 text-danger"></i> Habits & Co-morbidities
+                                    </h6>
+                                    <div class="row g-3">
+                                           <div class="col-md-6">
+                                             <div class="preview-card-item bg-white border">
+                                                 <div class="preview-field-label">Active Habits</div>
+                                                 <div class="preview-field-value text-dark is-386967ce" id="p_habits_list">
+                                                     <div class="d-flex flex-wrap gap-2 mt-2">
+                                                         {% for ph in patient.patient_habits.all %}
+                                                             <span class="badge bg-light text-dark border px-2 py-1.5 rounded-pill d-inline-flex align-items-center gap-1 shadow-sm is-60315bed">
+                                                                 <i class="fa-solid fa-user-gear text-muted small"></i>
+                                                                 {{ ph.habit.label }} 
+                                                                 <span class="badge bg-secondary text-white rounded-pill ms-1 is-12e5feb7">
+                                                                     {{ ph.habit_option.label }}{% if ph.duration_months %}: {{ ph.duration_months }}M{% endif %}
+                                                                 </span>
+                                                             </span>
+                                                         {% empty %}
+                                                             <span class="text-muted small fst-italic">None reported</span>
+                                                         {% endfor %}
+                                                     </div>
+                                                 </div>
+                                             </div>
+                                         </div>
+                                         <div class="col-md-6">
+                                             <div class="preview-card-item bg-white border">
+                                                 <div class="preview-field-label">Active Co-morbidities</div>
+                                                 <div class="preview-field-value text-dark is-386967ce" id="p_comorbidities_list">
+                                                     <div class="d-flex flex-wrap gap-2 mt-2">
+                                                         {% for pc in patient.patient_co_morbidities.all %}
+                                                             <span class="badge bg-light text-dark border px-2 py-1.5 rounded-pill d-inline-flex align-items-center gap-1 shadow-sm is-60315bed">
+                                                                 <i class="fa-solid fa-notes-medical text-danger small"></i>
+                                                                 {{ pc.co_morbidity.label }} 
+                                                                 <span class="badge {% if pc.co_morbidity_option.code == 'yes' %}bg-danger{% else %}bg-secondary{% endif %} text-white rounded-pill ms-1 is-12e5feb7">
+                                                                     {{ pc.co_morbidity_option.label }}{% if pc.duration_months %}: {{ pc.duration_months }}M{% endif %}{% if pc.specify %}: {{ pc.specify }}{% endif %}
+                                                                 </span>
+                                                             </span>
+                                                         {% empty %}
+                                                             <span class="text-muted small fst-italic">None reported</span>
+                                                         {% endfor %}
+                                                     </div>
+                                                 </div>
+                                             </div>
+                                         </div>
+                                        <div class="col-md-4">
+                                            <div class="preview-card-item bg-white border">
+                                                <div class="preview-field-label">Smoking Pack-Years</div>
+                                                <div class="preview-field-value text-dark" id="p_smoking_pack_years">
+                                                    {{patient.demographics.smoking_pack_years|default:"--" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="preview-card-item bg-white border">
+                                                <div class="preview-field-label">Family History of Cancer</div>
+                                                <div class="preview-field-value text-dark" id="p_family_history">
+                                                    {{patient.demographics.family_history_cancer|default:"--" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="preview-card-item bg-white border">
+                                                <div class="preview-field-label">Allergies</div>
+                                                <div class="preview-field-value text-dark" id="p_allergies">
+                                                    {{patient.demographics.allergies|default:"--" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Segment 2 Preview -->
+                    <div class="tab-pane fade" id="prev-pane-2" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Primary Diagnosis</div>
+                                    <div class="preview-field-value" id="p_prim_diag">
+                                        {{patient.clinical.primary_diagnosis|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Primary Site / Organ</div>
+                                    <div class="preview-field-value" id="p_prim_organ">
+                                        {{patient.clinical.primary_organ|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Date of Diagnosis</div>
+                                    <div class="preview-field-value" id="p_diag_date">
+                                        {{patient.clinical.date_of_diagnosis|user_date:request.user|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Laterality</div>
+                                    <div class="preview-field-value" id="p_laterality">
+                                        {{ patient.clinical.laterality.label|default:"--" }}
+                                        {% if patient.clinical.if_laterality_is_paired_site %}
+                                            ({{ patient.clinical.if_laterality_is_paired_site.label }})
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Clinical / Pathological Stage</div>
+                                    <div class="preview-field-value" id="p_stages">
+                                        {{patient.clinical.clinical_stage.label|default:"--" }} / {{patient.clinical.pathological_stage|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">TNM Categories</div>
+                                    <div class="preview-field-value" id="p_tnm">
+                                        T: {{ patient.clinical.t_category|default:"--" }} | N: {{ patient.clinical.n_category|default:"--" }} | M: {{ patient.clinical.m_category|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">ECOG PS at Registration</div>
+                                    <div class="preview-field-value" id="p_ecog">
+                                        {{ patient.clinical.ecog_ps.label|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Metastatic Sites</div>
+                                    <div class="preview-field-value" id="p_mets">
+                                        {{ patient.clinical.metastatic_sites|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">IMDC / Risk Score</div>
+                                    <div class="preview-field-value" id="p_imdc">
+                                        {{ patient.clinical.imdc_risk.label|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Treatment Intent</div>
+                                    <div class="preview-field-value" id="p_intent">
+                                        {{ patient.clinical.treatment_intent_main.label|default:"--" }}
+                                        {% if patient.clinical.treatment_intent_if_curative %} - {{ patient.clinical.treatment_intent_if_curative.label }}{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">MDT Date / Recommendations</div>
+                                    <div class="preview-field-value">
+                                        <span id="p_mdt_date">{{ patient.clinical.mdt_date|user_date:request.user|default:"--" }}</span> / <span id="p_mdt_recs">{{ patient.clinical.mdt_recommendation|default:"--" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Clinical Trial Eligibility / Protocol</div>
+                                    <div class="preview-field-value">
+                                        <span id="p_trial_status">{{ patient.clinical.clinical_trial_eligibility.label|default:"--" }}</span> / <span id="p_trial_name">{{ patient.clinical.trial_name|default:"--" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">MDT Discussion Notes</div>
+                                    <div class="preview-field-value text-dark fw-normal" id="p_mdt_notes">
+                                        {{ patient.clinical.mdt_notes|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Clinical History &amp; Summary</div>
+                                    <div class="preview-field-value text-dark fw-normal is-ad1e8ee5"
+                                         id="p_clin_summary">
+                                        {{ patient.clinical.clinical_summary|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Segment 3 Preview -->
+                    <div class="tab-pane fade" id="prev-pane-3" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Baseline Labs (Haematology)</div>
+                                    <div class="preview-field-value" id="p_labs_haem">
+                                        Hb: {{ patient.labs.hb|default:"--" }} g/dL | TLC: {{ patient.labs.tlc|default:"--" }} | ANC: {{ patient.labs.anc|default:"--" }} | NLR: {{ patient.labs.nlr|default:"--" }} | Plt: {{ patient.labs.platelet|default:"--" }} | PLR: {{ patient.labs.plr|default:"--" }} | MCV: {{ patient.labs.mcv|default:"--" }} fL | PT/INR: {{ patient.labs.pt_inr|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Biochemistry</div>
+                                    <div class="preview-field-value is-851cab99"
+                                         id="p_labs_bio">
+                                        Cr: {{ patient.labs.creatinine|default:"--" }} mg/dL | Alb: {{ patient.labs.albumin|default:"--" }} g/dL | Globulin: {{ patient.labs.globulin|default:"--" }} g/dL | LDH: {{ patient.labs.ldh|default:"--" }} U/L | CRP: {{ patient.labs.crp|default:"--" }} mg/L | eGFR: {{ patient.labs.egfr|default:"--" }} mL/min | ALT: {{ patient.labs.alt|default:"--" }} | AST: {{ patient.labs.ast|default:"--" }} | Bilirubin: {{ patient.labs.bilirubin_total|default:"--" }} | ALP: {{ patient.labs.alp|default:"--" }} | Uric Acid: {{ patient.labs.uric_acid|default:"--" }} | Ca: {{ patient.labs.calcium|default:"--" }} | Na: {{ patient.labs.sodium|default:"--" }} | K: {{ patient.labs.potassium|default:"--" }} | TSH: {{ patient.labs.tsh|default:"--" }} | HbA1c: {{ patient.labs.hba1c|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Tumour Markers</div>
+                                    <div class="preview-field-value" id="p_labs_markers">
+                                        CEA: {{ patient.labs.cea|default:"--" }} | CA 19-9: {{ patient.labs.ca_19_9|default:"--" }} | CA 125: {{ patient.labs.ca_125|default:"--" }} | AFP: {{ patient.labs.afp|default:"--" }} | PSA: {{ patient.labs.psa|default:"--" }} | CA 15-3: {{ patient.labs.ca_15_3|default:"--" }} | Beta-HCG: {{ patient.labs.beta_hcg|default:"--" }} | Calcitonin: {{ patient.labs.calcitonin|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Pathology Histology / Grade / Margins</div>
+                                    <div class="preview-field-value" id="p_histo_grade">
+                                        Histology: {{ patient.labs.histology|default:"--" }} (Grade: {{ patient.labs.grade.label|default:"--" }}) <br> LVI: {{ patient.labs.lvi.label|default:"--" }} | PNI: {{ patient.labs.pni.label|default:"--" }} | Margins: {{ patient.labs.surgical_margins.label|default:"--" }} | Ki-67: {{ patient.labs.ki67|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">IHC Profile</div>
+                                    <div class="preview-field-value text-dark fw-normal is-ad1e8ee5"
+                                         id="p_ihc_profile">{{ patient.labs.ihc_profile|default:"--" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Biopsy Site / Date</div>
+                                    <div class="preview-field-value" id="p_biopsy_site_date">
+                                        {{ patient.labs.biopsy_site|default:"--" }} on {{ patient.labs.biopsy_date|user_date:request.user|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Tumour Size</div>
+                                    <div class="preview-field-value" id="p_tumour_size">
+                                        {{ patient.labs.tumour_size|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Imaging modality &amp; date</div>
+                                    <div class="preview-field-value" id="p_imaging_details">
+                                        {{ patient.labs.primary_imaging.label|default:"--" }} on {{ patient.labs.imaging_date|user_date:request.user|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Imaging Findings Summary</div>
+                                    <div class="preview-field-value text-dark fw-normal"
+                                         id="p_imaging_summary">
+                                        {{ patient.labs.imaging_summary|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Molecular &amp; NGS Profile</div>
+                                    <div class="preview-field-value text-dark fw-normal is-ad1e8ee5"
+                                         id="p_mol_profile">
+                                        MSI: <span id="p_msi">{{ patient.labs.msi_status.label|default:"--" }}</span> |
+                                        PDL1: <span id="p_pdl1">{{ patient.labs.pdl1|default:"--" }}</span> | TMB: <span id="p_tmb">{{ patient.labs.tmb|default:"--" }}</span> | HER2: <span id="p_her2">{{ patient.labs.her2_status.label|default:"--" }}</span>
+                                        <br>
+                                        EGFR: <span id="p_egfr">{{ patient.labs.egfr_mutation.label|default:"--" }}</span> |
+                                        ALK: <span id="p_alk">{{ patient.labs.alk_fusion.label|default:"--" }}</span> |
+                                        ROS1: <span id="p_ros1">{{ patient.labs.ros1_fusion.label|default:"--" }}</span> |
+                                        KRAS: <span id="p_kras">{{ patient.labs.kras_mutation.label|default:"--" }}</span> |
+                                        BRAF: <span id="p_braf">{{ patient.labs.braf_mutation.label|default:"--" }}</span>
+                                        <br>
+                                        NGS Findings: {{ patient.labs.molecular_profile|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Segment 4 Preview -->
+                    <div class="tab-pane fade" id="prev-pane-4" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Surgical details</div>
+                                    <div class="preview-field-value text-dark" id="p_surgery_details">
+                                        Surgery: {{ patient.treatment.surgery.label|default:"--" }}
+                                        <br>
+                                        Procedure: {{ patient.treatment.surgical_procedure|default:"--" }} on {{ patient.treatment.date_surgery|user_date:request.user|default:"--" }}
+                                        <br>
+                                        Intent: {{ patient.treatment.surgical_intent.label|default:"--" }} | LND: {{ patient.treatment.lymph_node_dissection.label|default:"--" }} | Nodes: {{ patient.treatment.nodes_removed_positive|default:"--" }}
+                                        <br>
+                                        Notes: {{ patient.treatment.surgery_notes|default:"--" }}
+                                        <br>
+                                        Complications: {{ patient.treatment.surgical_complications|default:"--" }} |
+                                        Hospital Stay: {{ patient.treatment.hospital_stay_days|default:"--" }} days
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Radiation details</div>
+                                    <div class="preview-field-value text-dark" id="p_radio_details">
+                                        Given: {{ patient.treatment.radiation_given.label|default:"--" }} | Technique: {{ patient.treatment.rad_technique.label|default:"--" }}
+                                        <br>
+                                        Site: {{ patient.treatment.rad_site|default:"--" }} | Dose: {{ patient.treatment.rad_dose_gy|default:"--" }} Gy / {{ patient.treatment.rad_fractions|default:"--" }} Fr. ({{ patient.treatment.rad_dose_per_fraction|default:"--" }} Gy/Fr.)
+                                        <br>
+                                        Start: {{ patient.treatment.date_rt_start|user_date:request.user|default:"--" }} | End: {{ patient.treatment.date_rt_end|user_date:request.user|default:"--" }}
+                                        <br>
+                                        Concurrent: {{ patient.treatment.rad_concurrent_therapy|default:"--" }}
+                                        <br>
+                                        Notes: {{ patient.treatment.radiation_notes|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Chemotherapy details</div>
+                                    <div class="preview-field-value text-dark" id="p_chemo_details">
+                                        Line of Therapy: <span id="p_line_rx">{{ patient.treatment.line_of_therapy.label|default:"--" }}</span>
+                                        <br>
+                                        Regimen: {{ patient.treatment.primary_regimen|default:"--" }} (Planned: {{ patient.treatment.planned_cycles|default:"--" }} cycles) | Start: {{ patient.treatment.date_chemo_start|user_date:request.user|default:"--" }}
+                                        <br>
+                                        Dose/Schedule: {{ patient.treatment.chemo_dose_schedule|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Targeted &amp; Immunotherapy details</div>
+                                    <div class="preview-field-value text-dark" id="p_ici_targeted">
+                                        ICI Agent: {{ patient.treatment.ici_agent.label|default:"--" }} (Combo: {{ patient.treatment.ici_combination|default:"--" }}) | Dose: {{ patient.treatment.ici_dose|default:"--" }} | Freq: {{ patient.treatment.ici_frequency.label|default:"--" }} | Start: {{ patient.treatment.date_ici_start|user_date:request.user|default:"--" }}
+                                        <br>
+                                        Targeted: {{ patient.treatment.targeted_agent|default:"--" }} (Dose: {{ patient.treatment.targeted_dose_schedule|default:"--" }}) | Biomarker: {{ patient.treatment.targeted_biomarker|default:"--" }}
+                                        <br>
+                                        Full Regimen Details: {{ patient.treatment.full_regimen_details|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Prior Treatment History</div>
+                                    <div class="preview-field-value text-dark fw-normal is-ad1e8ee5"
+                                         id="p_prior_treatment_history">
+                                        {{ patient.treatment.prior_treatment_history|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Segment 5 Preview -->
+                    <div class="tab-pane fade" id="prev-pane-5" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">First Follow-Up Date</div>
+                                    <div class="preview-field-value" id="p_first_fu">
+                                        {{ patient.followup.date_first_followup|user_date:request.user|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Follow-Up Frequency</div>
+                                    <div class="preview-field-value" id="p_fu_freq">
+                                        {{ patient.followup.followup_frequency.label|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Informed Consent Obtained</div>
+                                    <div class="preview-field-value" id="p_consent">
+                                        {{ patient.followup.informed_consent.label|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Palliative care referral</div>
+                                    <div class="preview-field-value" id="p_palliative">
+                                        {{ patient.followup.palliative_referral.label|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Reassessment Plan</div>
+                                    <div class="preview-field-value" id="p_reassess">
+                                        {{ patient.followup.reassessment_plan|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Complete Registration Summary</div>
+                                    <div class="preview-field-value text-dark fw-normal is-ad1e8ee5"
+                                         id="p_summary">
+                                        {{ patient.followup.registration_summary|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="preview-card-item">
+                                    <div class="preview-field-label">Counselling &amp; Support Notes</div>
+                                    <div class="preview-field-value text-dark fw-normal is-ad1e8ee5"
+                                         id="p_counselling">
+                                        {{ patient.followup.counselling_notes|default:"--" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

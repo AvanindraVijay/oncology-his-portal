@@ -1,0 +1,107 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'accounts/styles/user_edit.css' %}">
+
+<div class="registry-container py-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small"><a href="{% url 'dashboard:admin_home' %}" class="text-decoration-none text-muted">User Management</a></li>
+                    <li class="breadcrumb-item small active text-icmr-blue fw-bold">Edit Personnel</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold text-icmr-blue mb-0">Edit Account Metadata</h3>
+        </div>
+    </div>
+
+    <div class="edit-personnel-wrapper">
+        <div class="edit-card animate__animated animate__fadeInUp">
+            <div class="text-center mb-4">
+                {% if edit_user.avatar_url %}
+                    <img src="{{ edit_user.avatar_url }}" alt="Profile" class="rounded-circle mb-3 shadow-sm is-84c92266">
+                {% else %}
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white mb-3 is-6c941eba">
+                        {{ edit_user.first_name|first|upper }}
+                    </div>
+                {% endif %}
+                <h4 class="fw-bold mb-1">{{ edit_user.first_name }} {{ edit_user.last_name }}</h4>
+                <p class="text-muted small">UID: {{ edit_user.id }} | Role: {{ edit_user.get_role_display }}</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" value="{{ edit_user.first_name }}" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" value="{{ edit_user.last_name }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ edit_user.email }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mobile Number</label>
+                    <input type="text" name="mobile_number" class="form-control" value="{{ edit_user.mobile_number }}" required>
+                </div>
+
+                <div class="row mb-3" id="role-dept-row">
+                    <div class="col-6" id="role-col">
+                        <label class="form-label">Assigned Role</label>
+                        <select name="role" class="form-select form-control" id="role-select">
+                            {% for role in roles %}
+                            <option value="{{ role.id }}" {% if edit_user.role.id == role.id %}selected{% endif %}>{{ role.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6" id="dept-col">
+                        <label class="form-label">Department</label>
+                        <select name="department" class="form-select form-control" id="dept-select" data-current-dept-id="{{ edit_user.department.id|default:'' }}">
+                            <option value="">-- Select Department --</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if edit_user.department.id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6">
+                        <label class="form-label">Clinical Approval</label>
+                        <select name="is_approved" class="form-select form-control">
+                            <option value="True" {% if edit_user.is_approved %}selected{% endif %}>Approved</option>
+                            <option value="False" {% if not edit_user.is_approved %}selected{% endif %}>Pending / Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6">
+                        <label class="form-label">Account Status</label>
+                        <select name="is_active" class="form-select form-control">
+                            <option value="True" {% if edit_user.is_active %}selected{% endif %}>Active (Can Login)</option>
+                            <option value="False" {% if not edit_user.is_active %}selected{% endif %}>Disabled (Banned)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between pt-3 border-top">
+                    <a href="{% url 'dashboard:admin_home' %}" class="btn-cancel">Discard Changes</a>
+                    <button type="submit" class="btn btn-save w-50">Commit Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'accounts/scripts/user_edit.js' %}"></script>
+
+{% endblock %}

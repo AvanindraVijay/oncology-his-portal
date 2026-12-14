@@ -1,0 +1,53 @@
+/* ICMR NCDIR DESIGN SYSTEM v2.0 - Core Color Variables */
+:root {
+    --icmr-blue: #003366;
+    --icmr-teal: #17a2b8;
+    --bg-light: #f4f7f6;
+}
+
+body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: #1e293b; overflow: hidden; }
+/* Action Button Custom Variants */
+.btn-icmr-primary { background-color: var(--icmr-blue); color: white; border: none; }
+.btn-icmr-primary:hover { background-color: #002244; color: white; transform: translateY(-1px); }
+.btn-icmr-teal { background-color: var(--icmr-teal); color: white; border: none; }
+.btn-icmr-teal:hover { background-color: #138496; color: white; }
+
+.medical-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.table-clinical thead th {
+    background-color: #f8fafc;
+    color: var(--icmr-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Avatar Cluster Styles */
+.avatar-init {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--icmr-blue), #004d99);
+    color: white; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+}
+
+.badge-status {
+    padding: 0.5em 1em;
+    font-weight: 600;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Badge Color States */
+.badge-admitted { background: rgba(25, 135, 84, 0.1); color: #198754; border: 1px solid rgba(25, 135, 84, 0.2); }
+.badge-pending { background: rgba(245, 158, 11, 0.1); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.2); }

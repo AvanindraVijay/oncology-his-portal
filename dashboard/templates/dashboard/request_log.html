@@ -1,0 +1,261 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/styles/doctor_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- HERO BANNER -->
+    <div class="hero-banner animate-down mb-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-white">Request Log</h2>
+                        <p class="mb-0 text-white-50 small">Review and approve user profile changes.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-flex justify-content-end align-items-center">
+                <div class="doctor-header-search me-3">
+                    <i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+                    <input type="text" id="smartSearch" class="form-control-plaintext text-white border-0 shadow-none" style="outline: none;" placeholder="Search Requests...">
+                </div>
+                <a href="{% url 'dashboard:admin_home' %}" class="btn btn-outline-light btn-sm shadow-sm rounded-pill px-3 text-nowrap">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Back
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-area mt-4 px-3">
+        <div class="row g-3 mb-3 request-kpi-grid">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card request-kpi-card request-kpi-all border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="kpi-label text-muted fw-bold">ALL REQUESTS</div>
+                        <h3 class="fw-bold mb-0">{{ total_count }}</h3>
+                        <span class="kpi-icon">
+                            <i class="fa-solid fa-list-check"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card request-kpi-card request-kpi-pending border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="kpi-label text-warning fw-bold">PENDING</div>
+                        <h3 class="fw-bold mb-0">{{ pending_count }}</h3>
+                        <span class="kpi-icon">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card request-kpi-card request-kpi-approved border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="kpi-label text-success fw-bold">APPROVED</div>
+                        <h3 class="fw-bold mb-0">{{ approved_count }}</h3>
+                        <span class="kpi-icon">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card request-kpi-card request-kpi-rejected border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="kpi-label text-danger fw-bold">REJECTED</div>
+                        <h3 class="fw-bold mb-0">{{ rejected_count }}</h3>
+                        <span class="kpi-icon">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="request-status-tabs" role="tablist" aria-label="Request status filters">
+                <a href="?status=all" class="status-tab {% if status_filter == 'all' %}active{% endif %}" role="tab">All</a>
+                <a href="?status=pending" class="status-tab {% if status_filter == 'pending' %}active{% endif %}" role="tab">Pending</a>
+                <a href="?status=approved" class="status-tab {% if status_filter == 'approved' %}active{% endif %}" role="tab">Approved</a>
+                <a href="?status=rejected" class="status-tab {% if status_filter == 'rejected' %}active{% endif %}" role="tab">Rejected</a>
+            </div>
+            <div class="request-status-tabs request-type-tabs" role="tablist" aria-label="Request type filters">
+                <a href="?status={{ status_filter }}&type=all" class="status-tab {% if type_filter == 'all' %}active{% endif %}">All Types</a>
+                <a href="?status={{ status_filter }}&type=profile" class="status-tab {% if type_filter == 'profile' %}active{% endif %}">Profile</a>
+                <a href="?status={{ status_filter }}&type=password" class="status-tab {% if type_filter == 'password' %}active{% endif %}">Password</a>
+                <a href="?status={{ status_filter }}&type=mobile" class="status-tab {% if type_filter == 'mobile' %}active{% endif %}">Mobile</a>
+                <a href="?status={{ status_filter }}&type=email" class="status-tab {% if type_filter == 'email' %}active{% endif %}">Email</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 animate__animated animate__fadeInUp">
+            <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 custom-table">
+                    <thead class="table-light text-secondary">
+                        <tr>
+                            <th class="ps-4">User</th>
+                            <th>Requested Changes</th>
+                            <th>Status</th>
+                            <th>Requested At</th>
+                            <th>Resolved By</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-placeholder rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: bold;">
+                                        {{ req.user.first_name|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ req.user.username }}</div>
+                                        <div class="small text-muted">{{ req.user.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <ul class="mb-0 small text-muted ps-3">
+                                    {% if req.first_name %}<li><strong>First Name:</strong> <em class="text-info">{{ req.first_name }}</em></li>{% endif %}
+                                    {% if req.last_name %}<li><strong>Last Name:</strong> <em class="text-info">{{ req.last_name }}</em></li>{% endif %}
+                                    {% if req.email %}<li><strong>Email:</strong> <em class="text-info">{{ req.email }}</em></li>{% endif %}
+                                    {% if req.mobile_number %}<li><strong>Mobile Number:</strong> <em class="text-info">{{ req.mobile_number }}</em></li>{% endif %}
+                                    {% if req.new_password_hash %}<li><strong>Password:</strong> <em class="text-info">Requested Change</em></li>{% endif %}
+                                </ul>
+                            </td>
+                            <td>
+                                {% if req.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                                {% elif req.status == 'approved' %}
+                                    <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fa-solid fa-check-circle me-1"></i> Approved</span>
+                                {% else %}
+                                    <span class="badge bg-danger px-3 py-2 rounded-pill"><i class="fa-solid fa-times-circle me-1"></i> Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">{{ req.created_at|date:"M d, Y h:i A" }}</td>
+                            <td class="text-muted small">
+                                {% if req.resolved_by %}
+                                    {{ req.resolved_by.username }}<br>
+                                    <span style="font-size: 0.75rem;">{{ req.resolved_at|date:"M d, Y h:i A" }}</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                {% if req.status == 'pending' %}
+                                <div class="d-flex justify-content-end gap-2">
+                                    <form method="POST" action="{% url 'dashboard:approve_profile_request' req.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="return confirm('Are you sure you want to APPROVE these changes?');">
+                                            <i class="fa-solid fa-check me-1"></i> Approve
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{% url 'dashboard:reject_profile_request' req.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm" onclick="return confirm('Are you sure you want to REJECT these changes?');">
+                                            <i class="fa-solid fa-xmark me-1"></i> Reject
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-inbox fa-3x mb-3 text-light"></i>
+                                <h5>No Profile Change Requests</h5>
+                                <p class="small">There are currently no pending profile change requests.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+{% for req in requests %}
+{% if req.status == 'pending' %}
+<div class="modal fade" id="rejectRequestModal{{ req.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form method="POST" action="{% url 'dashboard:reject_profile_request' req.id %}">
+                {% csrf_token %}
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Reject Request</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body"><label class="form-label fw-bold" for="rejectionReason{{ req.id }}">Rejection reason <span class="text-danger">*</span></label><textarea id="rejectionReason{{ req.id }}" name="rejection_reason" class="form-control" rows="4" maxlength="255" required placeholder="Explain why this request cannot be approved."></textarea></div>
+                <div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-danger"><i class="fa-solid fa-xmark me-1"></i>Reject Request</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="offcanvas offcanvas-end request-details-drawer" tabindex="-1" id="requestDetails{{ req.id }}" aria-labelledby="requestDetailsLabel{{ req.id }}">
+    <div class="offcanvas-header border-bottom"><div><h5 class="offcanvas-title fw-bold" id="requestDetailsLabel{{ req.id }}">Request Details</h5><div class="small text-muted">{{ req.created_at|date:"M d, Y h:i A" }}</div></div><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+    <div class="offcanvas-body">
+        <div class="d-flex align-items-center mb-4"><div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" style="width:48px;height:48px">{{ req.user.first_name|first|upper }}</div><div><div class="fw-bold">{{ req.user.username }}</div><div class="small text-muted">{{ req.user.email }}</div></div></div>
+        <div class="row g-3 mb-4"><div class="col-6"><div class="detail-label">Request Type</div><div class="fw-semibold">{{ req.get_request_type_display|default:"Profile Change" }}</div></div><div class="col-6"><div class="detail-label">Status</div><span class="badge bg-warning text-dark">Pending</span></div></div>
+        <h6 class="fw-bold mb-3">Requested Changes</h6>
+        <div class="request-comparison">
+            {% if req.first_name %}<div class="comparison-row"><span>First Name</span><strong>{{ req.first_name }}</strong></div>{% endif %}
+            {% if req.last_name %}<div class="comparison-row"><span>Last Name</span><strong>{{ req.last_name }}</strong></div>{% endif %}
+            {% if req.email %}<div class="comparison-row"><span>Email</span><strong>{{ req.email }}</strong></div>{% endif %}
+            {% if req.mobile_number %}<div class="comparison-row"><span>Mobile Number</span><strong>{{ req.mobile_number }}</strong></div>{% endif %}
+            {% if req.new_password_hash %}<div class="comparison-row"><span>Password</span><strong class="text-primary">Change Requested</strong></div>{% endif %}
+        </div>
+        <div class="d-grid gap-2 mt-4">
+            <form method="POST" action="{% url 'dashboard:approve_profile_request' req.id %}">{% csrf_token %}<button type="submit" class="btn btn-success w-100" onclick="return confirm('Approve these requested changes?');"><i class="fa-solid fa-check me-2"></i>Approve Request</button></form>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectRequestModal{{ req.id }}" data-bs-dismiss="offcanvas"><i class="fa-solid fa-xmark me-2"></i>Reject Request</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<style>
+.custom-table th { font-weight:700; text-transform:uppercase; font-size:.72rem; letter-spacing:.04em; padding:12px 14px; }
+.custom-table td { vertical-align:middle; padding:13px 14px; }
+.request-details-drawer { width:min(430px, 92vw); }
+.request-details-drawer .detail-label { color:var(--app-muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+.request-comparison { border:1px solid var(--app-border); border-radius:12px; overflow:hidden; }
+.comparison-row { display:flex; justify-content:space-between; gap:16px; padding:12px 14px; border-bottom:1px solid var(--app-border); }
+.comparison-row:last-child { border-bottom:0; }
+.comparison-row span { color:var(--app-muted); }
+.request-type-tabs { margin-left:8px; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('smartSearch');
+        const tableRows = document.querySelectorAll('.custom-table tbody tr');
+
+        if(searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const query = this.value.toLowerCase().trim();
+                
+                tableRows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if(text.includes(query)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

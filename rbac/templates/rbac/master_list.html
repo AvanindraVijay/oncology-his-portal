@@ -1,0 +1,146 @@
+{% extends 'layouts/base.html' %}
+{% load static rbac_extras %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block extra_css %}
+<link href="{% static 'rbac/css/master.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'dashboard/styles/doctor_dashboard.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- HERO BANNER -->
+    <div class="hero-banner animate-down mb-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-white">{{ title }}</h2>
+                        <p class="mb-0 text-white-50 small">Manage RBAC master data.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="doctor-header-search ms-auto">
+                    <i class="fa-solid fa-magnifying-glass ms-3 text-white-50"></i>
+                    <input type="text" id="commonSearchInput" class="form-control-plaintext text-white border-0 shadow-none" style="outline: none;" placeholder="Search {{ title }}...">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="content-area mt-4 px-3">
+
+<div class="row">
+    <!-- Form Side -->
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">{% if edit_obj %}Edit{% else %}Add{% endif %} {{ title }}</h5>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save me-1"></i>Save
+                        </button>
+                        {% if edit_obj %}
+                        <a href="?" class="btn btn-outline-secondary w-100">
+                            Cancel
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Side -->
+    <div class="col-lg-8 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="table-responsive is-d31d3882">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light sticky-top is-587f4606">
+                        <tr>
+                            <th>SNo.</th>
+                            {% for column in columns %}
+                                <th>{{ column|title }}</th>
+                            {% endfor %}
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for object in objects %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                {% for column in columns %}
+                                    <td>{{ object|get_attr:column }}</td>
+                                {% endfor %}
+                                <td class="text-end">
+                                    <a href="?edit_id={{ object.id }}" class="btn btn-outline-primary btn-sm" title="Edit">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                    <form action="{% url 'rbac:master_delete' master_type object.id %}" method="post" onsubmit="return confirm('Are you sure you want to delete {{ object }}?');" class="is-5f8f4af2">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{{ columns|length|add:2 }}" class="text-center text-muted py-4">
+                                    No records found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+</div>
+<script src="{% static 'rbac/js/master_list_extracted.js' %}"></script>
+{% if master_type == 'screens' and submodule_mapping_json %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const mapping = JSON.parse('{{ submodule_mapping_json|safe }}');
+        const moduleSelect = document.getElementById('id_module');
+        const subModuleSelect = document.getElementById('id_sub_module');
+        
+        if (moduleSelect && subModuleSelect) {
+            const allOptions = Array.from(subModuleSelect.options);
+            
+            function filterSubModules() {
+                const modId = moduleSelect.value;
+                subModuleSelect.innerHTML = '';
+                allOptions.forEach(opt => {
+                    // Always show the empty "---------" option (which has value "")
+                    if (!opt.value || mapping[opt.value] == modId) {
+                        subModuleSelect.appendChild(opt);
+                    }
+                });
+            }
+            
+            moduleSelect.addEventListener('change', filterSubModules);
+            // Run on initial load to filter the currently selected module
+            filterSubModules();
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

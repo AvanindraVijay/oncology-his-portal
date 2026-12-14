@@ -1,0 +1,20 @@
+<!-- Session Timeout Warning Modal -->
+<div class="modal fade" id="sessionTimeoutModal" tabindex="-1" aria-labelledby="sessionTimeoutModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="sessionTimeoutModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Session Expiring Soon
+                </h5>
+            </div>
+            <div class="modal-body">
+                <p>Your session will expire due to inactivity to protect your information.</p>
+                <p>You will be logged out in: <strong id="sessionCountdown" class="text-danger fs-4">2:00</strong></p>
+                <p class="mb-0 text-muted small">Any unsaved data will be lost. Click below to continue your session.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary w-100" id="btnStayLoggedIn">Stay Logged In</button>
+            </div>
+        </div>
+    </div>
+</div>

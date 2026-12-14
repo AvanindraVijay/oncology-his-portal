@@ -1,0 +1,125 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/inline_styles.css' %}">
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'dashboard/styles/profile.css' %}">
+
+<div class="registry-container py-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-icmr-blue mb-0">Personnel Information</h3>
+        </div>
+        <div>
+            <a href="
+                {% if user.is_superuser %}
+                    {% url 'dashboard:admin_home' %}
+                {% elif user.role.code == 'doctor' %}
+                    {% url 'dashboard:doctor_dashboard' %}
+                {% elif user.role.code == 'receptionist' %}
+                    {% url 'dashboard:receptionist_dashboard' %}
+                {% elif user.role.code == 'resident' %}
+                    {% url 'dashboard:resident_home' %}
+                {% else %}
+                    {% url 'accounts:login' %}
+                {% endif %}" class="btn-premium-back text-nowrap">
+                <i class="fa-solid fa-arrow-left me-2"></i><span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+
+
+    <div class="edit-personnel-wrapper">
+        <div class="edit-card animate__animated animate__fadeInUp">
+            <form method="POST" enctype="multipart/form-data" id="profile-form">
+                {% csrf_token %}
+                
+                <div class="text-center mb-4">
+                    <div class="avatar-container" onclick="document.getElementById('profile-image-input').click()">
+                        {% if edit_user.avatar_url %}
+                            <img src="{{ edit_user.avatar_url }}" alt="Profile Image" class="avatar-image" id="profile-avatar-img">
+                        {% else %}
+                            <div class="avatar-placeholder" id="profile-avatar-placeholder">
+                                {{ edit_user.first_name|first|upper }}
+                            </div>
+                        {% endif %}
+                        <div class="avatar-overlay">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                    <input type="file" name="profile_image" id="profile-image-input" accept="image/*" class="is-224b51a7">
+                    
+                    <h4 class="fw-bold mb-1">{{ edit_user.first_name }} {{ edit_user.last_name }}</h4>
+                    <p class="text-muted small mb-2">UID: {{ edit_user.id }} | Role: {% if edit_user.is_superuser %}Admin{% elif edit_user.role %}{{ edit_user.role.label }}{% else %}None{% endif %}</p>
+                    
+                    <button type="submit" class="btn btn-save btn-sm profile-action-btn shadow-sm d-none" id="save-avatar-btn">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Save New Photo
+                    </button>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" value="{{ edit_user.first_name }}" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" value="{{ edit_user.last_name }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ edit_user.email }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mobile Number</label>
+                    <input type="text" name="mobile_number" class="form-control" value="{{ edit_user.mobile_number }}" required>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Assigned Role</label>
+                        <input type="text" name="role" class="form-control" value="{% if edit_user.is_superuser %}Admin{% elif edit_user.role %}{{ edit_user.role.label }}{% else %}None{% endif %}"
+                        readonly>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Clinical Approval</label>
+                        <input type="text" name="is_approved" class="form-control" value="{% if edit_user.is_approved %}Approved{% else %}Pending / Rejected{% endif %}" readonly>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Account Status</label>
+                    <input type="text" name="is_active" class="form-control" value="{% if edit_user.is_active %}Active (Can Login){% else %}Disabled (Banned){% endif %}" readonly>
+                </div>
+                
+                <hr class="my-4">
+                <h5 class="fw-bold mb-3 text-icmr-blue">Change Password <span class="text-muted small fw-normal">(Leave blank to keep current)</span></h5>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="new_password" class="form-control" placeholder="Enter new password" autocomplete="new-password">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-control" placeholder="Confirm new password" autocomplete="new-password">
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-primary" id="save-profile-btn">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Request Profile Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script src="{% static 'dashboard/scripts/profile.js' %}"></script>
+{% endblock %}

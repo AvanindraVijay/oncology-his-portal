@@ -1,0 +1,64 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link href="{% static 'rbac/css/master.css' %}" rel="stylesheet">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="mb-1">{{ title }}</h4>
+        <div class="text-muted small">Fill the details and save.</div>
+    </div>
+    <a href="{% url 'rbac:master_list' master_type %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-1"></i>Save
+            </button>
+        </form>
+    </div>
+</div>
+{% if master_type == 'screens' and submodule_mapping_json %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const mapping = JSON.parse('{{ submodule_mapping_json|safe }}');
+        const moduleSelect = document.getElementById('id_module');
+        const subModuleSelect = document.getElementById('id_sub_module');
+        
+        if (moduleSelect && subModuleSelect) {
+            const allOptions = Array.from(subModuleSelect.options);
+            
+            function filterSubModules() {
+                const modId = moduleSelect.value;
+                subModuleSelect.innerHTML = '';
+                allOptions.forEach(opt => {
+                    if (!opt.value || mapping[opt.value] == modId) {
+                        subModuleSelect.appendChild(opt);
+                    }
+                });
+            }
+            
+            moduleSelect.addEventListener('change', filterSubModules);
+            filterSubModules();
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
